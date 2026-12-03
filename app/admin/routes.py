@@ -380,16 +380,14 @@ _SETUP_LOCK_NAME = "microblog_setup"
 
 
 def _setup_access_denied():
-    """生产环境网页安装准入校验;通过返回 None,否则返回 403 信息页.
-
-    拒绝时必须直接渲染响应而不能重定向到登录页:admin 表为空时
-    _require_setup 会把 login 再重定向回 setup,形成重定向死循环.
-    """
+    """生产环境网页安装准入校验;通过返回 None,未带令牌跳转到带令牌 URL,其余返回 403 信息页."""
     if not current_app.config.get("IS_PRODUCTION"):
         return None
     expected = current_app.config.get("SETUP_TOKEN", "")
     if expected:
         provided = request.values.get("setup_token", "")
+        if not provided:
+            return redirect(url_for("admin.setup", setup_token=expected))
         # encode 后比较:compare_digest 对含非 ASCII 的 str 会抛 TypeError
         if hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
             return None
@@ -397,7 +395,7 @@ def _setup_access_denied():
     else:
         message = _(
             "网页安装已在生产环境禁用：请通过 flask create-admin 创建管理员，"
-            "或在环境变量配置 BLOG_SETUP_TOKEN 后携带 ?setup_token=<值> 访问"
+            "或在环境变量配置 BLOG_SETUP_TOKEN 后以/admin/setup?setup_token=<值>访问"
         )
     return Response(f"<h1>403</h1><p>{message}</p>", 403, mimetype="text/html; charset=utf-8")
 

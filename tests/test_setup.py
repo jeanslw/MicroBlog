@@ -164,15 +164,18 @@ class TestSetupTokenGate:
         finally:
             no_admin.config["IS_PRODUCTION"] = False
 
-    def test_production_with_wrong_token_rejected(self, fresh_client, no_admin):
-        """生产环境令牌不匹配时拒绝访问,且不得重定向(与 _require_setup 成环)"""
+    def test_production_missing_token_redirects_and_wrong_token_rejected(self, fresh_client, no_admin):
+        """生产环境未带令牌跳转,令牌错误返回 403."""
         no_admin.config["IS_PRODUCTION"] = True
         no_admin.config["SETUP_TOKEN"] = "real-token"
         try:
-            for url in ("/admin/setup", "/admin/setup?setup_token=wrong-token"):
-                rv = fresh_client.get(url, follow_redirects=False)
-                assert rv.status_code == 403
-                assert b"BLOG_SETUP_TOKEN" in rv.data
+            rv = fresh_client.get("/admin/setup", follow_redirects=False)
+            assert rv.status_code == 302
+            assert "/admin/setup?setup_token=real-token" in rv.headers["Location"]
+
+            rv = fresh_client.get("/admin/setup?setup_token=wrong-token", follow_redirects=False)
+            assert rv.status_code == 403
+            assert b"BLOG_SETUP_TOKEN" in rv.data
 
             from app.extensions import db
             from app.models import Admin
