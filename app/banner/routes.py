@@ -69,6 +69,7 @@ def banner_add():
             max_width=current_app.config.get("BANNER_MAX_WIDTH", 1920),
             gif_max_frames=current_app.config.get("GIF_MAX_FRAMES", 200),
             gif_max_frame_height=current_app.config.get("GIF_MAX_FRAME_HEIGHT", 10000),
+            gif_max_total_pixels=current_app.config.get("GIF_MAX_TOTAL_PIXELS", 120_000_000),
         )
     except ImageProcessError as e:
         flash(e.user_message, "danger")
@@ -144,6 +145,7 @@ def banner_edit(bid):
                 max_width=current_app.config.get("BANNER_MAX_WIDTH", 1920),
                 gif_max_frames=current_app.config.get("GIF_MAX_FRAMES", 200),
                 gif_max_frame_height=current_app.config.get("GIF_MAX_FRAME_HEIGHT", 10000),
+                gif_max_total_pixels=current_app.config.get("GIF_MAX_TOTAL_PIXELS", 120_000_000),
             )
         except ImageProcessError as e:
             flash(e.user_message, "danger")

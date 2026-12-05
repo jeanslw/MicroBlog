@@ -6,7 +6,7 @@ import time
 import traceback
 from datetime import timedelta
 from logging.handlers import RotatingFileHandler
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from flask import Flask, Response, current_app, g, jsonify, render_template, request, session
 from flask_babel import Babel, _
@@ -33,6 +33,26 @@ from app.observability import (
 )
 from app.utils import configure_pillow, restore_isolated_marker_path
 from config import APP_VERSION, get_config
+
+_SENSITIVE_QUERY_KEYS = frozenset({"setup_token", "token", "password", "pwd", "secret"})
+
+
+def _redacted_query(raw: str) -> str:
+    """按键名脱敏查询串；解析失败时返回空串。"""
+    if not raw:
+        return ""
+    try:
+        pairs = parse_qsl(raw, keep_blank_values=True)
+    except ValueError:
+        return ""
+    return urlencode([(key, "<redacted>" if key.lower() in _SENSITIVE_QUERY_KEYS else value) for key, value in pairs])
+
+
+def _redacted_path(path: str, endpoint: str | None) -> str:
+    """按路由脱敏路径中的凭据。"""
+    if endpoint == "admin.reset" or path.startswith("/admin/reset/"):
+        return "/admin/reset/<redacted>"
+    return path
 
 
 def _is_trusted_host(host: str | None) -> bool:
@@ -451,9 +471,8 @@ def create_app(config_name: str | None = None):
         if request.endpoint in ("static", "main.healthz", "main.uploaded_file"):
             return response
         duration_ms = int((time.perf_counter() - getattr(g, "_req_start", time.perf_counter())) * 1000)
-        query = request.query_string.decode("utf-8", errors="replace")[:500] or None
-        # 找回密码令牌在 URL 路径里,日志必须脱敏,否则落盘的令牌在有效期内可被冒用
-        path = "/admin/reset/<redacted>" if request.endpoint == "admin.reset" else request.path
+        query = _redacted_query(request.query_string.decode("utf-8", errors="replace"))[:500] or None
+        path = _redacted_path(request.path, request.endpoint)
         fields = {
             "method": request.method,
             "path": path,

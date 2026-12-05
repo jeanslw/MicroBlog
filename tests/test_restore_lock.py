@@ -40,10 +40,12 @@ def _call(app, func, *args, **kwargs):
         return func(*args, **kwargs)
 
 
-def _make_sqlite_dump(path, rows=1):
+def _make_sqlite_dump(path, rows=1, tables=None):
     """生成一个结构合法,admin 表有数据的 SQLite 库文件,返回其内容 bytes."""
+    names = tables if tables is not None else admin_routes._REQUIRED_BACKUP_TABLES
     conn = sqlite3.connect(path)
-    conn.execute("CREATE TABLE admin (id INTEGER PRIMARY KEY, username TEXT, password TEXT)")
+    for name in sorted(names):
+        conn.execute(f'CREATE TABLE "{name}" (id INTEGER PRIMARY KEY, username TEXT, password TEXT)')
     for i in range(rows):
         conn.execute("INSERT INTO admin (username, password) VALUES (?, ?)", (f"admin{i}", "x"))
     conn.commit()
@@ -99,21 +101,22 @@ def test_corrupt_backup_never_touches_live_database(app, tmp_path, monkeypatch):
     assert not list(tmp_path.glob("*.restore-*.tmp")), "临时文件必须清理干净"
 
 
-def test_backup_without_admin_table_is_rejected(app, tmp_path, monkeypatch):
-    """缺 admin 表的库不是本站备份:拒绝,避免恢复后无法登录后台."""
-    empty = tmp_path / "other.db"
-    conn = sqlite3.connect(empty)
-    conn.execute("CREATE TABLE article (id INTEGER PRIMARY KEY)")
+def test_backup_without_core_tables_is_rejected(app, tmp_path, monkeypatch):
+    """缺核心业务表的库不是本站完整备份:拒绝,避免恢复后文章和设置丢失."""
+    incomplete = tmp_path / "other.db"
+    conn = sqlite3.connect(incomplete)
+    conn.execute("CREATE TABLE admin (id INTEGER PRIMARY KEY, username TEXT, password TEXT)")
+    conn.execute("INSERT INTO admin (username, password) VALUES ('admin', 'x')")
     conn.commit()
     conn.close()
-    payload = empty.read_bytes()
+    payload = incomplete.read_bytes()
 
     live = tmp_path / "blog.db"
     live.write_bytes(_make_sqlite_dump(tmp_path / "old.db"))
     before = live.read_bytes()
     monkeypatch.setattr(admin_routes, "_sqlite_db_path", lambda: str(live))
 
-    with pytest.raises(RuntimeError, match="admin"):
+    with pytest.raises(RuntimeError, match="核心业务表"):
         _call(app, admin_routes._restore_sqlite_database, payload)
     assert live.read_bytes() == before
 
@@ -139,9 +142,6 @@ def test_verify_accepts_valid_file_and_rejects_empty_admin_table(app, tmp_path):
     _call(app, admin_routes._verify_sqlite_backup_file, str(good))  # 不抛异常即通过
 
     empty_admin = tmp_path / "empty_admin.db"
-    conn = sqlite3.connect(empty_admin)
-    conn.execute("CREATE TABLE admin (id INTEGER PRIMARY KEY, username TEXT, password TEXT)")
-    conn.commit()
-    conn.close()
+    empty_admin.write_bytes(_make_sqlite_dump(tmp_path / "empty_src.db", rows=0))
     with pytest.raises(RuntimeError, match="admin"):
         _call(app, admin_routes._verify_sqlite_backup_file, str(empty_admin))

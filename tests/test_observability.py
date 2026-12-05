@@ -131,6 +131,24 @@ def test_request_id_propagates_into_log_records(client, capture):
     assert fields["method"] == "GET"
 
 
+def test_access_log_redacts_sensitive_query(client, capture):
+    """setup_token 与 token 参数不得进入应用访问日志。"""
+    client.get("/admin/setup?setup_token=SECRET_VALUE&from=login")
+    rec = next(r for r in capture.records if r.getMessage() == "http_request")
+    fields = rec.log_fields
+    assert "SECRET_VALUE" not in str(fields)
+    assert "setup_token=%3Credacted%3E" in fields["query"] or "setup_token=<redacted>" in fields["query"]
+    assert "from=login" in fields["query"]
+
+
+def test_access_log_redacts_reset_path(client, capture):
+    """密码重置令牌位于路径中，日志只保留路由模板。"""
+    client.get("/admin/reset/SECRET_RESET_TOKEN")
+    rec = next(r for r in capture.records if r.getMessage() == "http_request")
+    assert rec.log_fields["path"] == "/admin/reset/<redacted>"
+    assert "SECRET_RESET_TOKEN" not in str(rec.log_fields)
+
+
 def test_request_id_reset_after_request(client):
     from app.observability import request_id_var
 

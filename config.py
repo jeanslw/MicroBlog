@@ -54,7 +54,7 @@ def _normalize_trusted_host(entry: str) -> str:
 
 
 # 应用版本（SemVer）
-APP_VERSION = "1.4.1"
+APP_VERSION = "1.4.2"
 
 # 数据库结构版本；迁移登记见 app/database.py，初始结构见 MySQL/init.sql
 SCHEMA_VERSION = "1.4.0"
@@ -147,6 +147,8 @@ class Config:
     GIF_MAX_FRAMES = int(os.environ.get("BLOG_GIF_MAX_FRAMES", "200"))
     # GIF 单帧高度上限：像素总上限只约束首帧，超长单帧解码驻留内存
     GIF_MAX_FRAME_HEIGHT = int(os.environ.get("BLOG_GIF_MAX_FRAME_HEIGHT", "10000"))
+    # GIF 全部帧缩放后的累计像素预算，防止逐帧复制驻留内存超过 worker 限制
+    GIF_MAX_TOTAL_PIXELS = int(os.environ.get("BLOG_GIF_MAX_TOTAL_PIXELS", "120000000"))
 
     LOG_DIR = os.environ.get("BLOG_LOG_DIR") or os.path.join(_BASE_DIR, "logs")
     LOG_MAX_BYTES = int(os.environ.get("BLOG_LOG_MAX_BYTES", str(10 * 1024 * 1024)))

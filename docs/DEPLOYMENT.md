@@ -101,6 +101,10 @@ Common variables:
 | `BLOG_SETUP_TOKEN` | (none) | Setup-wizard admission token: in production `/admin/setup` without a token redirects to the URL with the token, and a wrong token returns 403; when empty the web wizard is disabled and `flask create-admin` must be used. Safe to remove after setup |
 | `BLOG_GIF_MAX_FRAMES` | `200` | Frame cap for animated GIF uploads: frames are processed one by one in memory; uploads exceeding the cap are rejected |
 | `BLOG_GIF_MAX_FRAME_HEIGHT` | `10000` | Per-frame height cap for animated GIF uploads: very tall frames decode into large memory buffers; uploads exceeding the cap are rejected |
+| `BLOG_GIF_MAX_TOTAL_PIXELS` | `120000000` | Total decoded pixel budget for animated GIF uploads; uploads exceeding the cap are rejected |
+| `BLOG_MYSQL_TLS_MODE` | `verify-identity` | TLS mode for MySQL backup/restore CLI: `verify-identity`, `verify-ca`, `preferred`, `required`, `disabled` |
+| `BLOG_MYSQL_SSL_CA` | (none) | CA certificate path for MySQL backup/restore CLI |
+| `BLOG_MYSQL_TLS_ALLOW_DISABLED` | `false` | Explicit opt-in required when `BLOG_MYSQL_TLS_MODE=disabled` |
 | Mail settings | - | SMTP and admin mailbox are configured in the admin System Settings page; not read from environment variables |
 | Runtime options | - | The admin System Settings page overrides log level, slow-request threshold, page size and others; unset values fall back to the variables above |
 | `BLOG_RESET_TOKEN_MAX_AGE` | `1800` | Password-reset link lifetime in seconds (default 30 minutes) |
@@ -348,7 +352,25 @@ docker compose build web
 docker compose --env-file .env.docker --profile full up -d
 ```
 
-#### 2.6.7 First-Deployment Checklist
+#### 2.6.7 Podman (rootless)
+
+The existing `docker-compose.yml` can be reused with Podman. Install `podman` and `podman-compose`, then replace `docker compose` with `podman compose`:
+
+```bash
+podman compose --env-file .env.docker --profile full up -d
+podman compose --env-file .env.docker --profile full ps
+podman compose --env-file .env.docker --profile full down
+```
+
+Rootless notes:
+
+- Bind mounts `./data`, `./uploads`, `./backups`, and `./static` must be writable by the host user mapped into the container; use `podman unshare chown -R 0:0 ./data ./uploads ./backups ./static` when the container needs root-owned files.
+- On SELinux systems add `:Z` to each bind mount in a local copy of `docker-compose.yml` (for example `./data:/app/data:Z`) before starting the containers.
+- Rootless containers cannot bind privileged ports by default. Keep nginx on port 80 with `sysctl net.ipv4.ip_unprivileged_port_start=0`, or change the host mapping in a local compose file to an unprivileged port such as `8080:80`.
+- `podman compose` plugin support for profiles and `--env-file` varies by version. If those options are unsupported, install `podman-compose` and use `podman-compose --env-file .env.docker --profile full up -d`, or create a local compose file copy with the chosen services and environment values.
+- The default compose port mapping binds only `127.0.0.1`, so rootless startup does not expose the app publicly.
+
+#### 2.6.9 First-Deployment Checklist
 
 | Check | Command | Expected |
 |-------|---------|----------|
@@ -360,7 +382,7 @@ docker compose --env-file .env.docker --profile full up -d
 | Admin account | After creating the admin via `/admin/setup` in the browser: `docker exec -i microblog-db mysql -uroot -p<PASSWORD> microblog -e "SELECT count(*) FROM admin"` | `count(*) >= 1` (0 before setup is expected) |
 | Firewall | `sudo ufw status` | Only 80/443 allowed; 5000/3306 not exposed publicly |
 
-#### 2.6.8 Reverse Proxy Domain & HTTPS
+#### 2.6.10 Reverse Proxy Domain & HTTPS
 
 The complete HTTPS configuration is **already written and commented out** in [nginx/nginx.conf](../nginx/nginx.conf) and docker-compose.yml — just uncomment, no hand-writing required:
 
