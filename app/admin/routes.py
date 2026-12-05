@@ -360,6 +360,7 @@ def upload_image():
             max_width=current_app.config.get("UPLOAD_MAX_WIDTH", 1200),
             gif_max_frames=current_app.config.get("GIF_MAX_FRAMES", 200),
             gif_max_frame_height=current_app.config.get("GIF_MAX_FRAME_HEIGHT", 10000),
+            gif_max_total_pixels=current_app.config.get("GIF_MAX_TOTAL_PIXELS", 120_000_000),
         )
     except ImageProcessError as e:
         log.warning("GIF 上传被拒绝: %s", e)
@@ -690,8 +691,28 @@ def _mysql_creds():
     }
 
 
-# 禁用 TLS 的参数写法随客户端而异，按优先级排列，以空参数收尾
+# TLS 参数随客户端而异；默认要求校验服务端证书，显式配置本地例外才允许关闭
+_TLS_VERIFY_CANDIDATES = (("--ssl-mode=VERIFY_IDENTITY",), ("--ssl-mode=VERIFY_CA",))
 _TLS_DISABLE_CANDIDATES = (("--skip-ssl",), ("--ssl-mode=DISABLED",), ())
+
+
+def _mysql_tls_args():
+    """按配置生成 mysql/mysqldump 的 TLS 参数；证书校验失败不自动降级。"""
+    mode = os.environ.get("BLOG_MYSQL_TLS_MODE", "verify-identity").strip().lower()
+    if mode in ("disabled", "none", "off"):
+        if os.environ.get("BLOG_MYSQL_TLS_ALLOW_DISABLED", "").strip().lower() not in ("1", "true", "yes", "on"):
+            raise RuntimeError("已禁止 MySQL 禁用 TLS；如仅在可信网络使用，请设置 BLOG_MYSQL_TLS_ALLOW_DISABLED=true")
+        return _TLS_DISABLE_CANDIDATES
+    if mode in ("verify-identity", "verify-ca"):
+        ordered = _TLS_VERIFY_CANDIDATES
+        if mode == "verify-ca":
+            ordered = tuple(reversed(ordered))
+        ca = os.environ.get("BLOG_MYSQL_SSL_CA", "").strip()
+        return tuple((*tls, "--ssl-ca", ca) if ca else tls for tls in ordered)
+    if mode in ("preferred", "required"):
+        return (("--ssl-mode=PREFERRED",), ("--ssl-mode=REQUIRED",), ())
+    raise RuntimeError(f"不支持的 BLOG_MYSQL_TLS_MODE: {mode}")
+
 
 # mysqldump 兼容参数候选，逐级退回默认行为：
 #   --no-tablespaces：业务账号无 PROCESS 权限时 dump 表空间语句报错
@@ -717,7 +738,9 @@ def _is_unknown_option_error(stderr):
 
 def _arg_identity(arg):
     """参数名归一化(去引导线,去 =值,小写),用于把报错参数匹配回候选组合."""
-    return arg.lstrip("-").split("=", 1)[0].lower()
+    if "=" in arg:
+        return arg.split("=", 1)[0].lstrip("-").lower()
+    return arg.lstrip("-").lower()
 
 
 def _unknown_option_name(stderr):
@@ -726,7 +749,10 @@ def _unknown_option_name(stderr):
     形态示例:`unknown option '--no-tablespaces'` / `unknown variable 'set-gtid-purged'`.
     """
     m = re.search(r"unknown (?:option|variable)\s+['\"]?(-?-?[A-Za-z0-9_=-]+)", stderr)
-    return _arg_identity(m.group(1)) if m else None
+    if not m:
+        return None
+    arg = m.group(1)
+    return arg.split("=", 1)[0].lstrip("-").lower() if "=" in arg else _arg_identity(arg)
 
 
 def _run_db_client(build_cmd, binary, env, extra_candidates=((),), **kwargs):
@@ -739,7 +765,7 @@ def _run_db_client(build_cmd, binary, env, extra_candidates=((),), **kwargs):
     if binary in _client_args_cache:
         combos = [_client_args_cache[binary]]
     else:
-        combos = [(tls, extra) for tls in _TLS_DISABLE_CANDIDATES for extra in extra_candidates]
+        combos = [(tls, extra) for tls in _mysql_tls_args() for extra in extra_candidates]
     i = 0
     while i < len(combos):
         tls_args, extra_args = combos[i]
@@ -756,8 +782,10 @@ def _run_db_client(build_cmd, binary, env, extra_candidates=((),), **kwargs):
             bad = _unknown_option_name(stderr)
             j = i + 1
             if bad:
-                # 跳过所有仍包含该参数的候选组合
-                while j < len(combos) and bad in {_arg_identity(a) for a in (*combos[j][0], *combos[j][1])}:
+                # 形如 --ssl-mode=X 的参数：只有取值相同才跳过，其他取值仍可尝试
+                bad_args = {_arg_identity(a): a for a in (*combos[i][0], *combos[i][1])}
+                skip_arg = bad_args.get(bad)
+                while j < len(combos) and skip_arg in (*combos[j][0], *combos[j][1]):
                     j += 1
             log.warning("%s 客户端不支持 %s，换下一个候选参数重试", binary, bad or "该参数")
             i = j
@@ -1144,8 +1172,33 @@ def _request_worker_recycle() -> bool:
     return True
 
 
+_REQUIRED_BACKUP_TABLES = frozenset(
+    {
+        "admin",
+        "article",
+        "banner",
+        "category",
+        "comment",
+        "login_attempt",
+        "login_history",
+        "rate_limit",
+        "rate_limit_counter",
+        "reply",
+        "schema_version",
+        "site_setting",
+        "system_settings",
+        "vote_log",
+    }
+)
+
+
+def _missing_backup_tables(tables) -> list[str]:
+    """返回备份中缺失的核心表名。"""
+    return sorted(_REQUIRED_BACKUP_TABLES - set(tables))
+
+
 def _verify_sqlite_backup_file(path: str):
-    """校验待恢复的 SQLite 备份文件:结构完好 + admin 表存在且有数据.
+    """校验待恢复的 SQLite 备份文件:结构完好 + 核心表齐全 + admin 有数据.
 
     在'替换线上库之前'对临时文件校验:损坏或空白的备份不允许覆盖线上库,
     否则会出现'提示恢复成功,但从此无法登录后台,只能靠快照回滚'的最坏结果.
@@ -1163,8 +1216,12 @@ def _verify_sqlite_backup_file(path: str):
                         _("恢复失败：备份文件已损坏（SQLite integrity_check: %(status)s）", status=status)
                     )
                 tables = {row[0] for row in conn.execute(db.text("SELECT name FROM sqlite_master WHERE type='table'"))}
-                if "admin" not in tables:
-                    raise RuntimeError(_("恢复不完整：备份中缺少 admin 表，请确认该文件是本博客的数据库备份"))
+                missing = _missing_backup_tables(tables)
+                if missing:
+                    raise RuntimeError(
+                        _("恢复不完整：备份中缺少核心业务表（%(tables)s），请确认该文件是本博客的完整数据库备份")
+                        % {"tables": ", ".join(missing)},
+                    )
                 admin_count = conn.execute(db.text("SELECT COUNT(*) FROM admin")).scalar()
             if not admin_count:
                 raise RuntimeError(_("恢复不完整：admin 表为空，恢复后无法登录后台，请重新执行恢复"))
@@ -1282,15 +1339,25 @@ def backup_restore(name):
                 _run_db_client(partial(_mysql_restore_cmd, c), "mysql", env, input=data, timeout=120)
                 db.engine.dispose()
                 with db.engine.connect() as conn:
-                    admin_count = conn.execute(
-                        db.text(
-                            "SELECT COUNT(*) FROM information_schema.tables "
-                            "WHERE table_schema = :db AND table_name = 'admin'"
-                        ),
-                        {"db": c["db"]},
-                    ).scalar()
-                    if admin_count:
+                    tables = {
+                        row[0]
+                        for row in conn.execute(
+                            db.text(
+                                "SELECT table_name FROM information_schema.tables "
+                                "WHERE table_schema = :db AND table_type = 'BASE TABLE'"
+                            ),
+                            {"db": c["db"]},
+                        )
+                    }
+                    missing = _missing_backup_tables(tables)
+                    admin_count = 0
+                    if not missing:
                         admin_count = conn.execute(db.text("SELECT COUNT(*) FROM admin")).scalar()
+                if missing:
+                    raise RuntimeError(
+                        _("恢复不完整：备份中缺少核心业务表（%(tables)s），请重新执行恢复或使用完整备份")
+                        % {"tables": ", ".join(missing)},
+                    )
                 if not admin_count:
                     raise RuntimeError(_("恢复不完整：admin 表缺失或无数据，请直接重新执行一次恢复"))
                 # 请求 gunicorn 平滑重启，让其它 worker 重建连接

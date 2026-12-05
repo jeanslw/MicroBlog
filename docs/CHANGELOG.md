@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.4.2 (2026-12-06)
+
+- **Added**
+  - Podman deployment instructions covering rootless mounts, SELinux labels, unprivileged ports and compose command compatibility.
+
+- **Fixed**
+  - Access logs no longer expose setup tokens, password-reset tokens or other sensitive query parameters.
+  - Nginx accepts uploads up to 17 MiB so the application's 10 MiB file and 16 MiB request limits can take effect.
+  - MySQL backup and restore CLI now requires TLS certificate verification by default; disabling TLS needs an explicit opt-in.
+  - Restore validation now checks the full set of core business tables before replacing or importing a database.
+  - Animated GIF uploads now enforce a total decoded pixel budget.
+
 ## v1.4.1 (2026-11-26)
 
 - **Added**

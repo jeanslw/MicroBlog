@@ -63,37 +63,50 @@ def test_cmd_builders_place_tls_args_and_avoid_password_on_argv():
     assert restore_cmd[-5:] == ["-h", "db", "-u", "blog", "flask_blog"]
 
 
-def test_prefers_skip_ssl_when_client_accepts_it(monkeypatch):
-    """MariaDB / MySQL ≤8.0 客户端:首选 --skip-ssl,一次跑通,不再试错"""
+def test_default_prefers_verified_tls(monkeypatch):
+    """默认必须校验证书与主机名，不接受禁用 TLS 的候选组合。"""
     calls = []
 
     def fake_run(cmd, **kwargs):
         calls.append(cmd)
         return _Completed(returncode=0)
 
+    monkeypatch.delenv("BLOG_MYSQL_TLS_MODE", raising=False)
+    monkeypatch.delenv("BLOG_MYSQL_SSL_CA", raising=False)
     monkeypatch.setattr(admin_routes.subprocess, "run", fake_run)
     admin_routes._run_db_client(_db_client, "mysqldump", {})
-    assert calls == [["mysqldump", "--skip-ssl"]]
-    assert admin_routes._client_args_cache["mysqldump"] == (("--skip-ssl",), ())
+    assert calls == [["mysqldump", "--ssl-mode=VERIFY_IDENTITY"]]
+    assert admin_routes._client_args_cache["mysqldump"] == (("--ssl-mode=VERIFY_IDENTITY",), ())
 
 
-def test_mysql84_client_falls_back_to_ssl_mode(monkeypatch):
-    """MySQL 8.4 客户端拒绝 --skip-ssl(unknown option)时自动改用 --ssl-mode=DISABLED"""
+def test_tls_ca_is_passed_to_client(monkeypatch):
+    """自定义 CA 路径进入 mysqldump 命令行。"""
     calls = []
 
     def fake_run(cmd, **kwargs):
         calls.append(cmd)
-        if "--skip-ssl" in cmd:
-            return _Completed(returncode=2, stderr=b"mysql: [ERROR] unknown option '--skip-ssl'.")
         return _Completed(returncode=0)
 
+    monkeypatch.delenv("BLOG_MYSQL_TLS_MODE", raising=False)
+    monkeypatch.setenv("BLOG_MYSQL_SSL_CA", "/etc/ssl/mysql-ca.pem")
     monkeypatch.setattr(admin_routes.subprocess, "run", fake_run)
     admin_routes._run_db_client(_db_client, "mysqldump", {})
-    assert calls == [
-        ["mysqldump", "--skip-ssl"],
-        ["mysqldump", "--ssl-mode=DISABLED"],
-    ]
-    assert admin_routes._client_args_cache["mysqldump"] == (("--ssl-mode=DISABLED",), ())
+    assert calls == [["mysqldump", "--ssl-mode=VERIFY_IDENTITY", "--ssl-ca", "/etc/ssl/mysql-ca.pem"]]
+
+
+def test_disabled_tls_requires_explicit_opt_in(monkeypatch):
+    """禁用 TLS 必须同时设置显式例外开关。"""
+    monkeypatch.setenv("BLOG_MYSQL_TLS_MODE", "disabled")
+    monkeypatch.delenv("BLOG_MYSQL_TLS_ALLOW_DISABLED", raising=False)
+    with pytest.raises(RuntimeError, match="BLOG_MYSQL_TLS_ALLOW_DISABLED"):
+        admin_routes._mysql_tls_args()
+
+
+def test_disabled_tls_with_opt_in_uses_compatibility_candidates(monkeypatch):
+    """显式例外下保留不同客户端的禁用参数候选顺序。"""
+    monkeypatch.setenv("BLOG_MYSQL_TLS_MODE", "disabled")
+    monkeypatch.setenv("BLOG_MYSQL_TLS_ALLOW_DISABLED", "true")
+    assert admin_routes._mysql_tls_args() == admin_routes._TLS_DISABLE_CANDIDATES
 
 
 def test_no_version_probe_is_used(monkeypatch):
@@ -115,51 +128,69 @@ def test_verified_flag_is_reused_without_retry(monkeypatch):
 
     def fake_run(cmd, **kwargs):
         calls.append(cmd)
-        return _Completed(
-            returncode=2 if "--skip-ssl" in cmd else 0,
-            stderr=b"mysql: [ERROR] unknown option '--skip-ssl'.",
-        )
+        return _Completed(returncode=0)
 
+    monkeypatch.delenv("BLOG_MYSQL_TLS_MODE", raising=False)
+    monkeypatch.delenv("BLOG_MYSQL_SSL_CA", raising=False)
     monkeypatch.setattr(admin_routes.subprocess, "run", fake_run)
     for _ in range(2):
         admin_routes._run_db_client(_db_client, "mysql", {})
     assert calls == [
-        ["mysqldump", "--skip-ssl"],
-        ["mysqldump", "--ssl-mode=DISABLED"],
-        ["mysqldump", "--ssl-mode=DISABLED"],
+        ["mysqldump", "--ssl-mode=VERIFY_IDENTITY"],
+        ["mysqldump", "--ssl-mode=VERIFY_IDENTITY"],
     ]
 
 
-def test_all_tls_flags_rejected_falls_back_to_client_default(monkeypatch):
-    """两种写法都不被支持时去掉该参数,交回客户端默认行为(8.4 默认 ssl-mode=PREFERRED)"""
+def test_tls_verification_failure_does_not_fall_back(monkeypatch):
+    """证书校验失败是连接错误，不得自动退回无 TLS。"""
     calls = []
 
     def fake_run(cmd, **kwargs):
         calls.append(cmd)
-        if "--skip-ssl" in cmd:
-            return _Completed(returncode=2, stderr=b"mysql: [ERROR] unknown option '--skip-ssl'.")
-        if "--ssl-mode=DISABLED" in cmd:
-            return _Completed(returncode=2, stderr=b"mysql: unknown variable 'ssl-mode=DISABLED'")
+        return _Completed(returncode=1, stderr=b"SSL connection error: certificate verify failed")
+
+    monkeypatch.delenv("BLOG_MYSQL_TLS_MODE", raising=False)
+    monkeypatch.delenv("BLOG_MYSQL_SSL_CA", raising=False)
+    monkeypatch.setattr(admin_routes.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="certificate verify failed"):
+        admin_routes._run_db_client(_db_client, "mysql", {})
+    assert len(calls) == 1
+
+
+def test_verify_ca_falls_back_from_identity_when_unsupported(monkeypatch):
+    """客户端不认 VERIFY_IDENTITY 时使用 VERIFY_CA，不降级为无校验。"""
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        if "--ssl-mode=VERIFY_IDENTITY" in cmd:
+            return _Completed(returncode=2, stderr=b"mysql: [ERROR] unknown option '--ssl-mode=VERIFY_IDENTITY'.")
         return _Completed(returncode=0)
 
+    monkeypatch.setenv("BLOG_MYSQL_TLS_MODE", "verify-identity")
+    monkeypatch.delenv("BLOG_MYSQL_SSL_CA", raising=False)
     monkeypatch.setattr(admin_routes.subprocess, "run", fake_run)
-    admin_routes._run_db_client(_db_client, "mysql", {})
-    assert calls[-1] == ["mysqldump"]
-    assert admin_routes._client_args_cache["mysql"] == ((), ())
+    admin_routes._run_db_client(_db_client, "mysqldump", {})
+    assert calls == [
+        ["mysqldump", "--ssl-mode=VERIFY_IDENTITY"],
+        ["mysqldump", "--ssl-mode=VERIFY_CA"],
+    ]
 
 
 def test_retry_keeps_dump_payload_for_restore(monkeypatch):
-    """恢复时首个候选失败会重试:dump 数据必须同样喂给重试的那次调用"""
+    """恢复时首个候选不被识别会重试:dump 数据必须同样喂给重试的那次调用"""
     payloads = []
     dump = b"CREATE TABLE t (id INT);\n"
 
     def fake_run(cmd, **kwargs):
         payloads.append(kwargs.get("input"))
         return _Completed(
-            returncode=2 if "--skip-ssl" in cmd else 0,
-            stderr=b"mysql: [ERROR] unknown option '--skip-ssl'.",
+            returncode=2 if "--ssl-mode=VERIFY_IDENTITY" in cmd else 0,
+            stderr=b"mysql: [ERROR] unknown option '--ssl-mode=VERIFY_IDENTITY'.",
         )
 
+    monkeypatch.delenv("BLOG_MYSQL_TLS_MODE", raising=False)
+    monkeypatch.delenv("BLOG_MYSQL_SSL_CA", raising=False)
     monkeypatch.setattr(admin_routes.subprocess, "run", fake_run)
     admin_routes._run_db_client(_db_client, "mysql", {}, input=dump, timeout=120)
     assert payloads == [dump, dump]
@@ -201,10 +232,11 @@ def test_run_db_client_falls_back_to_exit_code(monkeypatch):
         admin_routes._run_db_client(_db_client, "mysqldump", {})
 
 
-def test_create_backup_falls_back_on_mysql84_and_writes_zip(app, monkeypatch, tmp_path):
-    """MySQL 8.4 客户端:备份自动从 --skip-ssl 回退,dump 内容写入 zip"""
+def test_create_backup_requires_verified_tls_and_writes_zip(app, monkeypatch, tmp_path):
+    """备份默认要求证书校验，dump 内容写入 zip。"""
     monkeypatch.setenv("BLOG_DB_TYPE", "mysql")
-    # 显式给定凭据:避免断言受开发者本机 BLOG_MYSQL_PWD 影响
+    monkeypatch.delenv("BLOG_MYSQL_TLS_MODE", raising=False)
+    monkeypatch.delenv("BLOG_MYSQL_SSL_CA", raising=False)
     monkeypatch.setenv("BLOG_MYSQL_PWD", "s3cret-tls-probe")
     calls = []
     envs = []
@@ -212,15 +244,13 @@ def test_create_backup_falls_back_on_mysql84_and_writes_zip(app, monkeypatch, tm
     def fake_run(cmd, **kwargs):
         calls.append(cmd)
         envs.append(kwargs.get("env") or {})
-        if "--skip-ssl" in cmd:
-            return _Completed(returncode=2, stderr=b"mysqldump: [ERROR] unknown option '--skip-ssl'.")
         return _Completed(returncode=0, stdout=b"CREATE TABLE t (id INT);\n")
 
     monkeypatch.setattr(admin_routes.subprocess, "run", fake_run)
     name = admin_routes._create_backup(str(tmp_path))
     assert name.startswith("mysql_backup_") and name.endswith(".zip")
     assert calls[-1][0] == "mysqldump"
-    assert "--ssl-mode=DISABLED" in calls[-1]
+    assert "--ssl-mode=VERIFY_IDENTITY" in calls[-1]
     assert "--skip-ssl" not in calls[-1]
     assert "--single-transaction" in calls[-1] and "--no-tablespaces" in calls[-1]
     # 口令走 MYSQL_PWD 环境变量而非命令行,避免出现在进程列表里
@@ -262,11 +292,11 @@ def test_old_client_rejecting_no_tablespaces_falls_back(monkeypatch):
     )
     # 第一次带 --no-tablespaces 失败,重试保留同 TLS,退掉 --no-tablespaces
     assert calls == [
-        ["mysqldump", "--skip-ssl", "--no-tablespaces", "--set-gtid-purged=OFF"],
-        ["mysqldump", "--skip-ssl", "--set-gtid-purged=OFF"],
+        ["mysqldump", "--ssl-mode=VERIFY_IDENTITY", "--no-tablespaces", "--set-gtid-purged=OFF"],
+        ["mysqldump", "--ssl-mode=VERIFY_IDENTITY", "--set-gtid-purged=OFF"],
     ]
     assert admin_routes._client_args_cache["mysqldump"] == (
-        ("--skip-ssl",),
+        ("--ssl-mode=VERIFY_IDENTITY",),
         ("--set-gtid-purged=OFF",),
     )
 
@@ -293,6 +323,8 @@ def test_privilege_error_is_not_retried(monkeypatch):
 def test_create_backup_carries_non_root_compat_flags(app, monkeypatch, tmp_path):
     """备份命令默认带上非 root 兼容参数(首选候选),口令仍走环境变量."""
     monkeypatch.setenv("BLOG_DB_TYPE", "mysql")
+    monkeypatch.delenv("BLOG_MYSQL_TLS_MODE", raising=False)
+    monkeypatch.delenv("BLOG_MYSQL_SSL_CA", raising=False)
     monkeypatch.setenv("BLOG_MYSQL_PWD", "s3cret-nr")
     cmds = []
 

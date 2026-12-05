@@ -5,6 +5,7 @@ import os
 import pytest
 
 from app.utils import (
+    ImageProcessError,
     asset_url_exists,
     build_safe_filename,
     configure_pillow,
@@ -118,8 +119,12 @@ def test_configure_pillow_sets_max_pixels():
     """configure_pillow 应设置 MAX_IMAGE_PIXELS"""
     from PIL import Image
 
-    configure_pillow(12345)
-    assert Image.MAX_IMAGE_PIXELS == 12345
+    original = Image.MAX_IMAGE_PIXELS
+    try:
+        configure_pillow(12345)
+        assert Image.MAX_IMAGE_PIXELS == 12345
+    finally:
+        Image.MAX_IMAGE_PIXELS = original
 
 
 def test_to_abs_url_path():
@@ -157,6 +162,22 @@ def test_process_and_save_image_gif_keeps_frames(tmp_path):
     process_and_save_image(buf, str(out), "gif")
     with Image.open(out) as im:
         assert im.n_frames >= 2
+
+
+def test_gif_total_pixel_budget():
+    """单帧限制均通过但累计像素超预算时，应在保存前拒绝。"""
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    frames = [Image.new("RGB", (200, 200), c) for c in ("red", "green", "blue")]
+    frames[0].save(buf, format="GIF", save_all=True, append_images=frames[1:], duration=100, loop=0)
+    buf.seek(0)
+    out = os.path.join(os.path.dirname(__file__), ".gif_budget_test_output")
+    with pytest.raises(ImageProcessError, match="总像素"):
+        process_and_save_image(buf, out, "gif", max_width=200, gif_max_total_pixels=100000)
+    assert not os.path.exists(out)
 
 
 def test_collect_upload_urls():
