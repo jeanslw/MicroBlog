@@ -1,7 +1,9 @@
 /**
- * 背景风格切换器。默认风格取自后台 SiteSetting.bg_style（base.html 输出到 body[data-bg]），
- * 前台可临时切换并持久化到 localStorage（key: blog-bg-style），优先于后台默认值。
- * 切换按钮支持鼠标/触摸拖拽，位置持久化到 localStorage（key: blog-bg-switcher-pos）。
+ * Background-style switcher. The default style comes from admin SiteSetting.bg_style
+ * (base.html outputs it on body[data-bg]); visitors can temporarily switch and persist
+ * the choice in localStorage (key: blog-bg-style), taking precedence over the admin default.
+ * The toggle button supports mouse/touch dragging; its position is persisted in
+ * localStorage (key: blog-bg-switcher-pos).
  */
 (function () {
     'use strict';
@@ -19,10 +21,10 @@
     var toggle = document.getElementById('themeToggle');
     var panel = document.getElementById('themePanel');
 
-    // ---------- 拖拽位置 ----------
+    // ---------- drag position ----------
     var DEFAULT_POS = { right: 20, bottom: 20 };
-    var BTN_SIZE = 46; // 与 CSS 的 .theme-toggle 尺寸保持一致
-    var DRAG_THRESHOLD = 6; // 移动超过该像素视为拖拽而非点击
+    var BTN_SIZE = 46; // keep in sync with .theme-toggle size in CSS
+    var DRAG_THRESHOLD = 6; // movement beyond this many pixels counts as a drag, not a click
 
     var pos = loadPos() || Object.assign({}, DEFAULT_POS);
     var dragging = false;
@@ -41,14 +43,14 @@
                     return p;
                 }
             }
-        } catch (e) { /* 隐私模式忽略 */ }
+        } catch (e) { /* ignore in private mode */ }
         return null;
     }
 
     function savePos() {
         try {
             localStorage.setItem(POS_KEY, JSON.stringify(pos));
-        } catch (e) { /* 隐私模式忽略 */ }
+        } catch (e) { /* ignore in private mode */ }
     }
 
     function clampPos() {
@@ -66,7 +68,7 @@
         updatePanelDir();
     }
 
-    // 面板方向自适应:按钮位于屏幕左半区时面板向右弹出,否则向左
+    // Panel direction adapts: when the button is in the left half of the screen the panel opens to the right, otherwise left
     function updatePanelDir() {
         if (!panel) return;
         var centerX = window.innerWidth - pos.right - BTN_SIZE / 2;
@@ -86,7 +88,7 @@
         startRight = pos.right;
         startBottom = pos.bottom;
         if (toggle) toggle.classList.add('sw-dragging');
-        // 仅对鼠标事件调用 preventDefault；触摸设备上阻止 touchstart 会抑制后续合成的 click
+        // call preventDefault only for mouse events; preventing touchstart on touch devices suppresses the synthetic click that follows
         if (!e.touches) e.preventDefault();
     }
 
@@ -112,7 +114,7 @@
         if (toggle) toggle.classList.remove('sw-dragging');
         if (dragMoved) {
             savePos();
-            // 延迟复位,避免鼠标松开时立即触发的 click 打开面板
+            // reset after a delay to avoid the click fired immediately on mouse-up opening the panel
             setTimeout(function () { dragMoved = false; }, 200);
         }
     }
@@ -121,7 +123,7 @@
         var saved = null;
         try {
             saved = localStorage.getItem(STORAGE_KEY);
-        } catch (e) { /* 忽略隐私模式异常 */ }
+        } catch (e) { /* ignore private-mode errors */ }
         if (saved && SUPPORTED.indexOf(saved) !== -1) {
             return saved;
         }
@@ -149,18 +151,18 @@
         }
 
         toggle.addEventListener('click', function () {
-            if (dragMoved) return; // 刚拖拽完,忽略本次点击
+            if (dragMoved) return; // just finished dragging, ignore this click
             panel.hidden = !panel.hidden;
         });
 
-        // 点击面板外部时收起
+        // collapse when clicking outside the panel
         document.addEventListener('click', function (ev) {
             if (!panel.hidden && !ev.target.closest('#themeSwitcher')) {
                 panel.hidden = true;
             }
         });
 
-        // 拖拽(鼠标 + 触摸)
+        // dragging (mouse + touch)
         toggle.addEventListener('mousedown', onPointerDown);
         document.addEventListener('mousemove', onPointerMove);
         document.addEventListener('mouseup', onPointerUp);
@@ -180,7 +182,7 @@
                 setActive(name);
                 try {
                     localStorage.setItem(STORAGE_KEY, name);
-                } catch (e) { /* 隐私模式下无提示失败 */ }
+                } catch (e) { /* fail silently in private mode */ }
                 panel.hidden = true;
             });
         });

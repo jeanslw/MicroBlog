@@ -217,7 +217,7 @@ def test_run_db_client_reports_missing_binary(monkeypatch):
         raise FileNotFoundError(2, "No such file or directory")
 
     monkeypatch.setattr(admin_routes.subprocess, "run", fake_run)
-    with pytest.raises(RuntimeError, match="未找到 mysqldump 客户端"):
+    with pytest.raises(RuntimeError, match="mysqldump client not found"):
         admin_routes._run_db_client(_db_client, "mysqldump", {})
 
 

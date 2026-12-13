@@ -1,8 +1,4 @@
-"""SQLAlchemy 数据模型 -- 与 MySQL/init.sql 建出的结构一致.
-
-字段类型与默认值、索引、唯一约束、表选项都由本模块定义;init.sql 是同一结构的
-手动建表脚本.已有库缺失的索引由 database.py 启动时按模型补齐.
-"""
+"""SQLAlchemy data models -- matches the schema created by MySQL/init.sql."""
 
 from flask_login import UserMixin
 from sqlalchemy import Boolean, Column, Index, Integer, String, Text, UniqueConstraint, text
@@ -34,7 +30,7 @@ class Admin(db.Model, UserMixin):
         return f"<Admin {self.username}>"
 
     def get_id(self):
-        """Flask-Login 用:ID + 令牌版本号;改密/重置密码后旧会话自动失效."""
+        """For Flask-Login: ID + token version; old sessions are invalidated after a password change/reset."""
         return f"{self.id}:{self.token_version}"
 
 
@@ -69,7 +65,7 @@ class Article(db.Model):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     title = Column(String(500), nullable=False)
-    # MySQL 用 MEDIUMTEXT(16MB) 支持长文,SQLite 用 TEXT(无长度限制)
+    # MySQL uses MEDIUMTEXT (16MB) for long articles, SQLite uses TEXT (no length limit)
     content = Column(Text().with_variant(MEDIUMTEXT(), "mysql"), nullable=False)
     status = Column(String(20), default="draft")
     create_time = Column(String(50))
@@ -104,7 +100,7 @@ class Comment(db.Model):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     article_id = Column(Integer)
-    username = Column(String(50), default="游客")
+    username = Column(String(50), default="Guest")
     content = Column(Text, nullable=False)
     create_time = Column(String(50))
 
@@ -129,7 +125,7 @@ class Reply(db.Model):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     comment_id = Column(Integer)
-    username = Column(String(50), default="游客")
+    username = Column(String(50), default="Guest")
     content = Column(Text, nullable=False)
     create_time = Column(String(50))
 
@@ -156,7 +152,7 @@ class Banner(db.Model):
 
 
 class SiteSetting(db.Model):
-    """站点设置:站点名/图标/Logo/背景/侧边栏/评论开关/订阅源开关."""
+    """Site settings: site name/favicon/Logo/background/sidebar/comment switches/feed switches."""
 
     __tablename__ = "site_setting"
 
@@ -173,10 +169,7 @@ class SiteSetting(db.Model):
 
 
 class SystemSetting(db.Model):
-    """系统设置:时区、运行时参数与 SMTP 邮件配置.
-
-    未配置的运行时项回退到环境变量,Email 配置只从本表读取.
-    """
+    """Timezone, runtime and SMTP settings; unset runtime values fall back to environment variables."""
 
     __tablename__ = "system_settings"
 
@@ -204,7 +197,7 @@ class SystemSetting(db.Model):
 
 
 class AboutProfile(db.Model):
-    """「关于我」博主资料:前台关于页 + 文章署名."""
+    """About-me blogger profile: public about page + article byline."""
 
     __tablename__ = "about_profile"
 
@@ -228,7 +221,7 @@ class VoteLog(db.Model):
 
 
 class LoginAttempt(db.Model):
-    """登录失败计数(跨 worker 共享,替代进程内字典)"""
+    """Login failure count (shared across workers, replacing an in-process dict)"""
 
     __tablename__ = "login_attempt"
     __table_args__ = (UniqueConstraint("ip", "username", name="uk_ip_username"),)
@@ -242,7 +235,7 @@ class LoginAttempt(db.Model):
 
 
 class LoginHistory(db.Model):
-    """登录历史记录:每次登录成功或失败各写一行."""
+    """Login history: one row per successful or failed login."""
 
     __tablename__ = "login_history"
     __table_args__ = (
@@ -258,7 +251,7 @@ class LoginHistory(db.Model):
 
 
 class RateLimit(db.Model):
-    """通用频率限制记录(按 IP + 动作),用于评论/回复/点赞/找回密码防刷."""
+    """Generic rate-limit records (by IP + action), used for comment/reply/like/password-reset anti-spam."""
 
     __tablename__ = "rate_limit"
     __table_args__ = (
@@ -273,7 +266,7 @@ class RateLimit(db.Model):
 
 
 class RateLimitCounter(db.Model):
-    """通用频率限制计数器(按 IP + 动作),数据库端条件更新保证并发下不超阈值."""
+    """Generic rate-limit counter (by IP + action); conditional database updates guarantee the threshold is not exceeded under concurrency."""
 
     __tablename__ = "rate_limit_counter"
     __table_args__ = (UniqueConstraint("action", "ip", name="uk_action_ip"),)
@@ -286,7 +279,7 @@ class RateLimitCounter(db.Model):
 
 
 class SchemaVersion(db.Model):
-    """数据库 schema 版本履历(每行一次戳记,version 为真实发布号主键)."""
+    """Database schema-version history (one stamp per row, version is the real release-number primary key)."""
 
     __tablename__ = "schema_version"
 
@@ -296,7 +289,7 @@ class SchemaVersion(db.Model):
 
 
 def _align_schema():
-    """把列的 Python 默认值写入数据库默认值，并统一 MySQL 表选项。"""
+    """Write Python-side column defaults into database defaults, and unify MySQL table options."""
     for table in db.metadata.tables.values():
         table.kwargs.update(MYSQL_TABLE_OPTIONS)
         for column in table.columns:

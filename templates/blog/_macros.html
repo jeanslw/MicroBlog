@@ -1,9 +1,9 @@
-{#- 栏目分类菜单唯一渲染源：导航栏下拉 + 侧边栏树都从这里出。
-    以后调整栏目菜单样式只需改这一个文件。
-    - category_dropdown(items): 导航栏「全部栏目」下拉项
-    - sidebar_box(): 右侧栏整体（栏目分类树 + 文章档案 + 新建栏目表单）
-    宏经 with context 导入，可直接使用全局上下文（categories/category_map/
-    archive/all_article_count/site_sidebar_style/current_user 等）。 -#}
+{#- Single source for rendering the category menu: both the navbar dropdown and the sidebar tree come from here.
+    Adjusting category-menu styles later only requires changing this file.
+    - category_dropdown(items): navbar 'all categories' dropdown items
+    - sidebar_box(): full right sidebar (category tree + article archive + new-category form)
+    Macros are imported with context, so they can use global context directly (categories/category_map/
+    archive/all_article_count/site_sidebar_style/current_user etc.). -#}
 
 {% macro category_dropdown(items) -%}
 {%- for cat in items %}

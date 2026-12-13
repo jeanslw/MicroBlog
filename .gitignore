@@ -1,4 +1,4 @@
-# 默认忽略的文件
+# Default ignored files
 
 /.venv/*
 /.idea/*
@@ -10,28 +10,27 @@ copilot-instructions.md
 *.bat
 pyproject.toml
 .claude
-# mypy 类型检查缓存(配置见 mypy.ini;pycache 系列忽略规则不覆盖它)
+# mypy cache (configured in mypy.ini; __pycache__ patterns do not cover it)
 /.mypy_cache/
 
-# 环境变量与本地数据,禁止入库
-# 注意:.gitignore 不支持行尾注释,每行必须是纯模式,注释单独成行
-# .env             旧版应用侧配置(兼容回退,建议迁移到 app.env)
+# Environment variables and local data; never commit
+# Note: .gitignore does not support trailing comments; put explanations on their own lines
+# .env             legacy app-side config (compatibility fallback; migrate to app.env)
 .env
-# .env.docker      docker compose --env-file 用(模板 .env.docker.example)
+# .env.docker      used by docker compose --env-file (template: .env.docker.example)
 .env.docker
-# app.env          应用侧配置(模板 app.env.example)
+# app.env          app-side config (template: app.env.example)
 app.env
 /data/
 /backups/
-# SSL 证书/私钥禁止入库(启用 HTTPS 时放入 nginx/certs/)
+# TLS certificates/private keys must never be committed (place HTTPS certs in nginx/certs/)
 /nginx/certs/
 /uploads/banner/*
 /uploads/image/*
 /logs/*
 
 
-# 保留目录占位
+# Keep directory placeholders
 .codebuddy/
 !/uploads/banner/.gitkeep
 !/uploads/image/.gitkeep
-

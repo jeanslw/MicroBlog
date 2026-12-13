@@ -1863,3 +1863,120 @@ msgstr "Records each sign-in with username, IP, time and result; shows the lates
 
 msgid "无法识别的图片文件"
 msgstr "Unrecognized image file"
+
+
+msgid "保存失败,请重试"
+msgstr "Save failed; please try again"
+
+
+msgid "删除失败,请重试"
+msgstr "Delete failed; please try again"
+
+
+msgid "回复失败，请稍后重试"
+msgstr "Reply failed; please try again later"
+
+
+msgid "备份失败，详情请查看应用日志"
+msgstr "Backup failed; see the application log for details"
+
+
+msgid "安装链接无效：请在链接中携带初始化令牌（BLOG_SETUP_TOKEN）"
+msgstr "Invalid setup link: include the setup token in the URL (BLOG_SETUP_TOKEN)"
+
+
+msgid "已有安装流程进行中，请稍后再试"
+msgstr "A setup process is already running; please try again later"
+
+
+msgid "已有恢复任务进行中（可能来自其他进程或标签页），请稍后重试"
+msgstr "A restore task is already running (possibly in another process or tab); please try again later"
+
+
+msgid "已有恢复任务进行中，请勿重复提交"
+msgstr "A restore task is already running; do not submit it again"
+
+
+msgid "当前数据库不是文件型 SQLite（如内存库），无法从备份恢复；请改用 MySQL，或设置 BLOG_SQLITE_PATH 指向库文件后重试"
+msgstr "The current database is not file-backed SQLite (for example, an in-memory database), so it cannot be restored from this backup. Use MySQL instead, or set BLOG_SQLITE_PATH to the database file and try again"
+
+
+msgid "恢复不完整：admin 表为空，恢复后无法登录后台，请重新执行恢复"
+msgstr "Incomplete restore: the admin table is empty, so you cannot sign in to the admin panel after restoration; run the restore again"
+
+
+msgid "恢复不完整：admin 表缺失或无数据，请直接重新执行一次恢复"
+msgstr "Incomplete restore: the admin table is missing or empty; run the restore again"
+
+
+#, python-format
+msgid "恢复不完整：备份中缺少核心业务表（%(tables)s），请确认该文件是本博客的完整数据库备份"
+msgstr "Incomplete restore: the backup is missing core tables (%(tables)s); make sure this is a complete database backup of the blog"
+
+
+#, python-format
+msgid "恢复不完整：备份中缺少核心业务表（%(tables)s），请重新执行恢复或使用完整备份"
+msgstr "Incomplete restore: the backup is missing core tables (%(tables)s); run the restore again or use a complete backup"
+
+
+msgid "恢复前快照创建失败，已中止本次恢复，数据库未做任何改动，详情请查看应用日志"
+msgstr "Failed to create the pre-restore snapshot; restore aborted and the database was not changed. See the application log for details"
+
+
+msgid "恢复失败且回滚未完成，站点已进入恢复隔离状态，请处理后重新执行恢复"
+msgstr "Restore failed and rollback did not complete. The site is now in restore isolation mode; resolve the issue and run the restore again"
+
+
+msgid "恢复失败，数据库已回滚到恢复前状态，详情请查看应用日志"
+msgstr "Restore failed; the database has been rolled back to its pre-restore state. See the application log for details"
+
+
+msgid "恢复失败，详情请查看应用日志"
+msgstr "Restore failed; see the application log for details"
+
+
+#, python-format
+msgid "恢复失败：备份文件不是有效的 SQLite 数据库（%(err)s）"
+msgstr "Restore failed: the backup is not a valid SQLite database (%(err)s)"
+
+
+#, python-format
+msgid "恢复失败：备份文件已损坏（SQLite integrity_check: %(status)s）"
+msgstr "Restore failed: the backup is corrupted (SQLite integrity_check: %(status)s)"
+
+
+msgid "提示：本次恢复无法自动重载（未使用原子替换且未能触发服务平滑重启），请重启一次服务（gunicorn/容器）后再使用，否则其它进程可能仍读到旧数据"
+msgstr "Note: this restore could not be reloaded automatically (atomic replacement was not used and a graceful service reload could not be triggered). Restart the service once (gunicorn/container) before continuing; otherwise other processes may still read the old data"
+
+
+msgid "数据库已是最新 schema 版本，无需迁移"
+msgstr "The database is already at the latest schema version; no migration is needed"
+
+
+msgid "数据库结构检查未全部完成，站点处于维护状态；点击下方按钮重试迁移"
+msgstr "Not all database schema checks completed; the site is in maintenance mode. Click the button below to retry migration"
+
+
+msgid "数据库迁移失败，详情请查看应用日志"
+msgstr "Database migration failed; see the application log for details"
+
+
+msgid "测试邮件发送失败，详情请查看应用日志"
+msgstr "Failed to send the test email; see the application log for details"
+
+
+msgid "管理员已由其他进程创建,请直接登录"
+msgstr "The administrator was created by another process; please sign in"
+
+
+msgid "网页安装已在生产环境禁用：请通过 flask create-admin 创建管理员，或在环境变量配置 BLOG_SETUP_TOKEN 后以/admin/setup?setup_token=<值>访问"
+msgstr "Web setup is disabled in production. Create an administrator with flask create-admin, or configure BLOG_SETUP_TOKEN and visit /admin/setup?setup_token=<value>"
+
+
+msgid "评论发布失败，请稍后重试"
+msgstr "Failed to post the comment; please try again later"
+
+
+#, python-format
+msgid "迁移未全部成功（%(steps)s），详情请查看应用日志"
+msgstr "Not all migrations succeeded (%(steps)s); see the application log for details"

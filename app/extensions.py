@@ -1,4 +1,4 @@
-"""Flask 扩展实例集中点：在此创建扩展实例，由 create_app() 统一 init_app。"""
+"""Central place for Flask extension instances: created here and initialized by create_app() via init_app."""
 
 import logging
 import time
@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from app.timeutil import BROWSER_TZ_COOKIE, DEFAULT_TIMEZONE, TIMEZONE_CHOICES, UTC_FORMAT, utc_now, utc_now_str
 from app.utils import asset_url_exists
 
-# 扩展实例(不绑定 app)
+# extension instances (not bound to an app)
 db = SQLAlchemy()
 login_manager = LoginManager()
 csrf = CSRFProtect()
@@ -35,8 +35,8 @@ def load_user(user_id: str):
     from app.models import Admin
 
     try:
-        # 会话标识为 "id:token_version"(见 Admin.get_id);
-        # 旧格式(纯 ID)与版本号不匹配一律视为已失效,强制重新登录
+        # the session identifier is "id:token_version" (see Admin.get_id);
+        # legacy format (plain ID) and version mismatch are treated as invalid, forcing re-login
         uid, sep, tv = user_id.partition(":")
         admin = db.session.get(Admin, int(uid))
         if not sep or admin is None or str(admin.token_version) != tv:
@@ -45,51 +45,50 @@ def load_user(user_id: str):
     except (TypeError, ValueError):
         return None
     except Exception as e:
-        # 必须 rollback：查询失败后 Session 处于待回滚态，
-        # 不清掉的话同请求后续任何查询都会抛 PendingRollbackError
+        # must rollback: after a query failure the Session is in a pending-rollback state,
+        # otherwise any subsequent query in the same request raises PendingRollbackError
         db.session.rollback()
-        log.warning("load_user 查询失败,降级为匿名: %s", e)
+        log.warning("load_user query failed, degrading to anonymous: %s", e)
         return None
 
 
 def get_client_ip() -> str:
-    """获取客户端真实 IP；须先由 ProxyFix 配置可信代理层数。"""
+    """Get the real client IP; ProxyFix must first be configured with the trusted proxy hop count."""
     return request.remote_addr or "unknown"
 
 
 def external_url_for(endpoint: str, **values) -> str:
-    """生成绝对 URL，优先使用 CANONICAL_URL；未配置时回退 request.host_url。"""
+    """Generate an absolute URL, preferring CANONICAL_URL; fall back to request.host_url when unset."""
     from flask import current_app
 
     canonical = (current_app.config.get("CANONICAL_URL") or "").rstrip("/")
     if canonical:
-        # 以 CANONICAL_URL 为基准拼接相对路径，保证 scheme 与 host 可信
+        # join relative paths against CANONICAL_URL, guaranteeing a trusted scheme and host
         from urllib.parse import urljoin
 
         return urljoin(canonical + "/", url_for(endpoint, **values).lstrip("/"))
     return url_for(endpoint, _external=True, **values)
 
 
-# 登录失败锁定阈值;lock_seconds 由调用处传入
+# login-failure lock threshold; lock_seconds is passed by the caller
 LOGIN_FAIL_LOCK_THRESHOLD = 5
 
 
 def check_login_lock(ip: str, username: str):
-    """检查登录是否被锁定,返回 (locked, remain_seconds)"""
+    """Check whether login is locked, returning (locked, remain_seconds)"""
     from app.models import LoginAttempt
 
     try:
         rec = db.session.execute(db.select(LoginAttempt).filter_by(ip=ip, username=username)).scalar_one_or_none()
     except Exception:
-        # DB 异常时放行
-        log.warning("login_lock 查询失败,放行", exc_info=True)
+        # allow on DB exception
+        log.warning("login_lock query failed, allowing", exc_info=True)
         return False, 0
 
     if not rec:
         return False, 0
     if rec.fail_count >= LOGIN_FAIL_LOCK_THRESHOLD and rec.lock_until and time.time() < rec.lock_until:
         return True, int(rec.lock_until - time.time())
-    # 锁定已过期,自动清零
     if rec.fail_count >= LOGIN_FAIL_LOCK_THRESHOLD and rec.lock_until and time.time() >= rec.lock_until:
         db.session.delete(rec)
         db.session.commit()
@@ -97,10 +96,7 @@ def check_login_lock(ip: str, username: str):
 
 
 def record_login_fail(ip: str, username: str, lock_seconds: int = 300) -> int:
-    """记录一次登录失败，达阈值则锁定；返回当前失败次数。
-
-    计数用数据库端自增,并发下不丢失;锁定时间与计数在同一条 UPDATE 中落库。
-    """
+    """Increment failures atomically, lock at the threshold, and return the current count."""
     from app.models import LoginAttempt
 
     try:
@@ -139,12 +135,12 @@ def record_login_fail(ip: str, username: str, lock_seconds: int = 300) -> int:
         return int(count or 0)
     except Exception:
         db.session.rollback()
-        log.warning("record_login_fail 失败,跳过记录", exc_info=True)
+        log.warning("record_login_fail failed, skipping recording", exc_info=True)
         return 0
 
 
 def clear_login_fail(ip: str, username: str):
-    """登录成功后清除失败记录"""
+    """Clear the failure record after a successful login"""
     from app.models import LoginAttempt
 
     try:
@@ -154,10 +150,10 @@ def clear_login_fail(ip: str, username: str):
             db.session.commit()
     except Exception:
         db.session.rollback()
-        log.warning("clear_login_fail 失败,跳过清除", exc_info=True)
+        log.warning("clear_login_fail failed, skipping cleanup", exc_info=True)
 
 
-# 登录记录保留期限与清理节流
+# login-record retention period and cleanup throttling
 LOGIN_HISTORY_RETENTION_DAYS = 90
 LOGIN_ATTEMPT_RETENTION_DAYS = 30
 _LOGIN_RECORD_CLEANUP_INTERVAL = 3600
@@ -165,7 +161,7 @@ _login_records_last_cleanup = 0.0
 
 
 def _maybe_cleanup_login_records():
-    """按保留期限清理登录历史与过期的登录失败计数;每小时最多触发一次."""
+    """Clean up login history and expired failure counts according to the retention period; runs at most once per hour."""
     global _login_records_last_cleanup
     if time.time() - _login_records_last_cleanup < _LOGIN_RECORD_CLEANUP_INTERVAL:
         return
@@ -180,7 +176,7 @@ def _maybe_cleanup_login_records():
 
 
 def record_login_history(username: str, ip: str, success: bool):
-    """写入一条登录历史记录；写入失败不影响登录流程。"""
+    """Write a login-history record; a write failure does not affect the login flow."""
     from app.models import LoginHistory
 
     try:
@@ -188,16 +184,16 @@ def record_login_history(username: str, ip: str, success: bool):
             _maybe_cleanup_login_records()
         except Exception:
             db.session.rollback()
-            log.warning("登录记录过期清理失败", exc_info=True)
+            log.warning("expired login-record cleanup failed", exc_info=True)
         db.session.add(LoginHistory(username=username, ip=ip, success=bool(success), create_time=utc_now_str()))
         db.session.commit()
     except Exception:
         db.session.rollback()
-        log.warning("登录历史写入失败", exc_info=True)
+        log.warning("failed to write login history", exc_info=True)
 
 
 def admin_required(f):
-    """装饰器:要求管理员登录(基于 Flask-Login current_user)"""
+    """Decorator: require an admin login (based on Flask-Login current_user)"""
     from flask_login import login_required
 
     @wraps(f)
@@ -214,11 +210,11 @@ def admin_required(f):
 
 
 def _default_global_context():
-    """全局模板的默认值(DB 不可用 / 维护模式待迁移时使用)."""
+    """Default values for global template context (used when the DB is unavailable / maintenance mode awaits migration)."""
     return {
         "categories": [],
         "all_article_count": 0,
-        "site_name": "博客",
+        "site_name": "Blog",
         "site_logo": "",
         "site_favicon": "",
         "about_nickname": "",
@@ -238,12 +234,12 @@ def _default_global_context():
 
 
 def fetch_global_context():
-    """获取全局模板数据：栏目 + 总数 + 轮播 + 站点名；DB 异常时返回默认值。"""
+    """Fetch global template data: categories + total + banners + site name; return defaults on DB exception."""
     try:
         if current_app.config.get("SCHEMA_UPGRADE_PENDING"):
             return _default_global_context()
     except RuntimeError:
-        pass  # 无应用上下文(CLI 场景),走正常查询路径
+        pass  # no application context (CLI scenario), use the normal query path
 
     from app.database import get_about_profile, get_site_setting
     from app.models import Article, Banner, Category
@@ -267,15 +263,12 @@ def fetch_global_context():
             .scalars()
             .all()
         )
-        # 站点配置与「关于我」各读一次（v1.3.6 起拆分自 site_config）
         site = get_site_setting()
-        site_name = (site.site_name or "博客") if site else "博客"
+        site_name = (site.site_name or "Blog") if site else "Blog"
         site_logo = (site.logo_path or "") if site else ""
-        # 文件缺失时回落为无 Logo，避免破图
         if not asset_url_exists(site_logo):
             site_logo = ""
         site_favicon = (site.favicon_path or "") if site else ""
-        # 相对路径转为可访问的 URL
         if site_favicon and not site_favicon.startswith(("http://", "https://")):
             site_favicon = "/" + site_favicon.lstrip("/")
         about_nickname = ""
@@ -290,9 +283,9 @@ def fetch_global_context():
         atom_enabled = True if site is None else bool(getattr(site, "atom_enabled", True))
         site_sidebar_style = (site.sidebar_style or "book") if site else "book"
     except Exception:
-        # 同 load_user：先 rollback 再降级，否则后续渲染查询全部失败
+        # same as load_user: rollback first then degrade, otherwise all subsequent rendering queries fail
         db.session.rollback()
-        log.error("全局模板上下文数据库报错", exc_info=True)
+        log.error("global template context database error", exc_info=True)
         return _default_global_context()
     from app.settings import timezone_context
 
@@ -316,7 +309,7 @@ def fetch_global_context():
 
 
 def safe_url(url: str) -> str:
-    """对外链做协议白名单校验：仅 http(s) 直通，无协议时补 https://，其余返回空串。"""
+    """Protocol whitelist for external links: only http(s) passes through; add https:// when no protocol; return empty string otherwise."""
     if not url:
         return ""
     candidate = url.strip()
@@ -328,7 +321,6 @@ def safe_url(url: str) -> str:
         return ""
     if parsed.scheme:
         return candidate if parsed.scheme in ("http", "https") else ""
-    # 无协议时补 https://，并要求能解析出主机名
     try:
         host = urlsplit("//" + candidate).hostname or ""
     except ValueError:
@@ -339,32 +331,27 @@ def safe_url(url: str) -> str:
 
 
 def safe_redirect_path(target: str | None) -> str | None:
-    """把用户可控的跳转目标(next 参数 / Referer)收敛为站内相对路径.
-
-    返回值保证以常量 "/" 开头,不含 scheme/netloc/反斜杠,可直接用于
-    redirect() 而不会跳出本站;输入不可用(空/外站)时返回 None.
-    用户输入只作为常量前缀 "/" 的右操作数参与拼接,不构成 URL 前缀.
-    """
+    """Return a safe site-relative redirect path, or None for external/invalid targets."""
     if not target or not target.strip():
         return None
     try:
         parts = urlsplit(target.strip())
     except ValueError:
         return None
-    # 拒绝非 http(s) 的伪协议（如 javascript:、data:）
+    # reject non-http(s) pseudo-protocols (e.g. javascript:, data:)
     if parts.scheme and parts.scheme not in ("http", "https"):
         return None
-    # 带主机名的完整 URL 仅放行同源
+    # full URLs with a hostname are allowed only for same-origin
     if parts.netloc and parts.netloc != request.host:
         return None
-    # 剥掉前导斜杠与反斜杠后统一补回常量前缀 "/"，杜绝 //evil.com、/\evil.com
+    # strip leading slashes and backslashes, then always prepend the constant "/", preventing //evil.com and /\evil.com
     safe = "/" + parts.path.lstrip("/\\").replace("\\", "/")
     if parts.query:
         safe += "?" + parts.query
     return safe
 
 
-# 字段名 -> 本地化标签
+# field name -> localized label
 _FIELD_LABEL_KEYS = {
     "username": _l("用户名"),
     "content": _l("内容"),
@@ -397,7 +384,7 @@ _FIELD_LABEL_KEYS = {
 
 
 def flash_form_errors(form) -> None:
-    """把 WTForms 校验错误以'字段标签: 错误'形式 flash 出来,字段名已本地化."""
+    """Flash WTForms validation errors as 'field label: error'; field names are already localized."""
     for field, errs in form.errors.items():
         label = _FIELD_LABEL_KEYS.get(field, field)
         for err in errs:
@@ -405,13 +392,7 @@ def flash_form_errors(form) -> None:
 
 
 def _rate_limit_window_str(window_seconds: int) -> str:
-    """返回当前限流桶的起始时刻(向下对齐到 window_seconds 边界)的 UTC 存储字符串.
-
-    必须用固定桶而非滑动窗口下沿:计数器模型在 window_start < floor 时整体
-    重置计数,若 floor 随时间滑动,重置会连滑窗内 [floor, now) 尚未过期的
-    历史请求一并丢弃,实际放行可达约 2 倍阈值;固定桶语义下重置只会发生在
-    桶边界,丢弃的都是已过期的请求.
-    """
+    """Return the UTC start of the fixed rate-limit bucket containing now."""
     epoch = int(time.time()) // window_seconds * window_seconds
     return time.strftime(UTC_FORMAT, time.gmtime(epoch))
 
@@ -419,11 +400,7 @@ def _rate_limit_window_str(window_seconds: int) -> str:
 def check_and_record_rate_limit(
     action: str, ip: str, limit: int, window_seconds: int = 300, *, fail_closed: bool = False
 ) -> bool:
-    """检查并记录一次频率限制，返回 True 表示允许。
-
-    计数走数据库端条件更新,并发下放行数不超过阈值;fail_closed 为 True 时
-    数据库异常拒绝请求(安全敏感动作),否则放行。
-    """
+    """Record one hit and return whether allowed; database errors reject only when fail_closed=True."""
     from app.models import RateLimitCounter
 
     try:
@@ -469,14 +446,14 @@ def check_and_record_rate_limit(
     except Exception:
         db.session.rollback()
         if fail_closed:
-            log.warning("rate_limit 数据库异常,拒绝 action=%s ip=%s", action, ip, exc_info=True)
+            log.warning("rate_limit database error, rejecting action=%s ip=%s", action, ip, exc_info=True)
             return False
-        log.warning("rate_limit 数据库异常,放行 action=%s ip=%s", action, ip, exc_info=True)
+        log.warning("rate_limit database error, allowing action=%s ip=%s", action, ip, exc_info=True)
         return True
 
 
 def rate_limit(action: str, limit: int = 10, window_seconds: int = 300, *, fail_closed: bool = False):
-    """视图装饰器：按 IP 限制动作频率，超限则回退到来源页或首页。"""
+    """View decorator: limit action frequency per IP; on excess, fall back to the referrer or home page."""
 
     def decorator(f):
         @wraps(f)

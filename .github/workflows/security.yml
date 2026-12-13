@@ -18,7 +18,7 @@ jobs:
     name: Dependency & Secret Scan
     runs-on: ubuntu-latest
     steps:
-      # 所有 action 一律 pin 到完整 commit SHA；行尾注释保留版本号便于检索升级
+      # All actions are pinned to full commit SHAs; trailing comments keep the version for upgrades
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -26,7 +26,7 @@ jobs:
           python-version: '3.11'
           cache: pip
 
-      # pip-audit 固定版本，保证扫描结果可复现
+      # pip-audit version is pinned so scan results are reproducible
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -35,7 +35,7 @@ jobs:
       - name: Python syntax check
         run: python -m compileall -q app config.py run.py wsgi.py tests
 
-      # PR 上已知漏洞仅告警，push main 与定时任务硬失败
+      # Known vulnerabilities only warn on PRs; hard-fail on pushes to main and scheduled runs
       - name: Dependency vulnerability audit (pip-audit)
         run: |
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
@@ -44,7 +44,7 @@ jobs:
             pip-audit -r requirements.txt
           fi
 
-      # 只匹配真实凭证格式（GitHub / GitLab / AWS / Slack / 私钥等），排除 .venv / .git / static / .github / *.example
+      # Match only real credential formats (GitHub / GitLab / AWS / Slack / private keys etc.), excluding .venv / .git / static / .github / *.example
       - name: Hardcoded credential scan
         run: |
           set -e

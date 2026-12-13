@@ -266,5 +266,5 @@ chmod 755 data
 
 
 ## 联系方式
-- 问题与 PR： [GitHub Issues](https://github.com/jeanslw/MicroBlog/issues)
+- 问题与 PR： [Gitee Issues](https://gitee.com/jeanslw/MicroBlog/issues)
 - 邮箱：jeanslw@qq.com

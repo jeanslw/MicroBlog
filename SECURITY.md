@@ -18,7 +18,7 @@ We take security issues seriously. If you find a potential vulnerability, please
 
 ### How to Report
 
-1. **Preferred**: Email **jeanslw@qq.com** with the subject starting with `[SECURITY]`.
+1. **Preferred**: Email **jeanslw@gmail.com** with the subject starting with `[SECURITY]`.
 2. **Alternative**: Create an Issue on GitHub, clearly marking `[SECURITY]` in the title, and **do not disclose vulnerability details publicly** — we will contact you privately first.
 
 ### What to Include

@@ -114,7 +114,7 @@ def test_history_table_records_one_row_per_version(app, db):
     rows = db.session.scalars(db.select(SchemaVersion).order_by(SchemaVersion.version)).all()
     assert [r.version for r in rows] == [SCHEMA_VERSION_BASELINE, "1.3.6", SCHEMA_VERSION]
     assert all(TS_RE.match(r.applied_time) for r in rows)
-    assert "推断" in rows[0].note
+    assert "inferred" in rows[0].note
     assert "site_config" in rows[1].note
 
     # 幂等:同一版本再戳一次只刷新那一行,不新增
@@ -136,7 +136,7 @@ def test_db_ahead_of_code_is_never_migrated(app, db, caplog):
     with caplog.at_level("WARNING", logger="blog"):
         caplog.clear()
         pending_schema_migrations(quiet=False)
-        assert any("高于程序版本" in r.message for r in caplog.records)
+        assert any("higher than program version" in r.message for r in caplog.records)
         caplog.clear()
         pending_schema_migrations(quiet=True)
         assert caplog.records == []
@@ -233,7 +233,7 @@ def test_startup_refuses_boot_when_db_ahead(app, db):
     db.session.commit()
     app.config["ALLOW_SCHEMA_AHEAD"] = False
 
-    with pytest.raises(RuntimeError, match="代码被降级"):
+    with pytest.raises(RuntimeError, match="code has been downgraded"):
         run_startup_schema_migrations(app)
 
     # 守卫只拦截,不迁移,不戳记 -- 库保持原样,等运维决策
@@ -253,7 +253,7 @@ def test_startup_escape_hatch_allows_db_ahead(app, db, caplog):
     with caplog.at_level("WARNING"):
         run_startup_schema_migrations(app)  # 不抛异常
 
-    assert any("已放行启动" in r.message for r in caplog.records)
+    assert any("allowed startup" in r.message for r in caplog.records)
     assert app.config.get("SCHEMA_UPGRADE_PENDING") is None
     assert get_schema_version() == "99.0.0"
 

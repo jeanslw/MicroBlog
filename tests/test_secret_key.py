@@ -72,7 +72,7 @@ def test_production_rejects_public_default_key(tmp_path):
     """公开默认密钥(仓库可见)在生产环境必须拒绝启动."""
     out = _probe(tmp_path, BLOG_ENV="production", BLOG_SECRET_KEY=PUBLIC_DEFAULT)
     assert out["CONFIG"] == "RAISED"
-    assert "公开" in out["MSG"]
+    assert "publicly known default" in out["MSG"]
 
 
 def test_production_accepts_key_file(tmp_path):

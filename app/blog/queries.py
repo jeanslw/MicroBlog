@@ -1,8 +1,4 @@
-"""博客查询层  --  基于 SQLAlchemy ORM.
-
-提供文章列表,文章详情,评论聚合等查询.
-所有返回值为 ORM 对象或字典,供模板直接使用.
-"""
+"""Blog query layer -- based on SQLAlchemy ORM."""
 
 import math
 from typing import Any
@@ -17,7 +13,7 @@ from app.utils import sanitize_html, strip_html
 
 
 def get_categories_with_count():
-    """获取所有栏目 + 已发布文章数(用于侧边栏/导航)"""
+    """Get all categories + published article count (for the sidebar/navigation)"""
     rows = db.session.execute(
         select(
             Category.id,
@@ -34,12 +30,7 @@ def get_categories_with_count():
 
 
 def get_article_list(page: int, limit: int, cid: int | None = None):
-    """获取已发布文章列表(分页 + 可选栏目筛选).
-
-    页码超出范围时自动收回最后一页，避免返回空列表，也避免 offset 溢出
-    （超出 BIGINT 会让 MySQL 报 1690、SQLite 抛 OverflowError）。
-    返回 (article_list, total_page, page)
-    """
+    """Return published articles for one page, optionally filtered by category as (items, total_pages, page)."""
     base_filter = Article.status == "publish"
     if cid:
         base_filter = db.and_(base_filter, Article.category_id == cid)
@@ -49,7 +40,6 @@ def get_article_list(page: int, limit: int, cid: int | None = None):
     page = min(max(page, 1), total_page)
     offset = (page - 1) * limit
 
-    # 评论计数子查询
     comment_count = (
         select(func.count(Comment.id))
         .where(Comment.article_id == Article.id)
@@ -76,17 +66,13 @@ def get_article_list(page: int, limit: int, cid: int | None = None):
 
 
 def get_article_comments(aid: int, newest_first: bool = False):
-    """获取某篇文章的全部评论 + 回复(批量查询避免 N+1).
-
-    newest_first=True 按评论时间倒序(后台'评论管理'用),默认按时间正序(前台详情页用).
-    每条评论的回复挂到非映射属性 reply_list,供模板直接遍历.
-    """
+    """Return comments with grouped replies, avoiding N+1 queries; newest_first controls ordering."""
     order_by = Comment.create_time.desc() if newest_first else Comment.create_time
     comments = db.session.scalars(select(Comment).where(Comment.article_id == aid).order_by(order_by)).all()
     if not comments:
         return []
 
-    # 一次性查出所有回复,再按 comment_id 分组,避免逐条查询回复
+    # fetch all replies in one query, then group by comment_id to avoid querying replies one by one
     replies = db.session.scalars(
         select(Reply).where(Reply.comment_id.in_([c.id for c in comments])).order_by(Reply.create_time)
     ).all()
@@ -100,31 +86,19 @@ def get_article_comments(aid: int, newest_first: bool = False):
 
 
 def get_article_detail(aid: int):
-    """获取文章详情 + 评论 + 回复(批量查询避免 N+1)
-
-    返回 (article, comments_with_replies)
-    article.safe_content 为净化后的 HTML(非映射属性,不会触发脏 UPDATE).
-    不要把净化结果赋回 article.content(mapped 列会变 dirty,触发无谓 UPDATE).
-    """
+    """Return an article and its comments; sanitized HTML is stored on safe_content, not the mapped column."""
     article = db.session.get(Article, aid)
     if not article:
         return None, []
 
-    # 净化 HTML 输出，结果存入非映射属性 safe_content，不写回 content 列
+    # sanitize HTML output, store the result in the non-mapped attribute safe_content, do not write back to the content column
     article.safe_content = sanitize_html(article.content)  # type: ignore[arg-type]
 
-    # 评论 + 回复(批量查询避免 N+1;前台详情页按时间正序展示)
     return article, get_article_comments(aid)
 
 
 def search_articles(keyword: str, page: int, limit: int):
-    """按关键词搜索已发布文章(标题/正文模糊匹配).
-
-    返回 (article_list, total_page, total, page)
-
-    autoescape=True 把用户输入中的 LIKE 通配符(% _ /)转义为普通字符:
-    否则搜 '%' 会命中全部文章,搜 'a_' 会命中 'ab',且模糊查询无法走索引.
-    """
+    """Search published title/body text with escaped LIKE wildcards and pagination."""
     base_filter = db.and_(
         Article.status == "publish",
         or_(
@@ -144,22 +118,14 @@ def search_articles(keyword: str, page: int, limit: int):
 
 
 def get_recent_articles(limit: int = 20):
-    """获取最近发布的文章(用于 RSS/Atom 订阅源)"""
+    """Get recently published articles (for the RSS/Atom feed)"""
     return db.session.scalars(
         select(Article).where(Article.status == "publish").order_by(Article.create_time.desc()).limit(limit)
     ).all()
 
 
 def get_sidebar_tree():
-    """构建侧边栏'栏目树 + 文章档案'数据.
-
-    一次查询全部已发布文章的 (id, title, category_id, create_time),内存聚合避免 N+1.
-
-    返回 (category_map, archive):
-      category_map: {category_id: [(article_id, title), ...]}
-      archive: [{"year": int, "count": int,
-                 "months": [{"month": int, "count": int, "articles": [(id, title), ...]}, ...]}, ...]
-    """
+    """Build category and archive navigation data in one published-article query."""
     rows = db.session.execute(
         select(Article.id, Article.title, Article.category_id, Article.create_time)
         .where(Article.status == "publish")

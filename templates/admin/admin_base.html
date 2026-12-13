@@ -2,7 +2,7 @@
 
 {% block content %}
 <style>
-    /* 左侧管理菜单:毛玻璃半透明 */
+/* Left admin menu: frosted-glass translucent */
     .admin-sidebar {
         position: sticky;
         top: 20px;
@@ -64,27 +64,27 @@
         background-color: rgba(220, 53, 69, .12) !important;
         color: #dc3545;
     }
-    /* 左侧管理菜单列:lg+ 在原 col-lg-2(16.7%)基础上适当加宽,
-       clamp 限制极值避免小屏过窄/超宽屏过宽;右侧 .col 自动占满剩余空间 */
+/* Left admin menu column: on lg+ widened appropriately beyond the original col-lg-2 (16.7%),
+   clamped to avoid being too narrow on small screens or too wide on ultra-wide screens; the right .col fills the rest */
     @media (min-width: 992px) {
         .admin-aside {
             flex: 0 0 auto;
             width: clamp(240px, 21%, 420px);
         }
     }
-    /* <576px 时菜单变为左侧抽屉(offcanvas-sm):透明背景承托毛玻璃卡片,
-       宽度随屏幕自适应;>=576px 恢复为左侧固定栏,内容始终在菜单右侧 */
+/* Below 576px the menu becomes a left offcanvas drawer: transparent background holding a frosted-glass card,
+   width adapts to the screen; >=576px it reverts to a fixed left sidebar, with content always to its right */
     .admin-aside {
         --bs-offcanvas-width: min(85vw, 320px);
         --bs-offcanvas-bg: transparent;
         --bs-offcanvas-border-width: 0;
     }
-    /* 右侧内容列必须允许收缩(min-width:0):草稿卡摘要 text-truncate 的
-       nowrap 会撑大列的 min-content,把整个内容列挤到菜单下方换行 */
+/* The right content column must allow shrinking (min-width:0): the nowrap of draft-card summary text-truncate would
+   enlarge the column's min-content and push the whole content column below the menu with a wrap */
     .admin-content-col {
         min-width: 0;
     }
-    /* 右侧内容区统一毛玻璃卡片  --  双类选择器提升优先级,覆盖 Bootstrap .card */
+/* Uniform frosted-glass cards in the right content area -- dual-class selector raises specificity to override Bootstrap .card */
     .admin-panel-card.card {
         background-color: rgba(255, 255, 255, .55) !important;
         -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
@@ -93,7 +93,7 @@
         box-shadow: 0 8px 32px rgba(0, 0, 0, .12) !important;
         border-radius: 14px !important;
     }
-    /* 统一确认弹窗:毛玻璃 */
+/* Unified confirmation modal: frosted glass */
     .admin-modal-glass {
         background-color: rgba(255, 255, 255, .72) !important;
         -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
@@ -103,13 +103,13 @@
         border-radius: 14px;
     }
 </style>
-<!-- 菜单抽屉按钮(仅 <576px 显示;>=576px 菜单固定在左侧栏) -->
+<!-- menu drawer toggle (shown only <576px; >=576px the menu is fixed in the left sidebar) -->
 <button class="btn btn-primary d-sm-none mb-3" type="button" data-bs-toggle="offcanvas"
         data-bs-target="#adminSidebar" aria-controls="adminSidebar">
     <i class="bi bi-list"></i> {{ _('管理菜单') }}
 </button>
 <div class="row g-4">
-    <!-- 左侧菜单区:<576px 为抽屉,>=576px 固定左栏,内容区始终位于其右侧 -->
+<!-- left menu area: drawer below 576px, fixed left sidebar >=576px; content area always to its right -->
     <aside class="admin-aside offcanvas-sm offcanvas-start col-sm-4 col-md-3"
            id="adminSidebar" tabindex="-1" aria-label="{{ _('管理菜单') }}">
         <div class="offcanvas-header">
@@ -120,7 +120,7 @@
         <div class="offcanvas-body">
             <div class="card admin-sidebar w-100">
             <div class="card-body p-2">
-                <!-- 设置 -->
+<!-- settings -->
                 <div class="admin-menu-group">
                     <div class="admin-menu-title">{{ _('设置') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
@@ -139,7 +139,7 @@
                     </div>
                 </div>
 
-                <!-- 文章管理 -->
+<!-- article management -->
                 <div class="admin-menu-group">
                     <div class="admin-menu-title">{{ _('文章管理') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
@@ -158,22 +158,22 @@
                     </div>
                 </div>
 
-                <!-- 轮播图管理 -->
+<!-- carousel management -->
                 <div class="admin-menu-group">
                     <div class="admin-menu-title">{{ _('轮播图管理') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
-                        <a class="list-group-item list-group-item-action {% if request.endpoint == 'banner.banner_list' and request.args.get('action') != 'add' %}active{% endif %}"
+                        <a class="list-group-item list-group-item-action {% if request.endpoint == 'banner.banner_list' %}active{% endif %}"
                            href="{{ url_for('banner.banner_list') }}">
                             <i class="bi bi-list-ul"></i> {{ _('轮播图列表') }}
                         </a>
-                        <a class="list-group-item list-group-item-action {% if request.endpoint == 'banner.banner_list' and request.args.get('action') == 'add' %}active{% endif %}"
-                           href="{{ url_for('banner.banner_list', action='add') }}">
+                        <a class="list-group-item list-group-item-action {% if request.endpoint == 'banner.banner_new' %}active{% endif %}"
+                           href="{{ url_for('banner.banner_new') }}">
                             <i class="bi bi-plus-circle"></i> {{ _('新建轮播图') }}
                         </a>
                     </div>
                 </div>
 
-                <!-- 账户安全 -->
+<!-- account security -->
                 <div class="admin-menu-group">
                     <div class="admin-menu-title">{{ _('账户安全') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
@@ -194,7 +194,7 @@
                     </div>
                 </div>
 
-                <!-- 运维安全 -->
+<!-- operations & security -->
                 <div class="admin-menu-group">
                     <div class="admin-menu-title">{{ _('运维安全') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
@@ -213,13 +213,13 @@
         </div>
     </aside>
 
-    <!-- 右侧功能区展示区 -->
+<!-- right-side content area -->
     <section class="col admin-content-col">
         {% block admin_content %}{% endblock %}
     </section>
 </div>
 
-<!-- 通用确认弹窗(替代原生 confirm) -->
+<!-- generic confirmation modal (replaces native confirm) -->
 <div class="modal fade" id="adminConfirmModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content admin-modal-glass">

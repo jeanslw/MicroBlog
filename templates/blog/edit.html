@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='lib/easymde.min.css') }}">
 <style>
     .edit-card {border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
-    /* EasyMDE 编辑器暗色适配 */
+/* EasyMDE editor dark-mode adaptation */
     .editor-toolbar {
         border-radius: 8px 8px 0 0;
         border-color: rgba(148, 163, 184, 0.5);
@@ -55,7 +55,7 @@
     .draft-restore-modal .modal-header {
         background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(168, 85, 247, 0.08));
     }
-    /* 预览区代码块 */
+/* code blocks in the preview area */
     .editor-preview pre {
         background: #2d2d2d;
         color: #ccc;
@@ -71,7 +71,7 @@
         font-family: 'Fira Code', 'Consolas', monospace;
     }
     .editor-statusbar { border-radius: 0 0 8px 8px; border-color: #dee2e6; }
-    /* 自定义上传按钮 */
+/* custom upload button */
     .upload-btn {
         position: absolute;
         right: 10px;
@@ -223,14 +223,14 @@
 <script src="{{ url_for('static', filename='lib/easymde.min.js') }}"></script>
 <script src="{{ url_for('static', filename='lib/marked.min.js') }}"></script>
 <script>
-// 将 HTML 内容转为纯文本用于 Markdown 编辑器（简单处理，保留代码块）
+// Convert HTML content to plain text for the Markdown editor (simple handling, preserving code blocks)
 function htmlToMarkdown(html) {
     if (!html || html.trim().length === 0) return '';
-    // 如果内容不含 HTML 标签，直接返回（可能已经是 Markdown 或纯文本）
+// If the content has no HTML tags, return directly (it may already be Markdown or plain text)
     if (!/<[^>]+>/.test(html)) return html;
-    // 简单转换：保留 pre/code 块，其余转纯文本
+// Simple conversion: preserve pre/code blocks, convert the rest to plain text
     let md = html;
-    // 代码块：<pre><code class="language-xxx">...</code></pre> → ```xxx\n...\n```
+// Code blocks: <pre><code class="language-xxx">...</code></pre> -> ```xxx\n...\n```
     md = md.replace(/<pre[^>]*><code[^>]*class="language-(\w+)"[^>]*>([\s\S]*?)<\/code><\/pre>/gi, function(m, lang, code) {
         code = code.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
         return '\n```' + lang + '\n' + code.trim() + '\n```\n';
@@ -239,34 +239,34 @@ function htmlToMarkdown(html) {
         code = code.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
         return '\n```\n' + code.trim() + '\n```\n';
     });
-    // 行内代码
+// inline code
     md = md.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, '`$1`');
-    // 标题
+// headings
     md = md.replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, function(m, level, text) { return '#'.repeat(parseInt(level)) + ' ' + text + '\n\n'; });
-    // 段落
+// paragraphs
     md = md.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '$1\n\n');
-    // 换行
+// line breaks
     md = md.replace(/<br\s*\/?>/gi, '\n');
-    // 粗体/斜体
+// bold/italic
     md = md.replace(/<(strong|b)>([\s\S]*?)<\/(strong|b)>/gi, '**$2**');
     md = md.replace(/<(em|i)>([\s\S]*?)<\/(em|i)>/gi, '*$2*');
-    // 链接
+// links
     md = md.replace(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)');
-    // 图片
+// images
     md = md.replace(/<img[^>]*src="([^"]*)"[^>]*alt="([^"]*)"[^>]*>/gi, '![$2]($1)');
     md = md.replace(/<img[^>]*src="([^"]*)"[^>]*>/gi, '![]($1)');
-    // 列表
+// lists
     md = md.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '- $1\n');
-    // 去掉其余标签（保留音视频标签，供详情页渲染）
+// strip remaining tags (keep audio/video tags for rendering on the detail page)
     md = md.replace(/<(?!\/?(?:video|audio|source|track)\b)[^>]+>/gi, '');
-    // 解码实体
+// decode entities
     md = md.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ');
-    // 清理多余空行
+// clean up extra blank lines
     md = md.replace(/\n{3,}/g, '\n\n');
     return md.trim();
 }
 
-// 配置 marked
+// configure marked
 marked.setOptions({
     breaks: true,
     gfm: true,
@@ -280,7 +280,7 @@ marked.setOptions({
     }
 });
 
-// 初始化 EasyMDE
+// initialize EasyMDE
 var editorContent = document.getElementById('rich_content').value;
 var initialValue = htmlToMarkdown(editorContent);
 var i18n = document.getElementById('edit-i18n').dataset;
@@ -289,8 +289,8 @@ var easyMDE = new EasyMDE({
     element: document.getElementById('rich_content'),
     initialValue: initialValue,
     spellChecker: false,
-    // Font Awesome 已在页面头本地引入（static/lib/font-awesome.min.css），
-    // 关闭 EasyMDE 默认的 maxcdn CDN 自动注入，保证离线可用且符合 CSP
+// Font Awesome is loaded locally in the page head (static/lib/font-awesome.min.css),
+// disabling EasyMDE's default maxcdn CDN auto-injection to keep it offline-capable and CSP-compliant
     autoDownloadFontAwesome: false,
     placeholder: [i18n.mdPlaceholder, '', '```python', 'print("hello world")', '```', '', i18n.mdHint].join('\n'),
     tabSize: 4,
@@ -307,10 +307,10 @@ var easyMDE = new EasyMDE({
         codeSyntaxHighlighting: true
     },
     previewRender: function(plainText, preview) {
-        // 使用 marked 渲染，支持代码高亮
+// render with marked, with code highlighting support
         setTimeout(function() {
             preview.innerHTML = marked.parse(plainText);
-            // 高亮预览中的代码块
+// highlight code blocks in the preview
             Prism.highlightAllUnder(preview);
         }, 1);
         return i18n.loading;
@@ -394,7 +394,7 @@ if (savedDraft) {
                     restoreDraftFromStorage();
                     modal.hide();
                 }, { once: true });
-                // 弹窗关闭（无论恢复或取消）后清除这份草稿，避免下次再弹
+// Clear this draft after the modal closes (whether restored or cancelled), avoiding another prompt next time
                 draftRestoreModal.addEventListener('hidden.bs.modal', function () {
                     localStorage.removeItem(draftKey);
                 });
@@ -403,7 +403,7 @@ if (savedDraft) {
                 restoreDraftFromStorage();
             }
         } else {
-            // 草稿与当前内容一致或为空：直接清掉，无需弹窗
+// Draft matches current content or is empty: clear it directly, no prompt needed
             localStorage.removeItem(draftKey);
         }
     } catch (e) {
@@ -419,7 +419,7 @@ window.addEventListener('beforeunload', function() {
     saveDraft();
 });
 
-// 自定义图片上传功能
+// custom image upload
 (function() {
     var uploadBtn = document.getElementById('upload_image_btn');
     var fileInput = document.getElementById('image_upload_input');
@@ -435,20 +435,20 @@ window.addEventListener('beforeunload', function() {
         var file = e.target.files[0];
         if (!file) return;
 
-        // 校验文件类型
+// validate file type
         var allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
         if (allowedTypes.indexOf(file.type) === -1) {
             alert(i18n.imgTypeError);
             return;
         }
 
-        // 校验文件大小 (10MB)
+// validate file size (10MB)
         if (file.size > 10 * 1024 * 1024) {
             alert(i18n.imgSizeError);
             return;
         }
 
-        // 显示上传中状态
+// show uploading state
         uploadBtn.textContent = i18n.uploading;
         uploadBtn.disabled = true;
 
@@ -467,7 +467,7 @@ window.addEventListener('beforeunload', function() {
             try {
                 var resp = JSON.parse(xhr.responseText);
                 if (xhr.status === 200 && resp.url) {
-                    // 将图片 Markdown 插入到光标位置
+// insert the image Markdown at the cursor position
                     var cm = easyMDE.codemirror;
                     var cursor = cm.getCursor();
                     var imageMarkdown = '![' + (file.name || i18n.imageAlt) + '](' + resp.url + ')';
@@ -492,7 +492,7 @@ window.addEventListener('beforeunload', function() {
     });
 })();
 
-// 上传 Markdown 文件：读取内容并导入编辑器（自动渲染标题/章节/列表等）
+// Upload a Markdown file: read content and import into the editor (auto-renders headings/sections/lists etc.)
 (function() {
     var mdBtn = document.getElementById('upload_md_btn');
     var mdInput = document.getElementById('md_upload_input');
@@ -506,7 +506,7 @@ window.addEventListener('beforeunload', function() {
         var file = e.target.files[0];
         if (!file) return;
 
-        // 校验文件类型
+// validate file type
         var name = (file.name || '').toLowerCase();
         var isMd = /\.(md|markdown)$/.test(name) || file.type === 'text/markdown' || file.type === 'text/x-markdown';
         if (!isMd) {
@@ -515,14 +515,14 @@ window.addEventListener('beforeunload', function() {
             return;
         }
 
-        // 校验文件大小 (2MB)
+// validate file size (2MB)
         if (file.size > 2 * 1024 * 1024) {
             alert(i18n.mdSizeError);
             mdInput.value = '';
             return;
         }
 
-        // 编辑器已有内容时确认是否覆盖
+// confirm whether to overwrite when the editor already has content
         if (easyMDE.value().trim().length > 0) {
             if (!confirm(i18n.mdOverwrite)) {
                 mdInput.value = '';
@@ -534,7 +534,7 @@ window.addEventListener('beforeunload', function() {
         reader.onload = function(ev) {
             var text = ev.target.result || '';
             easyMDE.value(text);
-            // 刷新编辑器与字数统计
+// refresh the editor and word count
             easyMDE.codemirror.refresh();
             easyMDE.codemirror.clearHistory();
         };
@@ -617,7 +617,7 @@ window.addEventListener('beforeunload', function() {
     mediaBtn.addEventListener('click', showMediaModal);
 })();
 
-// 表单提交前：Markdown → HTML，并清除本次草稿（避免下次编辑再弹恢复框）
+// Before form submit: Markdown -> HTML and clear this draft (avoid the restore prompt on the next edit)
 document.getElementById('article_form').addEventListener('submit', function(e) {
     submitting = true;
     localStorage.removeItem(draftKey);

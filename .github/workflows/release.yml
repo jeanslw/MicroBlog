@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 发布闸门：Release 版本须与推送的 tag 一致，notes 取自 CHANGELOG.md 对应章节
+  # Release gate: the release version must match the pushed tag; notes come from the matching CHANGELOG.md section
   verify-release-version:
     name: Verify the release matches the tag
     runs-on: ubuntu-latest
@@ -30,14 +30,14 @@ jobs:
           from pathlib import Path
 
           tag = sys.argv[1]
-          # 预发布后缀不参与章节匹配：v1.4.0-rc1 -> 1.4.0
+          # Prerelease suffix is excluded from section matching: v1.4.0-rc1 -> 1.4.0
           expected = tag.split("-", 1)[0].lstrip("v")
-          # 标题规则：## v0.0.0 ... 与 ## [v0.0.0] ...
+          # Heading rules: ## v0.0.0 ... and ## [v0.0.0] ...
           heading_re = re.compile(r"^##\s+\[?(?:v?)(\d+\.\d+\.\d+)\]?")
           changelog = Path("docs/CHANGELOG.md")
 
           if not changelog.exists():
-              print("::error::docs/CHANGELOG.md 不存在,无法生成该 tag 的 release notes")
+              print("::error::docs/CHANGELOG.md not found; cannot generate release notes for this tag")
               sys.exit(1)
 
           found = False
@@ -47,17 +47,17 @@ jobs:
                   found = True
                   break
           if not found:
-              print(f"::error::docs/CHANGELOG.md 中没有 {tag} 的章节,release notes 与 tag 不一致,发布已中止")
+              print(f"::error::docs/CHANGELOG.md has no section for {tag}; release notes do not match the tag, release aborted")
               sys.exit(1)
-          print(f"release notes 将取自 docs/CHANGELOG.md 的 v{expected} 章节")
+          print(f"release notes will be taken from the v{expected} section of docs/CHANGELOG.md")
           PY
 
   release:
     needs: verify-release-version
     runs-on: ubuntu-latest
     steps:
-      # 所有 action 一律 pin 到完整 commit SHA(GitHub 官方供应链安全建议):
-      # 浮动 tag 可被上游强推/劫持,SHA 不可变;行尾注释保留版本号便于检索升级.
+      # All actions are pinned to full commit SHAs (GitHub supply-chain security best practice):
+      # floating tags can be force-pushed/hijacked upstream; SHAs are immutable. Trailing comments keep the version for upgrades.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -86,7 +86,7 @@ jobs:
               body = "⚠️ CHANGELOG.md not found"
           else:
               out, found = [], False
-              # 标题格式：## v0.0.0 ... 与 ## [v0.0.0] ...
+              # Heading formats: ## v0.0.0 ... and ## [v0.0.0] ...
               heading_re = re.compile(r"^##\s+\[?(?:v?)(\d+\.\d+\.\d+)\]?")
               lines = changelog.read_text(encoding="utf-8-sig").splitlines()
               for line in lines:
@@ -128,7 +128,7 @@ jobs:
             TARGET="$(gh release view "$VERSION" --json targetCommitish --jq .targetCommitish)"
             echo "Existing release ${VERSION} (target=${TARGET}, HEAD=${HEAD_SHA})"
             if [ "$TARGET" != "$HEAD_SHA" ]; then
-              # 旧 release 指向过期 commit（tag 被重建后残留）
+              # Existing release points at a stale commit (left behind after the tag was rebuilt)
               echo "Target mismatch -> deleting stale release and recreating"
               gh release delete "$VERSION" --yes
               for i in $(seq 1 30); do
@@ -138,7 +138,7 @@ jobs:
               done
               create_release
             else
-              # 同 commit：更新 title / body 并确保为正式发布
+              # Same commit: update title/body and ensure it is a published release
               echo "Updating release ${VERSION} and ensuring it is published"
               gh release edit "$VERSION" --title "$TITLE" --notes-file "$NOTES" --draft=false $PRERELEASE_FLAG
             fi
@@ -146,7 +146,7 @@ jobs:
             create_release
           fi
 
-          # 最终校验：确认 release 已正式发布且挂在本次推送的 tag 上
+          # Final verification: confirm the release is published and attached to the tag pushed in this run
           if ! gh release view "$VERSION" --json isDraft --jq '.isDraft' 2>/dev/null | grep -q '^false$'; then
             echo "::error::Release ${VERSION} is still not published"
             exit 1

@@ -265,4 +265,4 @@ chmod 755 data
 
 ## Contact
 - Issues & PRs: [GitHub Issues](https://github.com/jeanslw/MicroBlog/issues)
-- Email: jeanslw@qq.com
+- Email: jeanslw@gmail.com

@@ -116,7 +116,7 @@ def test_add_comment_default_username(client, article, db):
     )
     c = db.session.scalar(db.select(Comment).filter_by(article_id=article.id))
     assert c is not None
-    assert c.username == "游客"
+    assert c.username == "Guest"
 
 
 def test_add_comment_to_unpublished(client, draft):

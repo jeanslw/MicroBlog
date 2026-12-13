@@ -1,4 +1,4 @@
-"""邮件发送工具：SMTP 配置只从系统设置读取，使用 stdlib smtplib + email.message。"""
+"""Email sending utilities: SMTP config is read only from system settings, using stdlib smtplib + email.message."""
 
 import contextlib
 import smtplib
@@ -9,14 +9,14 @@ from app.settings import get_system_setting
 
 
 class MailError(Exception):
-    """邮件发送失败(未配置或 SMTP 错误)."""
+    """Email sending failed (not configured or SMTP error)."""
 
 
 def send_mail(to: str, subject: str, body: str) -> None:
-    """发送纯文本邮件；SMTP 未配置或发送失败抛 MailError。"""
+    """Send a plain-text email; raise MailError if SMTP is not configured or sending fails."""
     setting = get_system_setting()
     if setting is None:
-        raise MailError("邮件服务未配置")
+        raise MailError("Mail service is not configured")
 
     host = (setting.mail_host or "").strip()
     port = int(setting.mail_port or 587)
@@ -27,7 +27,7 @@ def send_mail(to: str, subject: str, body: str) -> None:
     use_tls = bool(setting.mail_use_tls)
 
     if not host or not sender:
-        raise MailError("邮件服务未配置")
+        raise MailError("Mail service is not configured")
 
     msg = EmailMessage()
     msg["Subject"] = subject

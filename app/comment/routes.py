@@ -1,12 +1,4 @@
-"""评论蓝图  --  点赞,发表评论,回复评论.
-
-重构要点:
-- Flask-WTF 表单校验
-- 评论内容长度限制 + 模板自动转义(不存原始 HTML 也不需要 sanitize)
-- 点赞需校验文章存在且已发布
-- 防刷:IP + 文章 ID 去重(接受 NAT 局限,生产可换 Redis)
-- 点赞后支持回到来源页(列表/栏目等),仅放行站内相对路径防开放重定向
-"""
+"""Comment blueprint for likes, comments and replies."""
 
 from flask import flash, redirect, request, url_for
 from flask_babel import _
@@ -24,14 +16,14 @@ REPLY_MAX_LEN = 2000
 
 
 def _normalize_username(raw: str) -> str:
-    """规范化用户名:strip + 截断 + 空则默认游客"""
+    """Normalize a username: strip + truncate + default to guest when empty"""
     if not raw:
-        return "游客"
-    return (raw.strip() or "游客")[:USERNAME_MAX_LEN]
+        return "Guest"
+    return (raw.strip() or "Guest")[:USERNAME_MAX_LEN]
 
 
 def _comments_enabled() -> bool:
-    """评论总开关是否开启(site_setting.comments_enabled,未设置默认开启)."""
+    """Whether the master comment switch is on (site_setting.comments_enabled, default on when unset)."""
     from app.database import get_site_setting
 
     site = get_site_setting()
@@ -39,14 +31,14 @@ def _comments_enabled() -> bool:
 
 
 def _vote_return_to(aid: int) -> str:
-    """点赞后的跳转目标:next 合法(站内相对路径)则返回 next,否则回文章详情页"""
+    """Redirect target after liking: return next when next is valid (site-relative path), otherwise go to the article detail page"""
     return safe_redirect_path(request.form.get("next")) or url_for("blog.article_detail", aid=aid)
 
 
 @comment_bp.route("/vote/<int:aid>", methods=["POST"])
 @rate_limit("vote", limit=20, window_seconds=300)
 def vote(aid):
-    """点赞文章:校验文章存在且已发布,IP+文章去重防刷"""
+    """Like an article: verify the article exists and is published, dedupe by IP+article to prevent spam"""
     article = db.session.get(Article, aid)
     if not article or article.status != "publish":
         flash(_("文章不存在或未发布"), "warning")
@@ -61,14 +53,14 @@ def vote(aid):
     now = utc_now_str()
     try:
         db.session.add(VoteLog(article_id=aid, ip=ip, create_time=now))
-        # 原子 UPDATE:数据库端自增,避免读-改-写并发丢计数
+        # atomic UPDATE: increment on the database side to avoid a lost-update race on read-modify-write
         db.session.execute(
             db.text("UPDATE article SET vote_num = COALESCE(vote_num, 0) + 1 WHERE id = :aid"),
             {"aid": aid},
         )
         db.session.commit()
     except IntegrityError:
-        # 并发请求同时插入,触发 UNIQUE(article_id, ip) 冲突
+        # concurrent requests insert at the same time, triggering a UNIQUE(article_id, ip) conflict
         db.session.rollback()
         flash(_("您已经点过赞了"), "info")
         return redirect(_vote_return_to(aid))
@@ -104,9 +96,9 @@ def add_comment(aid):
     try:
         db.session.commit()
     except Exception:
-        # 与 vote / article_del 一致：异常后须 rollback，否则 Session 处于待回滚态
+        # consistent with vote / article_del: must rollback after an exception, otherwise the Session is in a pending-rollback state
         db.session.rollback()
-        log.error("发布评论失败 aid=%s", aid, exc_info=True)
+        log.error("failed to post comment aid=%s", aid, exc_info=True)
         flash(_("评论发布失败，请稍后重试"), "danger")
         return redirect(url_for("blog.article_detail", aid=aid))
     flash(_("评论发布成功"), "success")
@@ -116,7 +108,7 @@ def add_comment(aid):
 @comment_bp.route("/reply/add/<int:aid>/<int:cid>", methods=["POST"])
 @rate_limit("reply", limit=10, window_seconds=300)
 def add_reply(aid, cid):
-    """回复评论:校验文章已发布 + 评论存在且关联"""
+    """Reply to a comment: verify the article is published + the comment exists and is linked"""
     article = db.session.get(Article, aid)
     if not article or article.status != "publish":
         flash(_("文章不存在或未发布"), "warning")
@@ -147,9 +139,9 @@ def add_reply(aid, cid):
     try:
         db.session.commit()
     except Exception:
-        # 同上：异常后须 rollback，且要把失败提示给访客，避免内容丢失无感知
+        # same as above: must rollback after an exception, and show the failure hint to the visitor so content loss is not silent
         db.session.rollback()
-        log.error("发布回复失败 aid=%s cid=%s", aid, cid, exc_info=True)
+        log.error("failed to post reply aid=%s cid=%s", aid, cid, exc_info=True)
         flash(_("回复失败，请稍后重试"), "danger")
         return redirect(url_for("blog.article_detail", aid=aid))
     flash(_("回复成功"), "success")
