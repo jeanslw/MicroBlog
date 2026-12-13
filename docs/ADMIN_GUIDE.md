@@ -96,7 +96,7 @@ The sidebar (a drawer on narrow screens) has four groups:
 | Articles | New Article | `/article/new` | Markdown editor |
 | Articles | Article List | `/article/manage` | Pin / edit / withdraw / delete published articles + comment moderation entry |
 | Banners | Banner List | `/banner/` | Add, edit, withdraw/enable, delete |
-| Banners | New Banner | `/banner/` (form on the page) | Upload image + title / link / description / sort weight |
+| Banners | New Banner | `/banner/new` (dedicated page) | Upload image + title / link / description / sort weight |
 | Account | Change Password | `/admin/change_pwd` | Change the login password |
 | Account | Login History | `/admin/login_history` | Last 50 sign-ins (username / IP / date / result) |
 | Account | Sign out | `/admin/logout` | POST sign-out |

@@ -65,43 +65,6 @@
     </table>
 </div>
 
-<div class="modal fade" id="addModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header"><h5 class="fw-bold">{{ _('新建轮播图') }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
-            <form action="{{ url_for('banner.banner_add') }}" method="post" enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label>{{ _('轮播图片') }}</label>
-                        <input type="file" name="banner_img" class="form-control" required accept=".jpg,.png,.gif,.jpeg">
-                    </div>
-                    <div class="mb-3">
-                        <label>{{ _('跳转链接（留空不跳转）') }}</label>
-                        <input type="text" name="link_url" class="form-control">
-                    </div>
-                    <div class="mb-3">
-                        <label>{{ _('标题') }}</label>
-                        <input type="text" name="title" class="form-control">
-                    </div>
-                    <div class="mb-3">
-                        <label>{{ _('描述文字') }}</label>
-                        <input type="text" name="desc_text" class="form-control">
-                    </div>
-                    <div class="mb-3">
-                        <label>{{ _('排序数字（越大越靠前）') }}</label>
-                        <input type="number" name="sort_num" class="form-control" value="0">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal">{{ _('取消') }}</button>
-                    <button class="btn btn-primary">{{ _('保存') }}</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 {% for item in banner_list %}
 <div class="modal fade" id="edit{{ item.id }}" tabindex="-1">
     <div class="modal-dialog modal-lg">
@@ -141,25 +104,4 @@
     </div>
 </div>
 {% endfor %}
-{% endblock %}
-
-{% block extra_js %}
-<script>
-// 导航下拉"新增轮播图"通过 ?action=add 访问时自动打开新增 modal
-(function () {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('action') !== 'add') return;
-    const modalEl = document.getElementById('addModal');
-    if (modalEl && window.bootstrap) {
-        const m = new bootstrap.Modal(modalEl);
-        modalEl.addEventListener('hidden.bs.modal', () => {
-            // 关闭时清除 ?action=add 避免重复打开
-            const url = new URL(window.location.href);
-            url.searchParams.delete('action');
-            window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
-        });
-        m.show();
-    }
-})();
-</script>
 {% endblock %}

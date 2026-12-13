@@ -1,4 +1,4 @@
-"""Flask 应用工厂：集成 SQLAlchemy / Migrate / Login / WTF / Babel / ProxyFix，注册错误处理与 CLI 命令。"""
+"""Flask application factory: integrates SQLAlchemy / Migrate / Login / WTF / Babel / ProxyFix, registers error handlers and CLI commands."""
 
 import logging
 import os
@@ -38,7 +38,7 @@ _SENSITIVE_QUERY_KEYS = frozenset({"setup_token", "token", "password", "pwd", "s
 
 
 def _redacted_query(raw: str) -> str:
-    """按键名脱敏查询串；解析失败时返回空串。"""
+    """Redact sensitive values in query string by key name; return empty string on parse failure."""
     if not raw:
         return ""
     try:
@@ -49,17 +49,16 @@ def _redacted_query(raw: str) -> str:
 
 
 def _redacted_path(path: str, endpoint: str | None) -> str:
-    """按路由脱敏路径中的凭据。"""
+    """Redact credentials in path by route."""
     if endpoint == "admin.reset" or path.startswith("/admin/reset/"):
         return "/admin/reset/<redacted>"
     return path
 
 
 def _is_trusted_host(host: str | None) -> bool:
-    """校验请求 Host 是否在白名单内（BLOG_TRUSTED_HOSTS）；白名单为空时放行，比对前去除端口。"""
+    """Check if request Host is in the whitelist (BLOG_TRUSTED_HOSTS); allow all when whitelist is empty, strip port before comparison."""
     if not host:
         return False
-    # 去除端口，兼容 IPv6 的 [::1]:5000 形式
     host_only = host.split("]", 1)[0] + "]" if host.startswith("[") else host.split(":", 1)[0]
     trusted = current_app.config.get("HOST_WHITELIST") or []
     if not trusted:
@@ -68,8 +67,7 @@ def _is_trusted_host(host: str | None) -> bool:
 
 
 def _setup_logging(app: Flask):
-    """配置统一日志：控制台 + 按大小轮转的文件日志（LOG_DIR/app.log）。"""
-    # 非法级别值回退 INFO，不阻断启动
+    """Configure unified logging: console + size-rotated file log (LOG_DIR/app.log)."""
     raw_level = str(app.config.get("LOG_LEVEL") or "auto").upper()
     bad_level = None
     if raw_level in ("", "AUTO"):
@@ -80,7 +78,6 @@ def _setup_logging(app: Flask):
             bad_level = raw_level
             parsed = logging.INFO
         level = parsed
-    # 生产默认单行 JSON，开发/测试为可读文本；LOG_FORMAT 可强制覆盖
     formatter = build_formatter(app.config.get("LOG_FORMAT", "auto"), debug=app.debug, testing=app.testing)
     req_filter = RequestIdFilter()
 
@@ -103,11 +100,9 @@ def _setup_logging(app: Flask):
         file_handler.addFilter(req_filter)
         file_handler._blog_log_handler = True  # type: ignore[attr-defined]
     except OSError:
-        # 目录不可写时退回仅控制台，不阻断启动
-        app.logger.warning("日志目录不可用,文件日志已禁用: %s", log_dir, exc_info=True)
+        app.logger.warning("Log directory unavailable, file logging disabled: %s", log_dir, exc_info=True)
 
     def _configure(target: logging.Logger):
-        # 移除 Flask 自动挂载的 stderr handler，避免每条日志输出两份
         for h in list(target.handlers):
             if type(h) is logging.StreamHandler and not getattr(h, "_blog_log_handler", False):
                 target.removeHandler(h)
@@ -122,17 +117,16 @@ def _setup_logging(app: Flask):
 
     if bad_level:
         app.logger.warning(
-            "BLOG_LOG_LEVEL 取值非法(%s)，已回退 INFO；可用值：AUTO/DEBUG/INFO/WARNING/ERROR/CRITICAL",
+            "Invalid BLOG_LOG_LEVEL value (%s), fell back to INFO; valid values: AUTO/DEBUG/INFO/WARNING/ERROR/CRITICAL",
             bad_level,
         )
 
 
 def _select_locale():
-    """Babel 选 locale:优先 session['lang'],其次 Accept-Language,最后默认"""
+    """Babel locale selector: prefer session['lang'], then Accept-Language, then default."""
     lang = session.get("lang")
     if lang in ("zh_CN", "en"):
         return lang
-    # 浏览器偏好
     best = request.accept_languages.best_match(["zh_CN", "en"])
     return best or "zh_CN"
 
@@ -141,11 +135,7 @@ babel = Babel()
 
 
 def run_startup_schema_migrations(app) -> None:
-    """执行启动时的 schema 迁移。
-
-    AUTO_SCHEMA_MIGRATE=false 时不改库，仅置 SCHEMA_UPGRADE_PENDING 标志；
-    数据库版本高于程序版本时抛 RuntimeError，ALLOW_SCHEMA_AHEAD=true 时改为告警。
-    """
+    """Run pending schema migrations and set the maintenance flag when they remain incomplete."""
     from app.database import (
         SCHEMA_VERSION,
         get_schema_version,
@@ -161,44 +151,39 @@ def run_startup_schema_migrations(app) -> None:
     if current and schema_version_cmp(current, SCHEMA_VERSION) > 0:
         if app.config.get("ALLOW_SCHEMA_AHEAD"):
             app.logger.warning(
-                "数据库 schema 版本(v%s)高于程序版本(v%s),"
-                "BLOG_ALLOW_SCHEMA_AHEAD=true 已放行启动;请尽快完成程序升级或回退数据库",
+                "Database schema version (v%s) is higher than program version (v%s); "
+                "BLOG_ALLOW_SCHEMA_AHEAD=true allowed startup; please upgrade the program or roll back the database as soon as possible",
                 current,
                 SCHEMA_VERSION,
             )
             return
         raise RuntimeError(
-            f"数据库 schema 版本(v{current})高于程序版本(v{SCHEMA_VERSION}):"
-            "检测到代码被降级运行。旧代码缺少新结构的迁移知识,继续启动可能误改数据;"
-            "请恢复与数据库匹配的程序版本,或用升级前的备份回退数据库。"
-            "(如确属滚动升级窗口等受控场景,可临时设 BLOG_ALLOW_SCHEMA_AHEAD=true 放行)"
+            f"Database schema version (v{current}) is higher than program version (v{SCHEMA_VERSION}): "
+            "code has been downgraded. Old code lacks migration knowledge for new schema; continuing startup may corrupt data; "
+            "please restore the matching program version, or roll back the database using a pre-upgrade backup. "
+            "(For controlled scenarios such as rolling upgrade windows, temporarily set BLOG_ALLOW_SCHEMA_AHEAD=true to proceed)"
         )
 
     try:
         if app.config.get("AUTO_SCHEMA_MIGRATE", True):
             run_schema_migrations()
-        # 自动与手动模式统一复查：有残留待迁移项即进入维护模式，
-        # 避免带半迁移 schema 对外服务（闸门会按请求复查并自动解除）
+        # Unified recheck for both auto and manual modes: enter maintenance mode if pending migrations remain,
+        # avoiding serving with a half-migrated schema (the gate will recheck per request and auto-release)
         pending = pending_schema_migrations(quiet=True)
         if pending:
             app.config["SCHEMA_UPGRADE_PENDING"] = True
             app.logger.warning(
-                "检测到 %d 项待迁移 schema,站点进入维护模式;请管理员登录后在「迁移数据库」页执行迁移",
+                "Detected %d pending schema migrations, site entering maintenance mode; admin should log in and run migrations on the 'Migrate Database' page",
                 len(pending),
             )
     except Exception as e:
-        # 迁移抛异常时同样置位：带未迁移 schema 对外服务比维护页更危险
+        # Set flag on migration exception: serving with un-migrated schema is riskier than a maintenance page
         app.config["SCHEMA_UPGRADE_PENDING"] = True
-        app.logger.error("schema 迁移启动步骤失败,站点进入维护模式: %s", e)
+        app.logger.error("Schema migration startup step failed, site entering maintenance mode: %s", e)
 
 
 def create_app(config_name: str | None = None):
-    """应用工厂
-
-    Args:
-        config_name: 显式指定配置类(development/production/testing),
-                     None 时从环境变量 BLOG_ENV 读取
-    """
+    """Create and initialize the Flask application."""
     root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     template_dir = os.path.join(root_dir, "templates")
     static_dir = os.path.join(root_dir, "static")
@@ -217,7 +202,6 @@ def create_app(config_name: str | None = None):
     else:
         app.config.from_object(get_config())
 
-    # 转为 timedelta 形式，默认 24 小时
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(
         seconds=int(app.config.get("PERMANENT_SESSION_LIFETIME", 60 * 60 * 24))
     )
@@ -231,7 +215,7 @@ def create_app(config_name: str | None = None):
 
     configure_pillow(app.config.get("PIL_MAX_IMAGE_PIXELS", 50_000_000))
 
-    # 绝对链接统一走规范域名,避免模板直接基于请求 Host 拼接
+    # Absolute URLs always use canonical domain; avoid templates building from request Host directly
     app.jinja_env.globals["external_url_for"] = external_url_for
 
     db.init_app(app)
@@ -240,7 +224,7 @@ def create_app(config_name: str | None = None):
 
         Migrate(app, db, directory=os.path.join(root_dir, "migrations"))
     except ImportError:
-        log.warning("Flask-Migrate 未安装,跳过迁移支持")
+        log.warning("Flask-Migrate not installed, skipping migration support")
 
     login_manager.init_app(app)
     csrf.init_app(app)
@@ -252,14 +236,14 @@ def create_app(config_name: str | None = None):
 
     @app.template_global()
     def local_time(value, force_browser=False):
-        """把 UTC 时间字符串渲染为前端可换算的 time 标签。"""
+        """Render a UTC time string as a <time> tag the frontend can convert."""
         utc = to_utc_str(value)
         if not utc:
             return Markup("")
         force = Markup(' data-force-browser="1"') if force_browser else ""
         return Markup('<time class="local-time" datetime="{}" data-utc="{}"{}>{}</time>').format(utc, utc, force, utc)
 
-    # CSRFProtect 只校验 POST/PUT/DELETE/PATCH，GET 静态文件与 favicon 不受影响
+    # CSRFProtect only validates POST/PUT/DELETE/PATCH; GET static files and favicon are unaffected
     _setup_logging(app)
 
     with app.app_context():
@@ -271,34 +255,32 @@ def create_app(config_name: str | None = None):
         )
         from app.utils import migrate_legacy_upload_dirs
 
-        # 慢 SQL 探针，阈值 BLOG_SLOW_QUERY_MS
         register_slow_sql(db.engine, int(app.config.get("SLOW_QUERY_MS", 200)))
 
         wait_for_database()
 
-        # 旧上传目录迁移（幂等）：static/banner -> uploads/banner，static/uploads -> uploads/image
         try:
             for msg in migrate_legacy_upload_dirs():
                 app.logger.info(msg)
         except OSError:
-            app.logger.warning("旧上传目录迁移失败", exc_info=True)
+            app.logger.warning("legacy upload directory migration failed", exc_info=True)
 
-        # 轻量迁移失败进入维护模式；其余步骤相互独立，单步失败不影响其余步骤
+        # a light-migration failure enters maintenance mode; remaining steps are independent, one failure does not affect the others
         light_failures: list[str] = []
         try:
             light_failures = init_db()
         except Exception as e:
             light_failures = ["init_db"]
-            app.logger.error("init_db 执行失败: %s", e, exc_info=True)
+            app.logger.error("init_db failed: %s", e, exc_info=True)
         for _init_step in (ensure_default_settings, ensure_admin_exists):
             try:
                 _init_step()
             except Exception as e:
-                app.logger.warning("%s 跳过: %s", _init_step.__name__, e)
+                app.logger.warning("%s skipped: %s", _init_step.__name__, e)
         if light_failures:
             app.config["SCHEMA_UPGRADE_PENDING"] = True
             app.config["LIGHT_MIGRATE_FAILED"] = True
-            app.logger.error("轻量迁移失败(%s),站点进入维护模式", ",".join(light_failures))
+            app.logger.error("light migration failed (%s), site entering maintenance mode", ",".join(light_failures))
         else:
             app.config["LIGHT_MIGRATE_FAILED"] = False
 
@@ -323,7 +305,7 @@ def create_app(config_name: str | None = None):
         return ctx
 
     def _safe_error_page(code: int, message: str):
-        """渲染错误页；模板渲染失败时退回纯 HTML，避免二次抛错。"""
+        """Render the error page; fall back to plain HTML if template rendering fails, to avoid a secondary error."""
         try:
             return render_template("error.html", code=code, message=message), code
         except Exception:
@@ -331,7 +313,6 @@ def create_app(config_name: str | None = None):
 
     @app.errorhandler(HTTPException)
     def http_error_handler(e):
-        # 按原始状态码返回，不统一归为 500
         code = e.code or 500
         if request.path.startswith("/admin/upload") or request.is_json:
             return jsonify({"error": e.description}), code
@@ -351,12 +332,12 @@ def create_app(config_name: str | None = None):
 
     @app.errorhandler(Exception)
     def all_err_handler(e):
-        log.error("未捕获异常: %s", e)
+        log.error("unhandled exception: %s", e)
         log.error(traceback.format_exc())
         if app.debug:
             return traceback.format_exc(), 500
         if request.is_json:
-            return jsonify({"error": "服务器内部错误"}), 500
+            return jsonify({"error": "Internal Server Error"}), 500
         return _safe_error_page(500, _("服务器内部错误,请联系管理员"))
 
     @app.before_request
@@ -372,12 +353,11 @@ def create_app(config_name: str | None = None):
         try:
             apply_runtime_settings(app)
         except Exception:
-            app.logger.debug("运行时设置读取失败", exc_info=True)
+            app.logger.debug("failed to read runtime settings", exc_info=True)
         return None
 
     @app.after_request
     def _echo_request_id(response):
-        # 钩子短路的请求也回传，便于按 ID 查日志
         rid = getattr(g, "_request_id", None)
         if rid:
             response.headers[REQUEST_ID_HEADER] = rid
@@ -389,21 +369,21 @@ def create_app(config_name: str | None = None):
 
     @app.before_request
     def _validate_host():
-        # 静态文件与健康探针放行，其余非白名单 Host 返回 400
+        # allow static files and health probes; all other non-whitelisted Hosts return 400
         if request.endpoint in ("static", "main.healthz"):
             return None
         if not _is_trusted_host(request.host):
-            app.logger.warning("拒绝非白名单 Host 请求: %s (ip=%s)", request.host, request.remote_addr)
+            app.logger.warning("rejected non-whitelisted Host request: %s (ip=%s)", request.host, request.remote_addr)
             return jsonify({"error": "Invalid Host header"}), 400
 
-    # 恢复隔离状态跨进程重启保持有效：标记文件由后台恢复流程写入,恢复成功后清除
+    # restore-isolation state survives cross-process restarts: the marker file is written by the background restore flow and cleared after a successful restore
     app.config["RESTORE_ISOLATED"] = os.path.isfile(restore_isolated_marker_path())
 
-    # 维护闸门：待迁移期间将业务请求导流到 503 升级页，放行登录 / 迁移 / 静态资源 / 健康探针
+    # maintenance gate: while a migration is pending, route business requests to the 503 upgrade page; allow login / migration / static assets / health probes
     @app.before_request
     def _schema_upgrade_gate():
         if app.config.get("RESTORE_ISOLATED"):
-            # 恢复隔离：回滚未完成时阻断业务请求，放行登录与备份恢复入口
+            # restore isolation: block business requests while rollback is incomplete, allow login and backup-restore entry points
             if request.endpoint in (
                 "static",
                 "main.healthz",
@@ -415,7 +395,7 @@ def create_app(config_name: str | None = None):
             ):
                 return None
             return Response(
-                "<h1>503 服务暂时不可用</h1><p>恢复失败且回滚未完成，请管理员登录后台重新执行恢复。</p>",
+                "<h1>503 Service Temporarily Unavailable</h1><p>Restore failed and rollback is incomplete; please log in to the admin panel and run the restore again.</p>",
                 503,
                 mimetype="text/html; charset=utf-8",
             )
@@ -439,15 +419,15 @@ def create_app(config_name: str | None = None):
 
             if app.config.get("LIGHT_MIGRATE_FAILED"):
                 return Response(
-                    "<h1>503 服务暂时不可用</h1><p>数据库结构检查未全部完成，"
-                    "请管理员登录后台在「迁移数据库」页重试。</p>",
+                    "<h1>503 Service Temporarily Unavailable</h1><p>Database structure checks are not fully complete; "
+                    "please log in to the admin panel and retry on the Migrate Database page.</p>",
                     503,
                     mimetype="text/html; charset=utf-8",
                 )
             pending = pending_schema_migrations(quiet=True)
             if not pending:
                 app.config["SCHEMA_UPGRADE_PENDING"] = False
-                app.logger.info("数据库 schema 迁移已完成,维护模式自动解除")
+                app.logger.info("database schema migration completed, maintenance mode automatically lifted")
                 return None
             return (
                 render_template(
@@ -467,7 +447,6 @@ def create_app(config_name: str | None = None):
 
     @app.after_request
     def _access_log(response):
-        # 静态资源与健康探针不记访问日志
         if request.endpoint in ("static", "main.healthz", "main.uploaded_file"):
             return response
         duration_ms = int((time.perf_counter() - getattr(g, "_req_start", time.perf_counter())) * 1000)
@@ -483,7 +462,6 @@ def create_app(config_name: str | None = None):
             "user_id": getattr(current_user, "id", None),
             "user_agent": str(request.user_agent)[:300] or None,
         }
-        # 5xx 记 ERROR；4xx 或超过慢请求阈值记 WARNING；其余 INFO
         if response.status_code >= 500:
             level = logging.ERROR
         elif response.status_code >= 400 or duration_ms >= int(app.config.get("SLOW_REQUEST_MS", 500)):
@@ -493,7 +471,7 @@ def create_app(config_name: str | None = None):
         log_event(app.logger, level, "http_request", **fields)
         return response
 
-    # 防盗链：放行空 Referer、同源与白名单站点引用，其余返回 403
+    # hotlink protection: allow empty Referer, same-origin, and whitelisted sites; all others return 403
     @app.before_request
     def _protect_hotlink():
         prefixes = app.config.get("HOTLINK_PROTECTED_PREFIXES") or ()
@@ -508,12 +486,11 @@ def create_app(config_name: str | None = None):
             return None
         if not ref_host:
             return None
-        # 放行同源（忽略端口）与 Host 白名单站点
         allowed = {request.host.lower().split(":", 1)[0]}
         allowed |= {h.split(":", 1)[0] for h in (app.config.get("HOST_WHITELIST") or [])}
         if ref_host.lower().split(":", 1)[0] in allowed:
             return None
-        app.logger.warning("拒绝外站盗链: %s -> %s (ip=%s)", referer, request.path, request.remote_addr)
+        app.logger.warning("rejected external hotlink: %s -> %s (ip=%s)", referer, request.path, request.remote_addr)
         return jsonify({"error": "Hotlink denied"}), 403
 
     @app.after_request
@@ -522,10 +499,8 @@ def create_app(config_name: str | None = None):
         response.headers["X-Frame-Options"] = "SAMEORIGIN"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        # 仅 HTTPS 下下发 HSTS
         if request.is_secure:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-        # 静态资源缓存策略；max-age 为 0 时不下发缓存头
         if request.endpoint in ("static", "main.uploaded_file") and response.status_code == 200:
             max_age = int(app.config.get("SEND_FILE_MAX_AGE_DEFAULT") or 0)
             if max_age > 0:
@@ -550,14 +525,14 @@ def create_app(config_name: str | None = None):
 
 
 def register_cli(app: Flask):
-    """注册 flask 命令:init-db / create-admin"""
+    """Register flask commands: init-db / create-admin"""
     import click
     from flask.cli import with_appcontext
 
     @app.cli.command("init-db")
     @with_appcontext
     def init_db_cmd():
-        """创建所有数据库表(幂等)"""
+        """Create all database tables (idempotent)"""
         from app.database import (
             ensure_admin_exists,
             ensure_default_settings,
@@ -579,7 +554,7 @@ def register_cli(app: Flask):
     @click.option("--password", prompt=True, hide_input=True, confirmation_prompt=True)
     @with_appcontext
     def create_admin_cmd(username, password):
-        """创建管理员账号"""
+        """Create an admin account"""
         from werkzeug.security import generate_password_hash
 
         from app.models import Admin

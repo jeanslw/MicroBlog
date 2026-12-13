@@ -16,7 +16,7 @@
 
                 <div class="mb-3">
                     <label class="form-label">{{ _('内置背景图库') }}</label>
-                    {# 自适应网格：宽度足够时每行自动排更多格（≥5），窄屏自动减列，缩略图不再被拉伸 #}
+{# Responsive grid: more columns per row when wide enough (>=5), fewer on narrow screens; thumbnails are never stretched #}
                     <div class="bg-gallery" id="bgGallery">
                         {% for val, label in form.bg_style.choices %}
                         {% if val != 'custom' %}
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }));
     refresh();
 
-    // 栏目分类样式单选卡:点击勾选并移动高亮(输入框隐藏,必须有 JS 反馈否则看起来"选不了")
+// Category-style radio cards: click to check and move the highlight (inputs are hidden; JS feedback is required or it looks unselectable)
     const styleOpts = document.querySelectorAll('.style-option');
     styleOpts.forEach(o => o.addEventListener('click', function () {
         const radio = this.querySelector('input[type="radio"]');
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .bg-option { cursor: pointer; border: 2px solid rgba(0,0,0,.12); border-radius: 8px;
     padding: 4px; display: block; text-align: center; transition: border-color .15s; }
 .bg-option.active { border-color: #0d6efd; box-shadow: 0 0 0 2px rgba(13,110,253,.25); }
-/* 背景图库自适应网格:每格最小约 130px,行数随面板宽度自动增减(大屏 ≥5 格/行) */
+/* Background-gallery responsive grid: each cell min ~130px; row count adapts to panel width (>=5 per row on large screens) */
 .bg-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem; }
 .bg-thumb { display: block; width: 100%; height: 52px; border-radius: 5px;
     background-size: cover; background-position: center; }

@@ -12,6 +12,9 @@
   - Restore validation now checks the full set of core business tables before replacing or importing a database.
   - Animated GIF uploads now enforce a total decoded pixel budget.
 
+- **Changed**
+  - The "New Banner" form is now a dedicated page (`/banner/new`) like the article editor, instead of a modal on the banner list.
+
 ## v1.4.1 (2026-11-26)
 
 - **Added**

@@ -1,5 +1,5 @@
-/* 鼠标移动跟随粒子特效:移动鼠标时在光标处飘出柔和光点,上浮淡出.
- * 仅桌面端(pointer: fine)启用;粒子数量受限,不拦截鼠标事件. */
+/* Cursor-following particle effect: soft light spots drift from the cursor as the mouse moves, floating up and fading out.
+ * Enabled only on desktop (pointer: fine); particle count is capped and mouse events are not intercepted. */
 (function () {
     'use strict';
 

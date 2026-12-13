@@ -72,7 +72,7 @@ That is the maintenance gate of **manual migration mode**: `BLOG_AUTO_MIGRATE=fa
 1. **Back up first** — this must happen before migrating: use the admin "Database Backup" page or run `mysqldump` on the server
 2. Log in at `/admin/login` — the login page is exempt from maintenance mode (the "Admin login" button on the upgrade page points there)
 3. Open **"Operations & Security" → "Migrate Database"** in the admin sidebar, check the current DB version / target version / pending migrations and click "Run migration"; you can also run `flask init-db` on the server (idempotent)
-4. Maintenance mode **clears itself** once the migration finishes — no restart needed (just refresh). If it still returns 503, read the service log: a `数据库迁移失败` entry means the migration did not complete — fix the cause shown in the traceback (privileges, disk, connectivity) and retry
+4. Maintenance mode **clears itself** once the migration finishes — no restart needed (just refresh). If it still returns 503, read the service log: a `database migration failed` entry means the migration did not complete — fix the cause shown in the traceback (privileges, disk, connectivity) and retry
 
 To go back to "migrate automatically on startup": set `BLOG_AUTO_MIGRATE` back to `true` (or remove the line) and restart. Note that when the database version is **higher** than the program version (code rolled back) **startup is refused by default** (the downgrade guard, see the next question); the database is never downgraded automatically. See [Deployment Guide 2.8](DEPLOYMENT.md#28-upgrading-and-schema-migrations).
 
@@ -93,7 +93,7 @@ That is the pre-start guard blocking startup (it passes silently when everything
 docker compose --profile full logs env-check
 ```
 
-- `[ABORT] ... is still the template placeholder`: `.env.docker` was copied from the template but the passwords were never changed — replace both `请替换为强密码` values with strong passwords (`openssl rand -base64 24`)
+- `[ABORT] ... is still the template placeholder`: `.env.docker` was copied from the template but the passwords were never changed — replace both `please-change-to-strong-password` values (or the legacy `请替换为强密码`) with strong passwords (`openssl rand -base64 24`)
 - `[ABORT] ... explicitly set to a public default password`: you literally set `MYSQL_ROOT_PASSWORD` / `MYSQL_PASSWORD` to the publicly documented test passwords — use strong ones instead
 - `[ABORT] Missing MySQL/init.sql`: the host file is gone and the bind mount turned it into an empty directory — restore it from git
 - Only `[SECURITY WARNING]` / `[SECURITY NOTE]` lines and no `[ABORT]`: nothing to fix. Without `.env.docker` the stack starts with the built-in test passwords of the `db` service, which is local-trial only — set `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` before any public deployment (the session key needs no manual work: the web container generates one on first boot and persists it to `./data/.secret_key`)

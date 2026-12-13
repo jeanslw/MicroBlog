@@ -175,7 +175,7 @@ def test_gif_total_pixel_budget():
     frames[0].save(buf, format="GIF", save_all=True, append_images=frames[1:], duration=100, loop=0)
     buf.seek(0)
     out = os.path.join(os.path.dirname(__file__), ".gif_budget_test_output")
-    with pytest.raises(ImageProcessError, match="总像素"):
+    with pytest.raises(ImageProcessError, match="total pixels"):
         process_and_save_image(buf, out, "gif", max_width=200, gif_max_total_pixels=100000)
     assert not os.path.exists(out)
 

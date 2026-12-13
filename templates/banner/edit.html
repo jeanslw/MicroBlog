@@ -1,0 +1,47 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}{{ _('新建轮播图') }} - {{ site_name }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">{{ _('轮播图管理') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('新建轮播图') }}</li>
+{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card admin-panel-card p-4">
+            <h5 class="mb-3 fw-bold">
+                <i class="bi bi-plus-circle"></i> {{ _('新建轮播图') }}
+            </h5>
+            <form method="POST" action="{{ url_for('banner.banner_new') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ _('轮播图片') }}</label>
+                    <input type="file" name="banner_img" class="form-control" required accept=".jpg,.png,.gif,.jpeg">
+                    <div class="form-text">{{ _('支持 jpg/jpeg/png/gif，大小不超过 10MB') }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ _('跳转链接（留空不跳转）') }}</label>
+                    <input type="text" name="link_url" class="form-control" value="{{ form.link_url.data or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ _('标题') }}</label>
+                    <input type="text" name="title" class="form-control" value="{{ form.title.data or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ _('描述文字') }}</label>
+                    <input type="text" name="desc_text" class="form-control" value="{{ form.desc_text.data or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ _('排序数字（越大越靠前）') }}</label>
+                    <input type="number" name="sort_num" class="form-control" value="{{ form.sort_num.data if form.sort_num.data is not none else 0 }}">
+                </div>
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-success flex-grow-1 py-1">{{ _('保存') }}</button>
+                    <a href="{{ url_for('banner.banner_list') }}" class="btn btn-secondary flex-grow-1 py-1 text-center text-decoration-none">{{ _('取消') }}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

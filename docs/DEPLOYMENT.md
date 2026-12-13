@@ -44,7 +44,7 @@ docker compose --env-file .env.docker --profile full up -d
 # Health:  http://localhost/healthz
 ```
 
-> A pre-start `env-check` guard runs first: it **aborts startup** when the two passwords are still the template placeholder (`请替换为强密码`) or explicitly set to the public test passwords — inspect the reason with `docker compose --profile full logs env-check` (`up -d` does not print that container's output). With no `.env.docker` at all it only warns and passes, reusing the built-in test passwords of the `db` service for local trials.
+> A pre-start `env-check` guard runs first: it **aborts startup** when the two passwords are still the template placeholder (`please-change-to-strong-password`; the legacy Chinese placeholder `请替换为强密码` is also recognized) or explicitly set to the public test passwords — inspect the reason with `docker compose --profile full logs env-check` (`up -d` does not print that container's output). With no `.env.docker` at all it only warns and passes, reusing the built-in test passwords of the `db` service for local trials.
 
 > Just want the fastest trial without MySQL: `docker compose up -d web` (SQLite, zero config, no .env.docker needed) and open `http://127.0.0.1:5000`.
 
@@ -460,7 +460,7 @@ When upgrading an existing deployment, do one of the following — otherwise the
 - rename `data/blog.db` to `data/microblog.db` (while the site is stopped);
 - or set `BLOG_SQLITE_PATH=data/blog.db` explicitly in `app.env` / compose to keep the old path.
 
-Before upgrading: export a backup from the admin "Database Backup" page and **verify it can be restored** (ideally restore it once in a scratch environment). Note that in manual mode, once the site is in maintenance mode the admin "Database Backup" page is itself gated with a 503 (it is not on the allow-list) — take the backup **before** changing the config or restarting, or use `mysqldump` (MySQL) / copy `data/microblog.db` (SQLite) on the server instead. A failed migration is logged (`数据库迁移失败` with a traceback) and **never blocks startup** — fix the cause (disk space, account privileges, …) and retry; failing to acquire the MySQL named lock (60s wait) is likewise only logged, and a restart or the next request retries.
+Before upgrading: export a backup from the admin "Database Backup" page and **verify it can be restored** (ideally restore it once in a scratch environment). Note that in manual mode, once the site is in maintenance mode the admin "Database Backup" page is itself gated with a 503 (it is not on the allow-list) — take the backup **before** changing the config or restarting, or use `mysqldump` (MySQL) / copy `data/microblog.db` (SQLite) on the server instead. A failed migration is logged (`database migration failed` with a traceback) and **never blocks startup** — fix the cause (disk space, account privileges, …) and retry; failing to acquire the MySQL named lock (60s wait) is likewise only logged, and a restart or the next request retries.
 
 ---
 

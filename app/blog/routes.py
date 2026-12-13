@@ -1,11 +1,4 @@
-"""博客蓝图  --  文章浏览,发布,编辑,删除.
-
-重构要点:
-- 使用 Flask-WTF 表单校验 + 自动 CSRF
-- 使用 Flask-SQLAlchemy ORM
-- 删除文章用事务,异常时显式 rollback
-- 文章正文保存原文,读取展示时经 nh3 白名单净化防存储型 XSS
-"""
+"""Blog blueprint -- browse, publish, edit, and delete articles."""
 
 import math
 import re
@@ -33,20 +26,20 @@ from app.timeutil import parse_stored_time, utc_now_str
 from app.utils import asset_url_exists, collect_upload_urls, remove_uploaded_file, strip_html, upload_url_variants
 
 TITLE_MAX_LEN = 500
-# 后台列表每页条数
+# number of items per page in the admin list
 ADMIN_PAGE_SIZE = 20
-# 页码绝对上限：offset = (page-1)*page_size 须落在 BIGINT 范围内，
-# 否则 MySQL 报 1690、SQLite 抛 OverflowError，最终变成 500
+# absolute page-number cap: offset = (page-1)*page_size must stay within BIGINT range,
+# otherwise MySQL reports 1690 and SQLite raises OverflowError, which ultimately becomes a 500
 MAX_PAGE = 10**9
 
 
 def _page_arg() -> int:
-    """读取并约束 ?page= 参数，返回值恒在 [1, MAX_PAGE]。"""
+    """Read and constrain the ?page= parameter; the return value is always within [1, MAX_PAGE]."""
     return min(max(_safe_int(request.args.get("page", 1), 1), 1), MAX_PAGE)
 
 
 def _clamp_page(page: int, total: int, page_size: int) -> tuple[int, int]:
-    """按总数把页码收进 [1, total_page]，返回 (page, total_page)。"""
+    """Clamp the page number into [1, total_page] based on the total; returns (page, total_page)."""
     total_page = max(math.ceil(total / page_size), 1) if page_size > 0 else 1
     return min(page, total_page), total_page
 
@@ -59,14 +52,7 @@ def _safe_int(value, default=1):
 
 
 def _estimate_reading_stats(content: str):
-    """计算字数和预计阅读时长,避免对存储字段做额外数据库迁移.
-
-    统计规则:
-    - 中文字符按 1 字计数
-    - 英文/数字按单词计数
-    - 过滤空白和标点
-    - 采用全文文本,不使用摘要截断值,避免 220 字截断导致统计错误
-    """
+    """Return (word_count, reading_minutes) using CJK character and Latin-word counts."""
     text = strip_html(content or "", max_len=None)
     if not text:
         return {"word_count": 0, "reading_minutes": 1}
@@ -78,10 +64,7 @@ def _estimate_reading_stats(content: str):
 
 
 def _extract_toc(content: str):
-    """从正文提取 h1-h3 标题生成目录,并给标题注入 id 锚点用于跳读.
-
-    返回 (content, items):content 为注入 id 后的正文 HTML,items 为目录条目.
-    """
+    """Inject heading ids and return (content, toc_items) for h1-h3 headings."""
     items = []
     seen = set()
     counter = 0
@@ -112,7 +95,7 @@ def _extract_toc(content: str):
         return "<h" + str(level) + attrs + ">" + inner + "</h" + str(level) + ">"
 
     new_content = re.sub(
-        # 闭合标签用反向引用：写死 [1-3] 会把 <h2>x</h3> 这类不配对标签误判并改写
+        # use a backreference for the closing tag: hardcoding [1-3] would misjudge and rewrite unpaired tags like <h2>x</h3>
         r"<h([1-3])([^>]*)>(.*?)</h\1>",
         _inject,
         content or "",
@@ -122,11 +105,7 @@ def _extract_toc(content: str):
 
 
 def _auto_seo(content, title, category):
-    """生成 SEO 描述与关键词(编辑页留空时自动填充).
-
-    - 描述:正文纯文本截断 160 字
-    - 关键词:优先栏目标签 tag_text,否则标题去标点分词;与标题拼接,逗号分隔,截断 300
-    """
+    """Generate or preserve SEO description/keywords for an article form."""
     description = strip_html(content or "").strip()
     if len(description) > 160:
         description = description[:160]
@@ -179,21 +158,19 @@ def article_detail(aid):
     if not article:
         flash(_("文章不存在"), "warning")
         return redirect(url_for("blog.index"))
-    # 草稿/非发布文章仅登录管理员可访问,匿名访问视为不存在
+    # draft/non-published articles are only accessible to a logged-in admin; anonymous access is treated as non-existent
     if article.status != "publish" and not current_user.is_authenticated:
         flash(_("文章不存在"), "warning")
         return redirect(url_for("blog.index"))
     reading_stats = _estimate_reading_stats(article.content)
     article.word_count = reading_stats["word_count"]
     article.reading_time = reading_stats["reading_minutes"]
-    # TOC 结果存入非映射属性 rendered_content，不写回 content 列
+    # store the TOC result in the non-mapped attribute rendered_content, do not write back to the content column
     article.rendered_content, article.toc = _extract_toc(article.safe_content)
-    # 正文首图,供 Open Graph og:image 使用
     article.og_image = ""
     m = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', article.rendered_content or "")
     if m:
         article.og_image = m.group(1)
-    # 作者署名:昵称未设置时回退为管理员用户名
     about = get_about_profile()
     author_name = (about.about_nickname or "") if about else ""
     if not author_name:
@@ -213,7 +190,6 @@ def article_detail(aid):
 @admin_required
 def article_new():
     form = ArticleForm()
-    # 栏目下拉
     form.category_id.choices = [(0, _("不选择栏目"))] + [
         (c.id, c.cat_name) for c in db.session.scalars(db.select(Category).order_by(Category.id.desc())).all()
     ]
@@ -231,7 +207,7 @@ def article_new():
             seo_kw = seo_kw or auto_kw
         article = Article(
             title=form.title.data.strip(),
-            content=form.content.data,  # 保存原文,展示时净化
+            content=form.content.data,  # save the raw text, sanitize on display
             status=form.status.data,
             category_id=cid,
             seo_description=seo_desc,
@@ -243,7 +219,7 @@ def article_new():
         db.session.commit()
         flash(_("文章保存成功"), "success")
         return redirect(url_for("blog.index"))
-    # 编辑页模板未渲染 form.errors，校验失败时须显式提示，否则表现为“点了保存没反应”
+    # the edit-page template does not render form.errors, so validation failures must be shown explicitly, otherwise it looks like 'clicked save but nothing happened'
     if request.method == "POST":
         flash_form_errors(form)
     return render_template("blog/edit.html", form=form, article=None)
@@ -285,10 +261,9 @@ def article_edit(aid):
             _cleanup_removed_images(old_urls - collect_upload_urls(article.content))
         except Exception:
             db.session.rollback()
-            log.warning("编辑文章后清理孤儿图片失败 aid=%s", aid, exc_info=True)
+            log.warning("failed to clean up orphan images after editing article aid=%s", aid, exc_info=True)
         flash(_("修改成功"), "success")
         return redirect(url_for("blog.article_detail", aid=aid))
-    # 同上：编辑页模板未渲染 form.errors，校验失败时须显式提示
     if request.method == "POST":
         flash_form_errors(form)
     return render_template("blog/edit.html", form=form, article=article)
@@ -308,7 +283,7 @@ def article_pin(aid):
         flash(_("文章置顶状态已更新"), "success")
     except Exception:
         db.session.rollback()
-        log.error("切换文章置顶失败 aid=%s", aid, exc_info=True)
+        log.error("failed to toggle article pin aid=%s", aid, exc_info=True)
         flash(_("操作失败,请稍后重试"), "danger")
     return redirect(url_for("blog.article_detail", aid=aid))
 
@@ -316,45 +291,43 @@ def article_pin(aid):
 @blog_bp.route("/article/del/<int:aid>", methods=["POST"])
 @admin_required
 def article_del(aid):
-    """删除文章 + 关联评论/回复/点赞,事务化避免半删"""
+    """Delete an article + associated comments/replies/likes, transactional to avoid a half-deleted state"""
     try:
         article = db.session.get(Article, aid)
         if not article:
             flash(_("文章不存在"), "warning")
             return redirect(url_for("blog.index"))
-        # ORM 级联删除(评论 -> 回复 通过 cascade="all, delete-orphan")
-        # 点赞记录手动删除
+        # ORM cascade delete (comments -> replies via cascade="all, delete-orphan")
         db.session.execute(
             db.text("DELETE FROM vote_log WHERE article_id=:aid"),
             {"aid": aid},
         )
-        # 收集文章内引用的上传图片(删除前)
         old_urls = collect_upload_urls(article.content)
         db.session.delete(article)
         db.session.commit()
     except Exception:
         db.session.rollback()
-        log.error("删除文章失败 aid=%s", aid, exc_info=True)
+        log.error("failed to delete article aid=%s", aid, exc_info=True)
         flash(_("删除失败,请稍后重试"), "danger")
         return redirect(url_for("blog.index"))
-    # 清理不再被任何文章引用的图片；此处失败不影响已提交的删除，只记日志
+    # clean up images no longer referenced by any article; a failure here does not affect the already-committed delete, only logs
     try:
         _cleanup_removed_images(old_urls)
     except Exception:
         db.session.rollback()
-        log.warning("删除文章后清理孤儿图片失败 aid=%s", aid, exc_info=True)
+        log.warning("failed to clean up orphan images after deleting article aid=%s", aid, exc_info=True)
     flash(_("文章已删除"), "success")
     return redirect(url_for("blog.index"))
 
 
 def _cleanup_removed_images(urls: set[str]) -> None:
-    """删除不再被文章内容、轮播图或站点配置引用的上传图片(调用方负责收集与异常处理)."""
+    """Delete uploaded images no longer referenced by article content, carousels, or site config (the caller handles collection and exception handling)."""
     from app.models import AboutProfile, Banner, SiteSetting
 
     for u in urls:
-        # 同一文件存在新旧前缀两种写法(/uploads/image/x.jpg == /static/uploads/x.jpg),
-        # 引用判定须覆盖全部变体,否则漏判导致仍在使用的图片被误删;
-        # 各表分别查询,跨表 OR 会因空表笛卡尔积漏判
+        # the same file can be written two ways with old and new prefixes (/uploads/image/x.jpg == /static/uploads/x.jpg),
+        # reference checks must cover all variants, otherwise a missed match causes an in-use image to be wrongly deleted;
+        # query each table separately; a cross-table OR can miss matches due to a Cartesian product on empty tables
         variants = upload_url_variants(u)
         checks = (
             [Article.content.contains(v, autoescape=True) for v in variants],
@@ -374,7 +347,7 @@ def _cleanup_removed_images(urls: set[str]) -> None:
 @blog_bp.route("/article/manage")
 @admin_required
 def article_manage():
-    """已发布文章管理:列出 status="publish" 的文章,每条提供'评论管理''撤回(->草稿)'与删除按钮."""
+    """Published-article management: list articles with status="publish", each providing comment-management / withdraw (->draft) and delete buttons."""
     page_size = current_app.config.get("ADMIN_PAGE_SIZE", ADMIN_PAGE_SIZE)
     base_filter = Article.status == "publish"
     total = db.session.scalar(db.select(func.count(Article.id)).where(base_filter)) or 0
@@ -386,7 +359,7 @@ def article_manage():
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()
-    # 各文章评论数:一次分组查询,避免逐篇 count 的 N+1
+    # comment count per article: one grouped query to avoid an N+1 of per-article counts
     comment_counts = dict(
         db.session.execute(db.select(Comment.article_id, func.count(Comment.id)).group_by(Comment.article_id)).all()
     )
@@ -399,7 +372,7 @@ def article_manage():
 @blog_bp.route("/article/recall/<int:aid>", methods=["POST"])
 @admin_required
 def article_recall(aid):
-    """撤回已发布文章:status 改回 "draft",文章进入草稿箱."""
+    """Withdraw a published article: change status back to "draft", the article goes into the drafts box."""
     article = db.session.get(Article, aid)
     if not article:
         flash(_("文章不存在"), "warning")
@@ -411,7 +384,7 @@ def article_recall(aid):
         flash(_("已撤回至草稿箱"), "success")
     except Exception:
         db.session.rollback()
-        log.error("撤回文章失败 aid=%s", aid, exc_info=True)
+        log.error("failed to withdraw article aid=%s", aid, exc_info=True)
         flash(_("撤回失败,请稍后重试"), "danger")
     return redirect(url_for("blog.article_manage"))
 
@@ -431,13 +404,13 @@ def drafts():
         .limit(page_size)
     ).all()
     for art in draft_list:
-        art.brief = strip_html(art.content)  # 草稿列表显示纯文本摘要,而非 HTML 源码
+        art.brief = strip_html(art.content)  # show a plain-text summary in the draft list, not the HTML source
     return render_template("blog/drafts.html", drafts=draft_list, page=page, total_page=total_page)
 
 
-# ── 评论管理(后台) ────────────────────────────────────
+# -- comment management (admin) ------------------------------------
 def _comment_redirect(aid):
-    """删除评论/回复后的回跳:文章仍在则回该文章的评论管理页,否则回文章列表"""
+    """Redirect target after deleting a comment/reply: go to the comment-management page of the article if it still exists, otherwise back to the article list"""
     if aid and db.session.get(Article, aid):
         return redirect(url_for("blog.comment_manage", aid=aid))
     return redirect(url_for("blog.article_manage"))
@@ -446,7 +419,7 @@ def _comment_redirect(aid):
 @blog_bp.route("/comment/manage/<int:aid>")
 @admin_required
 def comment_manage(aid):
-    """评论管理:列出指定文章的全部评论与回复(新评论在前),供管理员逐条删除."""
+    """Comment management: list all comments and replies for a given article (newest first), for the admin to delete one by one."""
     article = db.session.get(Article, aid)
     if not article:
         flash(_("文章不存在"), "warning")
@@ -458,7 +431,7 @@ def comment_manage(aid):
 @blog_bp.route("/comment/del/<int:cid>", methods=["POST"])
 @admin_required
 def comment_del(cid):
-    """删除评论:其下回复按 ORM 级联(cascade="all, delete-orphan")一并删除"""
+    """Delete a comment: its replies are deleted together via ORM cascade (cascade="all, delete-orphan")"""
     comment = db.session.get(Comment, cid)
     if not comment:
         flash(_("评论不存在"), "warning")
@@ -470,7 +443,7 @@ def comment_del(cid):
         flash(_("评论已删除"), "success")
     except Exception:
         db.session.rollback()
-        log.error("删除评论失败 cid=%s", cid, exc_info=True)
+        log.error("failed to delete comment cid=%s", cid, exc_info=True)
         flash(_("删除失败,请稍后重试"), "danger")
     return _comment_redirect(aid)
 
@@ -478,7 +451,7 @@ def comment_del(cid):
 @blog_bp.route("/reply/del/<int:rid>", methods=["POST"])
 @admin_required
 def reply_del(rid):
-    """删除单条回复(不影响其所属评论)"""
+    """Delete a single reply (does not affect its parent comment)"""
     reply = db.session.get(Reply, rid)
     if not reply:
         flash(_("评论不存在"), "warning")
@@ -491,7 +464,7 @@ def reply_del(rid):
         flash(_("回复已删除"), "success")
     except Exception:
         db.session.rollback()
-        log.error("删除回复失败 rid=%s", rid, exc_info=True)
+        log.error("failed to delete reply rid=%s", rid, exc_info=True)
         flash(_("删除失败,请稍后重试"), "danger")
     return _comment_redirect(aid)
 
@@ -522,12 +495,12 @@ def add_category():
 @blog_bp.route("/category/del/<int:cid>", methods=["POST"])
 @admin_required
 def del_category(cid):
-    """删除栏目(含其标签):该栏目下文章恢复为未分类."""
+    """Delete a category (including its tags): articles under it revert to uncategorized."""
     cat = db.session.get(Category, cid)
     if cat is None:
         flash(_("栏目不存在"), "warning")
         return redirect(url_for("blog.index"))
-    # 先解除文章归属,避免外键约束失败
+    # unassign the articles first to avoid a foreign-key constraint failure
     db.session.execute(update(Article).where(Article.category_id == cid).values(category_id=None))
     db.session.delete(cat)
     try:
@@ -542,7 +515,7 @@ def del_category(cid):
 @blog_bp.route("/category/edit/<int:cid>", methods=["POST"])
 @admin_required
 def edit_category(cid):
-    """重命名栏目:文章通过 category_id 关联,改名后自动跟随,无需逐篇重新归类."""
+    """Rename a category: articles are linked by category_id, so they follow the rename automatically without re-categorizing each one."""
     cat = db.session.get(Category, cid)
     if cat is None:
         flash(_("栏目不存在"), "warning")
@@ -565,13 +538,13 @@ def edit_category(cid):
     return redirect(url_for("blog.index"))
 
 
-# ── 关于我 ──────────────────────────────────────────────
+# -- about me --------------------------------------------------------
 @blog_bp.route("/about")
 def about():
-    """'关于我'公开页面:展示后台'关于我'设置里填写的头像/简介/邮箱/GitHub/个人主页"""
+    """Public about-me page: shows the avatar/bio/email/GitHub/homepage filled in the admin About-me settings"""
     about = get_about_profile()
     avatar = (about.about_avatar or "") if about else ""
-    # 头像文件不随数据库备份迁移:文件缺失时回落为空,页面渲染占位图标而不是破图 + alt 文本
+    # the avatar file does not migrate with the database backup: fall back to empty when the file is missing, rendering a placeholder icon instead of a broken image + alt text
     if not asset_url_exists(avatar):
         avatar = ""
     bio = (about.about_bio or "").strip() if about else ""
@@ -598,11 +571,11 @@ def about():
     )
 
 
-# ── 站内搜索 ────────────────────────────────────────────
+# -- site search -----------------------------------------------------
 @blog_bp.route("/search")
 def search():
-    """按关键词搜索已发布文章(标题/正文模糊匹配),支持分页"""
-    # 截断超长关键词:LIKE 模式长度直接决定扫描成本,且超长输入必然无结果
+    """Search published articles by keyword (fuzzy match on title/body), supports pagination"""
+    # truncate overly long keywords: the LIKE pattern length directly determines scan cost, and an overly long input is guaranteed to match nothing
     q = (request.args.get("q") or "").strip()[: current_app.config.get("SEARCH_KEYWORD_MAX_LEN", 100)]
     page = _page_arg()
     if not q:
@@ -612,18 +585,15 @@ def search():
     return render_template("blog/search.html", articles=articles, page=page, total_page=total_page, q=q, total=total)
 
 
-# ── RSS/Atom 订阅源 ─────────────────────────────────────
+# -- RSS/Atom feeds -------------------------------------------------
 def _build_feed():
-    """构建订阅源对象(Atom/RSS 共用同一份数据).
-
-    feedgen 延迟导入:该依赖仅订阅源路由需要,避免影响其他功能启动.
-    """
+    """Build a feed object from recent published articles and site settings."""
     from feedgen.feed import FeedGenerator
 
     articles = get_recent_articles()
     site = get_site_setting()
-    site_name = (site.site_name or "博客") if site else "博客"
-    # 优先使用配置的 CANONICAL_URL,避免 Host 头注入导致订阅源链接被投毒
+    site_name = (site.site_name or "Blog") if site else "Blog"
+    # prefer the configured CANONICAL_URL to prevent Host-header injection from poisoning feed links
     base_url = (current_app.config.get("CANONICAL_URL") or request.host_url).rstrip("/")
     feed = FeedGenerator()
     feed.id(base_url)
@@ -651,7 +621,7 @@ def _build_feed():
 
 @blog_bp.route("/feed")
 def feed_atom():
-    """Atom 订阅源"""
+    """Atom feed"""
     if not feed_enabled("atom"):
         abort(404)
     return Response(_build_feed().atom_str(pretty=True), mimetype="application/atom+xml")
@@ -659,7 +629,7 @@ def feed_atom():
 
 @blog_bp.route("/rss")
 def feed_rss():
-    """RSS 2.0 订阅源"""
+    """RSS 2.0 feed"""
     if not feed_enabled("rss"):
         abort(404)
     return Response(_build_feed().rss_str(pretty=True), mimetype="application/rss+xml")

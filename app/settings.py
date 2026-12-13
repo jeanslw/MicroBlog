@@ -1,4 +1,4 @@
-"""系统设置读取：时区上下文与运行时配置的数据库优先覆盖。"""
+"""System-settings access: timezone context and database-first overrides for runtime config."""
 
 import contextlib
 import logging
@@ -23,7 +23,7 @@ RUNTIME_CONFIG_KEYS = {
 
 
 def get_system_setting():
-    """读取 system_settings 单行配置；表不可用或异常时返回 None。"""
+    """Read the system_settings single row; return None when the table is unavailable or on error."""
     try:
         from app.database import get_system_setting as _get
 
@@ -37,7 +37,7 @@ def get_system_setting():
 
 
 def apply_runtime_settings(app):
-    """把系统设置中已配置的运行时项覆盖到 app.config，未配置项保留环境变量值。"""
+    """Override configured runtime items from system_settings into app.config; unconfigured items keep environment-variable values."""
     setting = get_system_setting()
     if setting is None:
         return
@@ -60,20 +60,20 @@ def apply_runtime_settings(app):
 
 
 def site_timezone():
-    """返回系统设置中的站点时区，未配置或无效时返回默认时区。"""
+    """Return the site timezone from system settings, or the default when unconfigured/invalid."""
     setting = get_system_setting()
     name = (getattr(setting, "timezone", None) or DEFAULT_TIMEZONE).strip()
     return name if is_valid_timezone(name) else DEFAULT_TIMEZONE
 
 
 def follow_browser_tz():
-    """返回是否跟随访客浏览器时区。"""
+    """Return whether to follow the visitor browser timezone."""
     setting = get_system_setting()
     return True if setting is None else bool(setting.follow_browser_tz)
 
 
 def display_timezone():
-    """返回当前生效的显示时区；开启跟随时优先使用访客浏览器时区。"""
+    """Return the currently effective display timezone; prefer the visitor browser timezone when following is enabled."""
     if follow_browser_tz() and has_request_context():
         browser_tz = request.cookies.get(BROWSER_TZ_COOKIE, "")
         if browser_tz and is_valid_timezone(browser_tz):
@@ -82,7 +82,7 @@ def display_timezone():
 
 
 def timezone_context():
-    """返回模板与前端脚本共用的时区上下文。"""
+    """Return the timezone context shared by templates and frontend scripts."""
     setting = get_system_setting()
     name = (getattr(setting, "timezone", None) or DEFAULT_TIMEZONE).strip()
     site_tz = name if is_valid_timezone(name) else DEFAULT_TIMEZONE
@@ -105,7 +105,7 @@ FEED_SWITCH_COLUMNS = {"rss": "rss_enabled", "atom": "atom_enabled"}
 
 
 def feed_enabled(kind):
-    """返回指定订阅源是否开启；读取失败时默认开启。"""
+    """Return whether the given feed is enabled; default to enabled on read failure."""
     column = FEED_SWITCH_COLUMNS.get(kind)
     if column is None:
         return False

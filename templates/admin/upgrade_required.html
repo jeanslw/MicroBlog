@@ -1,9 +1,9 @@
-{# 维护闸门页（BLOG_AUTO_MIGRATE=false 且存在待迁移 schema）。
+{# Maintenance-gate page (BLOG_AUTO_MIGRATE=false and a pending schema exists).
 
-   刻意不继承 base.html:base 会引入全局上下文(栏目/站点设置),而维护模式下
-   数据库 schema 落后于代码,查这些表正是要避开的风险。本页只渲染迁移框架
-   自己查出来的版本信息,不触碰任何业务表,也不使用 current_user（其解析会
-   查 admin 表）,保证在任何滞后 schema 下都能渲染。 #}
+   Deliberately does not extend base.html: base pulls in global context (categories/site settings), while in maintenance mode
+   the database schema lags behind the code, so querying those tables is exactly the risk to avoid. This page renders only version info
+   queried by the migration framework itself, touches no business tables, and does not use current_user (resolving it queries the
+   admin table), ensuring it renders under any lagging schema. #}
 <!DOCTYPE html>
 <html lang="{{ current_lang if current_lang else 'zh-CN' }}">
 <head>

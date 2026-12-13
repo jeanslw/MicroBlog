@@ -263,7 +263,8 @@ def test_500_friendly_page_when_debug_off(app, client):
     rv = client.get(_add_boom_route(app))
     assert rv.status_code == 500
     assert b"boom-internal-detail" not in rv.data  # 内部细节不泄漏
-    assert "服务器内部错误".encode() in rv.data  # 友好文案（模板失败时退回纯 HTML）
+    # HTML error page keeps i18n: default test locale zh_CN renders the translated msgid
+    assert "服务器内部错误".encode() in rv.data
 
 
 def test_500_stack_trace_when_debug_on(app, client):
@@ -284,5 +285,5 @@ def test_500_json_branch(app, client):
     assert rv.status_code == 500
     assert rv.is_json
     # jsonify 中文默认 \uXXXX 转义,按 JSON 解析后断言
-    assert rv.get_json()["error"] == "服务器内部错误"
+    assert rv.get_json()["error"] == "Internal Server Error"
     assert b"boom-internal-detail" not in rv.data

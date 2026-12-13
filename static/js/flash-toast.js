@@ -1,6 +1,6 @@
-/* Flash 消息 -> Bootstrap Toast(牛皮癣式提示,不占用页面布局).
- * 消息由 base.html 以 <script type="application/json" id="flashData"> 注入,
- * 形如 [["success", "xxx"], ...].使用 textContent 渲染正文,避免 XSS. */
+/* Flash messages -> Bootstrap Toast (non-intrusive notices that do not take page layout space).
+ * Messages are injected by base.html as <script type="application/json" id="flashData">,
+ * shaped like [["success", "xxx"], ...]. Body is rendered with textContent to avoid XSS. */
 (function () {
     'use strict';
 

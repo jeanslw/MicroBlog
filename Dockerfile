@@ -1,11 +1,11 @@
 # ============================================================
-# Flask 博客系统 Docker 镜像
-# 基础镜像:python:3.11-slim(兼顾体积与兼容性)
-# 运行方式:gunicorn 4 worker
+# Flask blog Docker image
+# Base: python:3.11-slim (balances size and compatibility)
+# Runtime: gunicorn 4 workers
 # ============================================================
 FROM python:3.11-slim
 
-# Python 运行时优化；容器保持默认 UTC 时区
+# Python runtime optimization; container keeps default UTC timezone
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -13,10 +13,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# 安装系统依赖(gcc 给 pymysql 编译用;curl 用于健康检查;
-# gosu 用于入口脚本从 root 降权到 appuser;
-# default-mysql-client 提供 mysqldump/mysql,供管理后台数据库备份与恢复调用,
-# 无需依赖宿主机安装客户端)
+# Install system dependencies (gcc for pymysql build; curl for health check;
+# gosu for entrypoint privilege drop from root to appuser;
+# default-mysql-client provides mysqldump/mysql for admin backup/restore;
+# no host-side client installation needed)
 RUN apt-get update && apt-get install -y --no-install-recommends \
         gcc \
         curl \
@@ -25,22 +25,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         default-mysql-client \
     && rm -rf /var/lib/apt/lists/*
 
-# 先装依赖(利用 Docker 层缓存)
+# Install dependencies first (leverages Docker layer cache)
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-# 复制项目代码
+# Copy project code
 COPY . .
 
-# 创建运行时目录(数据 + 上传图:轮播图/文章图/Logo/头像/背景 + 日志)
+# Create runtime directories (data + uploads: banner/article/logo/avatar/bg + logs)
 RUN mkdir -p data logs uploads/banner uploads/image
 
-# 容器内非 root 运行(入口脚本以 root 修正挂载目录属主后再 gosu 降权)
+# Non-root runtime (entrypoint fixes mount ownership as root then gosu drops to appuser)
 RUN useradd -r -u 1000 -g root appuser \
     && chown -R appuser:root /app
 
-# 入口脚本:修正 bind 挂载目录权限 -> 降权为 appuser -> 执行 CMD
-# sed 去 \r 兼容 Windows 检出时可能带的 CRLF 行尾
+# Entrypoint: fix bind-mount permissions -> drop to appuser -> exec CMD
+# sed strips \r for Windows CRLF compatibility
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh
@@ -48,14 +48,14 @@ ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 
 EXPOSE 5000
 
-# 健康检查:/healthz 同时校验进程与数据库连通性,且豁免 Host 白名单.
-# start-period 给到 40s,兼容 MySQL 容器首次初始化较慢的场景.
-# 双端口兜底:gunicorn 与 uwsgi HTTP 模式监听 5000;切换 uwsgi 协议模式后
-# 5000 变为 uwsgi 二进制协议,curl 改探 uwsgi.ini 恒开的 HTTP 探针口 5001.
+# Health check: /healthz validates process and database connectivity; exempt from Host whitelist.
+# start-period 40s accommodates slow first-time MySQL container initialization.
+# Dual-port fallback: gunicorn and uwsgi HTTP mode listen on 5000; after switching to uwsgi protocol mode
+# port 5000 becomes uwsgi binary protocol; curl probes uwsgi.ini's always-on HTTP probe port 5001.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \
     CMD curl -fsS http://127.0.0.1:5000/healthz || curl -fsS http://127.0.0.1:5001/healthz || exit 1
 
-# 启动命令(切换 uWSGI:取消 #uwsgi==2.0.31 注释，并补 libc6-dev 后改为 ["uwsgi", "--ini", "uwsgi.ini"],切换步骤见 docs/部署文档.md uWSGI 章节)
+# Startup command (to switch to uWSGI: uncomment #uwsgi==2.0.31 in requirements.txt, add libc6-dev, then change to ["uwsgi", "--ini", "uwsgi.ini"]; see docs/DEPLOYMENT.md uWSGI section)
 CMD ["gunicorn", \
      "-w", "4", \
      "-b", "0.0.0.0:5000", \

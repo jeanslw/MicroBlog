@@ -1,6 +1,6 @@
-# EditorConfig  --  跨编辑器统一基础格式(VS Code / PyCharm / Vim 等原生支持)
-# 行尾策略与 .gitattributes 对齐:仓库统一 LF,仅 Windows 批处理脚本保留 CRLF.
-# Python 缩进由 ruff format 负责(4 空格),本文件保证非 Python 文件的一致性.
+# EditorConfig -- consistent basic formatting across editors (VS Code / PyCharm / Vim, etc.)
+# Line endings align with .gitattributes: LF in the repo; only Windows batch scripts keep CRLF.
+# Python indentation is handled by ruff format (4 spaces); this file covers non-Python files.
 root = true
 
 [*]
@@ -22,7 +22,7 @@ indent_style = space
 indent_size = 4
 
 [*.md]
-# Markdown 行尾双空格是硬换行语法,不裁剪
+# Two trailing spaces are Markdown hard-break syntax; do not trim them
 trim_trailing_whitespace = false
 
 [*.{bat,cmd,ps1}]

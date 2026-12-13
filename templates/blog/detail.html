@@ -358,7 +358,7 @@
                 </button>
             </form>
             <form method="POST" action="{{ url_for('blog.article_del', aid=article.id) }}"
-                  onsubmit="return confirm('确定删除？')">
+                  onsubmit="return confirm('{{ _('确定删除？') }}')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-danger article-action-btn">
                     <i class="bi bi-trash"></i> {{ _('删除') }}
@@ -369,12 +369,12 @@
     </div>
 </div>
 <div class="row g-4">
-    <!-- 左侧栏目菜单 -->
+<!-- left category menu -->
     <div class="col-lg-3{% if article.toc %} col-xl-3{% endif %}">
         {% include "blog/_sidebar.html" %}
     </div>
 
-    <!-- 文章正文区域 -->
+<!-- article body area -->
     <div class="col-lg-9{% if article.toc %} col-xl-7{% endif %}">
         <div class="article-layout">
             <div class="card p-4 mb-4 article-shell-card">
@@ -394,7 +394,7 @@
             </div>
         </div>
 
-        <!-- 文章下方:点赞 + 评论(并列小按钮) -->
+<!-- below the article: like + comments (side-by-side small buttons) -->
         <div class="text-center mb-4 d-flex justify-content-center gap-2">
             <form method="POST" action="{{ url_for('comment.vote', aid=article.id) }}" class="d-inline">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -413,7 +413,7 @@
             {% endif %}
         </div>
 
-        <!-- 评论弹窗(提交后随页面刷新自动关闭) -->
+<!-- comment modal (closes automatically on page refresh after submit) -->
         {% if comments_enabled %}
         <div class="modal fade" id="commentModal" tabindex="-1" aria-labelledby="commentModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -440,7 +440,7 @@
         </div>
         {% endif %}
 
-        <!-- 全部评论 -->
+<!-- all comments -->
         <h5 class="fw-bold mb-3" id="comment_box"><i class="bi bi-chat-square-text"></i> {{ _('全部评论（%(num)s）', num=comments|length) }}</h5>
         {% for c in comments %}
         <div class="mb-4 border-start border-primary ps-3 py-2">
@@ -481,7 +481,7 @@
         {% endfor %}
     </div>
 
-    <!-- 文章目录(右侧跳读) -->
+<!-- article table of contents (right-side jump navigation) -->
     {% if article.toc %}
     <div class="col-xl-2 d-none d-xl-block">
         <aside class="article-toc" id="article-toc">

@@ -1,3 +1,3 @@
-{# 侧边栏：渲染逻辑统一在 _macros.html 的 sidebar_box 宏（与导航下拉共用一个源） #}
+{# Sidebar: rendering logic is centralized in the sidebar_box macro in _macros.html (shared with the navbar dropdown) #}
 {% import "blog/_macros.html" as sidebar_macros with context %}
 {{ sidebar_macros.sidebar_box() }}
