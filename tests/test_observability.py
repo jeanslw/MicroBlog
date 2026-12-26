@@ -263,8 +263,8 @@ def test_500_friendly_page_when_debug_off(app, client):
     rv = client.get(_add_boom_route(app))
     assert rv.status_code == 500
     assert b"boom-internal-detail" not in rv.data  # 内部细节不泄漏
-    # HTML error page keeps i18n: default test locale zh_CN renders the translated msgid
-    assert "服务器内部错误".encode() in rv.data
+    # HTML error page keeps i18n: default test locale en renders the translated msgid
+    assert b"Internal server error" in rv.data
 
 
 def test_500_stack_trace_when_debug_on(app, client):

@@ -1,33 +1,33 @@
 {% extends "admin/admin_base.html" %}
-{% block title %}{{ _('数据库备份') }} - {{ site_name }}{% endblock %}
+{% block title %}{{ _('Database Backup') }} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item">{{ _('运维安全') }}</li>
-<li class="breadcrumb-item active" aria-current="page">{{ _('数据库备份') }}</li>
+<li class="breadcrumb-item">{{ _('Operations & Security') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('Database Backup') }}</li>
 {% endblock %}
 
 {% block admin_content %}
 <div class="card admin-panel-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0 fw-bold"><i class="bi bi-database"></i> {{ _('数据库备份') }}</h4>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-database"></i> {{ _('Database Backup') }}</h4>
         <form method="POST" action="{{ url_for('admin.backup') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-primary">{{ _('立即备份') }}</button>
+            <button class="btn btn-primary">{{ _('Backup Now') }}</button>
         </form>
     </div>
     <p class="text-muted small mb-3">
-        {{ _('当前数据库类型') }}：<span class="badge bg-secondary">{{ db_type }}</span>
-        {% if db_type == 'mysql' %}{{ _('（镜像已内置 mysqldump/mysql，备份与恢复开箱即用）') }}{% endif %}
+        {{ _('Current Database Type') }}：<span class="badge bg-secondary">{{ db_type }}</span>
+        {% if db_type == 'mysql' %}{{ _('(mysqldump/mysql bundled in the image; backup and restore work out of the box)') }}{% endif %}
     </p>
 
     <div class="alert alert-warning border border-warning-subtle alert-dismissible fade show mb-3" role="alert">
-        <h5 class="alert-heading fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> {{ _('恢复风险提示') }}</h5>
-        <p class="mb-0">{{ _('恢复数据库将用备份文件覆盖当前全部数据，且不可撤销。操作前请务必先「立即备份」当前数据，并确认所选备份文件无误；恢复期间请勿访问后台或写入数据。') }}</p>
+        <h5 class="alert-heading fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> {{ _('Restore Risk Warning') }}</h5>
+        <p class="mb-0">{{ _('Restoring the database will overwrite all current data with the backup file and cannot be undone. Before proceeding, back up the current data first, confirm the selected backup file is correct, and avoid accessing the admin panel or writing data during the restore.') }}</p>
         {% if db_type == 'sqlite' %}
         <hr>
-        <p class="mb-0"><i class="bi bi-info-circle-fill"></i> {{ _('当前为 SQLite 数据库：恢复完成后必须手动重启服务（gunicorn/uwsgi），否则其他 worker 可能仍持有旧数据。') }}</p>
+        <p class="mb-0"><i class="bi bi-info-circle-fill"></i> {{ _('Current database is SQLite: after restoring, you must manually restart the service (gunicorn/uwsgi); otherwise other workers may still hold stale data.') }}</p>
         {% endif %}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('关闭') }}"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}"></button>
     </div>
 
     {% if backups %}
@@ -35,10 +35,10 @@
         <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>{{ _('备份文件') }}</th>
-                    <th>{{ _('大小') }}</th>
-                    <th>{{ _('时间') }}</th>
-                    <th class="text-end">{{ _('操作') }}</th>
+                    <th>{{ _('Backup File') }}</th>
+                    <th>{{ _('Size') }}</th>
+                    <th>{{ _('Time') }}</th>
+                    <th class="text-end">{{ _('Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -49,18 +49,18 @@
                     <td>{{ local_time(b.mtime_str, force_browser=True) }}</td>
                     <td class="text-end">
                         <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.backup_download', name=b.name) }}">
-                            <i class="bi bi-download"></i> {{ _('下载') }}
+                            <i class="bi bi-download"></i> {{ _('Download') }}
                         </a>
                         <form class="d-inline" method="POST" action="{{ url_for('admin.backup_restore', name=b.name) }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="button" class="btn btn-sm btn-outline-warning" data-confirm="{{ _('确认从该备份恢复？恢复前会自动备份当前数据。') }}">
-                                <i class="bi bi-arrow-counterclockwise"></i> {{ _('恢复') }}
+                            <button type="button" class="btn btn-sm btn-outline-warning" data-confirm="{{ _('Restore from this backup? The current data will be backed up first.') }}">
+                                <i class="bi bi-arrow-counterclockwise"></i> {{ _('Restore') }}
                             </button>
                         </form>
                         <form class="d-inline" method="POST" action="{{ url_for('admin.backup_delete', name=b.name) }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="button" class="btn btn-sm btn-outline-danger" data-confirm="{{ _('确认删除该备份？') }}">
-                                <i class="bi bi-trash"></i> {{ _('删除') }}
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-confirm="{{ _('Delete this backup?') }}">
+                                <i class="bi bi-trash"></i> {{ _('Delete') }}
                             </button>
                         </form>
                     </td>
@@ -70,7 +70,7 @@
         </table>
     </div>
     {% else %}
-    <div class="alert alert-light text-center py-4">{{ _('暂无备份，点击「立即备份」创建。') }}</div>
+    <div class="alert alert-light text-center py-4">{{ _('No backups yet, click "Backup Now" to create one.') }}</div>
     {% endif %}
 </div>
 {% endblock %}

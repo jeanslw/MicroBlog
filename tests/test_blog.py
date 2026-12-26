@@ -7,7 +7,7 @@ def test_index_empty(client):
     """无文章时首页应展示空状态"""
     rv = client.get("/")
     assert rv.status_code == 200
-    assert "暂无公开文章".encode() in rv.data
+    assert b"No published articles" in rv.data
 
 
 def test_index_shows_article(client, article):
@@ -34,8 +34,8 @@ def test_article_detail_has_reading_metadata(client, article):
     assert rv.status_code == 200
     assert b"reading-progress-bar" in rv.data
     assert b"article-toc" in rv.data
-    assert b"\xe9\x98\x85" in rv.data or b"\xe9\x98\x85\xe8\xaf\xbb" in rv.data
-    assert b"\xe5\x88\x86\x9b" in rv.data or b"\xe9\x98\x85\xe8\xaf\xbb" in rv.data
+    assert b"min read" in rv.data
+    assert b"chars" in rv.data
 
 
 def test_article_reading_stats_use_full_content(client, article):
@@ -52,7 +52,7 @@ def test_article_reading_stats_use_full_content(client, article):
 
     rv = client.get(f"/article/{article.id}")
     assert rv.status_code == 200
-    assert b"\xe5\xad\x97" in rv.data
+    assert b"chars" in rv.data
 
 
 def test_article_detail_not_found(client, db):
@@ -111,7 +111,7 @@ def test_article_new_form(login_admin, category):
     """新建文章表单可访问,且提供 Markdown 文件上传入口"""
     rv = login_admin.get("/article/new")
     assert rv.status_code == 200
-    assert "新建文章".encode() in rv.data
+    assert b"New Article" in rv.data
     assert b"upload_md_btn" in rv.data
     assert b"auto-save" in rv.data.lower()
     assert b'accept=".md,.markdown,text/markdown,text/x-markdown,text/plain"' in rv.data
@@ -280,7 +280,7 @@ def test_add_category_duplicate(login_admin, category):
     assert rv.status_code == 302
     # 应 flash 提示重复
     rv2 = login_admin.get("/")
-    assert "栏目名称重复".encode() in rv2.data or rv.status_code == 302
+    assert b"Category name already exists" in rv2.data or rv.status_code == 302
 
 
 def test_add_category_empty_name(login_admin):
@@ -407,7 +407,7 @@ def test_search_no_result(client, article):
     rv = client.get("/search", query_string={"q": "不存在的关键词xyz"})
     assert rv.status_code == 200
     assert article.title.encode("utf-8") not in rv.data
-    assert "未找到相关文章".encode() in rv.data
+    assert b"No articles found" in rv.data
 
 
 def test_search_excludes_draft(client, draft):
@@ -421,7 +421,7 @@ def test_search_empty_query(client):
     """空关键词应返回 200 空态"""
     rv = client.get("/search")
     assert rv.status_code == 200
-    assert "未找到相关文章".encode() in rv.data
+    assert b"No articles found" in rv.data
 
 
 def test_search_whitespace_query(client):
@@ -465,7 +465,7 @@ def test_edit_category_duplicate(login_admin, db, category):
     start = html.find('id="flashData">') + len('id="flashData">')
     end = html.find("</script>", start)
     flash = json.loads(html[start:end])
-    assert any("栏目名称重复" in m[1] for m in flash)
+    assert any("Category name already exists" in m[1] for m in flash)
 
 
 def test_edit_category_empty_name(login_admin, category, db):

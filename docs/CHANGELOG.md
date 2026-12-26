@@ -14,6 +14,8 @@
 
 - **Changed**
   - The "New Banner" form is now a dedicated page (`/banner/new`) like the article editor, instead of a modal on the banner list.
+  - Source strings (gettext msgids) are now English: backend prompts and logs are English, while the user interface is localized (Chinese via `zh_CN`).
+  - The default locale is now English; visitors without a language preference see English and can switch to Chinese.
 
 ## v1.4.1 (2026-11-26)
 

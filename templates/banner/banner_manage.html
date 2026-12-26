@@ -1,8 +1,8 @@
 {% extends "admin/admin_base.html" %}
-{% block title %}{{ _('轮播广告管理') }} - {{ site_name }}{% endblock %}
+{% block title %}{{ _('Banner Ad Management') }} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item active" aria-current="page">{{ _('轮播图管理') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('Banner Management') }}</li>
 {% endblock %}
 
 {% block admin_content %}
@@ -10,13 +10,13 @@
     <table class="table table-hover">
         <thead>
             <tr>
-                <th>{{ _('预览') }}</th>
-                <th>{{ _('标题') }}</th>
-                <th>{{ _('跳转链接') }}</th>
-                <th>{{ _('排序权重') }}</th>
-                <th>{{ _('状态') }}</th>
-                <th>{{ _('最近变更') }}</th>
-                <th>{{ _('操作') }}</th>
+                <th>{{ _('Preview') }}</th>
+                <th>{{ _('Title') }}</th>
+                <th>{{ _('Link URL') }}</th>
+                <th>{{ _('Sort Weight') }}</th>
+                <th>{{ _('Status') }}</th>
+                <th>{{ _('Last changed') }}</th>
+                <th>{{ _('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -28,38 +28,38 @@
                 <td>{{ item.sort }}</td>
                 <td>
                     {% if item.is_active %}
-                    <span class="badge bg-success">{{ _('展示中') }}</span>
+                    <span class="badge bg-success">{{ _('Active') }}</span>
                     {% else %}
-                    <span class="badge bg-secondary">{{ _('已撤回') }}</span>
+                    <span class="badge bg-secondary">{{ _('Withdrawn') }}</span>
                     {% endif %}
                 </td>
                 <td>
                     <small class="text-muted">{{ local_time(item.update_time or item.create_time or '') }}</small>
                     {% if not item.is_active %}
-                    <div><small class="text-muted">{{ _('撤回时间') }}</small></div>
+                    <div><small class="text-muted">{{ _('Withdrawn at') }}</small></div>
                     {% endif %}
                 </td>
                 <td class="d-flex gap-2 align-items-center">
-                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit{{ item.id }}">{{ _('编辑') }}</button>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit{{ item.id }}">{{ _('Edit') }}</button>
                     {% if item.is_active %}
                     <form method="POST" action="{{ url_for('banner.banner_withdraw', bid=item.id) }}" class="d-inline-flex">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="button" class="btn btn-sm btn-warning" data-confirm="{{ _('确定撤回该轮播图？撤回后首页不再展示，可随时重新启用。') }}">{{ _('撤回') }}</button>
+                        <button type="button" class="btn btn-sm btn-warning" data-confirm="{{ _('Withdraw this banner? It will be hidden from the homepage and can be re-enabled anytime.') }}">{{ _('Recall') }}</button>
                     </form>
                     {% else %}
                     <form method="POST" action="{{ url_for('banner.banner_activate', bid=item.id) }}" class="d-inline-flex">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="button" class="btn btn-sm btn-success" data-confirm="{{ _('确定重新启用该轮播图？') }}">{{ _('启用') }}</button>
+                        <button type="button" class="btn btn-sm btn-success" data-confirm="{{ _('Re-enable this banner?') }}">{{ _('Enable') }}</button>
                     </form>
                     {% endif %}
                     <form method="POST" action="{{ url_for('banner.banner_del', bid=item.id) }}" class="d-inline-flex">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="button" class="btn btn-sm btn-danger" data-confirm="{{ _('确定删除？') }}">{{ _('删除') }}</button>
+                        <button type="button" class="btn btn-sm btn-danger" data-confirm="{{ _('Are you sure you want to delete?') }}">{{ _('Delete') }}</button>
                     </form>
                 </td>
             </tr>
             {% else %}
-            <tr><td colspan="7" class="text-center text-muted">{{ _('暂无轮播广告') }}</td></tr>
+            <tr><td colspan="7" class="text-center text-muted">{{ _('No banners yet') }}</td></tr>
             {% endfor %}
         </tbody>
     </table>
@@ -69,35 +69,35 @@
 <div class="modal fade" id="edit{{ item.id }}" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="fw-bold">{{ _('编辑轮播图') }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header"><h5 class="fw-bold">{{ _('Edit Banner') }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
             <form action="{{ url_for('banner.banner_edit', bid=item.id) }}" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label>{{ _('更换图片（不换留空）') }}</label>
+                        <label>{{ _('Replace image (leave empty to keep)') }}</label>
                         <input type="file" name="banner_img" class="form-control" accept=".jpg,.png,.gif,.jpeg">
-                        <div class="form-text">{{ _('当前') }}：{{ item.img_path }}</div>
+                        <div class="form-text">{{ _('Current') }}：{{ item.img_path }}</div>
                     </div>
                     <div class="mb-3">
-                        <label>{{ _('跳转链接') }}</label>
+                        <label>{{ _('Link URL') }}</label>
                         <input type="text" name="link_url" class="form-control" value="{{ item.link_url }}">
                     </div>
                     <div class="mb-3">
-                        <label>{{ _('标题') }}</label>
+                        <label>{{ _('Title') }}</label>
                         <input type="text" name="title" class="form-control" value="{{ item.title }}">
                     </div>
                     <div class="mb-3">
-                        <label>{{ _('描述文字') }}</label>
+                        <label>{{ _('Description') }}</label>
                         <input type="text" name="desc_text" class="form-control" value="{{ item.desc_text }}">
                     </div>
                     <div class="mb-3">
-                        <label>{{ _('排序数字') }}</label>
+                        <label>{{ _('Sort Number') }}</label>
                         <input type="number" name="sort_num" class="form-control" value="{{ item.sort }}">
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal">{{ _('取消') }}</button>
-                    <button class="btn btn-warning">{{ _('保存修改') }}</button>
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Cancel') }}</button>
+                    <button class="btn btn-warning">{{ _('Save Changes') }}</button>
                 </div>
             </form>
         </div>

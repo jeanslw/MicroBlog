@@ -170,7 +170,7 @@ class Config:
 
     SEARCH_KEYWORD_MAX_LEN = 100
 
-    BABEL_DEFAULT_LOCALE = "zh_CN"
+    BABEL_DEFAULT_LOCALE = "en"
     BABEL_TRANSLATION_DIRECTORIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "translations")
     BABEL_LOCALES = ("zh_CN", "en")
 

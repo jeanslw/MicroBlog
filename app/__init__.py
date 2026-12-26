@@ -128,7 +128,7 @@ def _select_locale():
     if lang in ("zh_CN", "en"):
         return lang
     best = request.accept_languages.best_match(["zh_CN", "en"])
-    return best or "zh_CN"
+    return best or "en"
 
 
 babel = Babel()
@@ -328,7 +328,7 @@ def create_app(config_name: str | None = None):
     def not_found(e):
         if request.is_json:
             return jsonify({"error": "Not Found"}), 404
-        return _safe_error_page(404, _("页面不存在"))
+        return _safe_error_page(404, _("Page Not Found"))
 
     @app.errorhandler(Exception)
     def all_err_handler(e):
@@ -338,7 +338,7 @@ def create_app(config_name: str | None = None):
             return traceback.format_exc(), 500
         if request.is_json:
             return jsonify({"error": "Internal Server Error"}), 500
-        return _safe_error_page(500, _("服务器内部错误,请联系管理员"))
+        return _safe_error_page(500, _("Internal server error, please contact the administrator"))
 
     @app.before_request
     def _assign_request_id():

@@ -94,7 +94,7 @@ def test_corrupt_backup_never_touches_live_database(app, tmp_path, monkeypatch):
     before = live.read_bytes()
     monkeypatch.setattr(admin_routes, "_sqlite_db_path", lambda: str(live))
 
-    with pytest.raises(RuntimeError, match="有效的 SQLite"):
+    with pytest.raises(RuntimeError, match="valid SQLite"):
         _call(app, admin_routes._restore_sqlite_database, b"this is not a sqlite database")
 
     assert live.read_bytes() == before, "校验失败时线上库必须保持原样"
@@ -116,7 +116,7 @@ def test_backup_without_core_tables_is_rejected(app, tmp_path, monkeypatch):
     before = live.read_bytes()
     monkeypatch.setattr(admin_routes, "_sqlite_db_path", lambda: str(live))
 
-    with pytest.raises(RuntimeError, match="核心业务表"):
+    with pytest.raises(RuntimeError, match="core tables"):
         _call(app, admin_routes._restore_sqlite_database, payload)
     assert live.read_bytes() == before
 

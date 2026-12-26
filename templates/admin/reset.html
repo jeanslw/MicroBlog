@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ _('重置密码') }} - {{ site_name }}{% endblock %}
+{% block title %}{{ _('Reset Password') }} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item active" aria-current="page">{{ _('重置密码') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('Reset Password') }}</li>
 {% endblock %}
 
 {% block extra_css %}
@@ -16,7 +16,7 @@
     <div class="col-md-4">
         <div class="card login-box p-4">
             <h4 class="text-center mb-3 fw-bold">
-                <i class="bi bi-key text-primary"></i> {{ _('重置密码') }}
+                <i class="bi bi-key text-primary"></i> {{ _('Reset Password') }}
             </h4>
 
             {% if form.errors %}
@@ -30,14 +30,14 @@
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
-                    <label class="form-label">{{ _('新密码') }}</label>
+                    <label class="form-label">{{ _('New Password') }}</label>
                     <input type="password" name="new_pwd" class="form-control" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">{{ _('确认新密码') }}</label>
+                    <label class="form-label">{{ _('Confirm New Password') }}</label>
                     <input type="password" name="confirm_pwd" class="form-control" required>
                 </div>
-                <button class="btn btn-dark w-100 py-1">{{ _('重置密码') }}</button>
+                <button class="btn btn-dark w-100 py-1">{{ _('Reset Password') }}</button>
             </form>
         </div>
     </div>

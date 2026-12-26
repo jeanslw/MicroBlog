@@ -67,7 +67,7 @@ def test_public_pages_smoke(client, article, category):
 def test_login_page_smoke(client):
     rv = client.get("/admin/login")
     assert rv.status_code == 200
-    assert "管理员登录".encode() in rv.data
+    assert b"Administrator Login" in rv.data
 
 
 def test_404_smoke(client):
@@ -93,7 +93,7 @@ def test_login_failure_flash_as_toast(client):
     html = rv.get_data(as_text=True)
     payload = _flash_payload(html)
     assert payload[0][0] == "danger"
-    assert "账号或密码错误" in payload[0][1]
+    assert "Invalid username or password" in payload[0][1]
     assert 'class="alert alert-danger"' not in html
 
 
@@ -110,7 +110,7 @@ def test_login_success_flash_as_toast(client):
     html = rv.get_data(as_text=True)
     payload = _flash_payload(html)
     assert payload[0][0] == "success"
-    assert payload[0][1] == "登录成功"
+    assert payload[0][1] == "Login successful"
 
 
 def test_article_list_home_smoke(client, category):

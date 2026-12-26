@@ -27,7 +27,7 @@ def test_banner_list_empty(login_admin):
     """无 banner 时展示空状态"""
     rv = login_admin.get("/banner/")
     assert rv.status_code == 200
-    assert "暂无轮播广告".encode() in rv.data
+    assert b"No banners yet" in rv.data
 
 
 def test_banner_list_shows_items(login_admin, db):

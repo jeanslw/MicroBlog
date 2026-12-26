@@ -1,25 +1,25 @@
 {% extends "admin/admin_base.html" %}
-{% block title %}{{ _('登录历史') }} - {{ site_name }}{% endblock %}
+{% block title %}{{ _('Login History') }} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item">{{ _('设置') }}</li>
-<li class="breadcrumb-item active" aria-current="page">{{ _('登录历史') }}</li>
+<li class="breadcrumb-item">{{ _('Settings') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('Login History') }}</li>
 {% endblock %}
 
 {% block admin_content %}
 <div class="row g-4">
     <div class="col-12">
         <div class="card admin-panel-card p-4">
-            <h4 class="mb-1 fw-bold"><i class="bi bi-clock-history"></i> {{ _('登录历史') }}</h4>
-            <p class="text-muted small mb-3">{{ _('记录每次登录的用户名、IP、时间与结果，显示最近 50 条。') }}</p>
+            <h4 class="mb-1 fw-bold"><i class="bi bi-clock-history"></i> {{ _('Login History') }}</h4>
+            <p class="text-muted small mb-3">{{ _('Records each sign-in with username, IP, time and result; shows the latest 50.') }}</p>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>{{ _('用户名') }}</th>
+                            <th>{{ _('Username') }}</th>
                             <th>{{ _('IP') }}</th>
-                            <th style="width:220px">{{ _('日期') }}</th>
-                            <th style="width:110px">{{ _('结果') }}</th>
+                            <th style="width:220px">{{ _('Date') }}</th>
+                            <th style="width:110px">{{ _('Result') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -30,14 +30,14 @@
                             <td><small class="text-muted">{{ local_time(item.create_time) }}</small></td>
                             <td>
                                 {% if item.success %}
-                                <span class="badge bg-success">{{ _('成功') }}</span>
+                                <span class="badge bg-success">{{ _('Success') }}</span>
                                 {% else %}
-                                <span class="badge bg-danger">{{ _('失败') }}</span>
+                                <span class="badge bg-danger">{{ _('Failure') }}</span>
                                 {% endif %}
                             </td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="4" class="text-center text-muted">{{ _('暂无登录记录') }}</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted">{{ _('No login records yet') }}</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

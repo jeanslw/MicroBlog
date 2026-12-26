@@ -106,89 +106,89 @@
 <!-- menu drawer toggle (shown only <576px; >=576px the menu is fixed in the left sidebar) -->
 <button class="btn btn-primary d-sm-none mb-3" type="button" data-bs-toggle="offcanvas"
         data-bs-target="#adminSidebar" aria-controls="adminSidebar">
-    <i class="bi bi-list"></i> {{ _('管理菜单') }}
+    <i class="bi bi-list"></i> {{ _('Admin Menu') }}
 </button>
 <div class="row g-4">
 <!-- left menu area: drawer below 576px, fixed left sidebar >=576px; content area always to its right -->
     <aside class="admin-aside offcanvas-sm offcanvas-start col-sm-4 col-md-3"
-           id="adminSidebar" tabindex="-1" aria-label="{{ _('管理菜单') }}">
+           id="adminSidebar" tabindex="-1" aria-label="{{ _('Admin Menu') }}">
         <div class="offcanvas-header">
-            <h5 class="offcanvas-title">{{ _('管理菜单') }}</h5>
+            <h5 class="offcanvas-title">{{ _('Admin Menu') }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
-                    aria-label="{{ _('关闭') }}"></button>
+                    aria-label="{{ _('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="card admin-sidebar w-100">
             <div class="card-body p-2">
 <!-- settings -->
                 <div class="admin-menu-group">
-                    <div class="admin-menu-title">{{ _('设置') }}</div>
+                    <div class="admin-menu-title">{{ _('Settings') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
                         <a class="list-group-item list-group-item-action {% if request.endpoint in ['admin.panel', 'admin.site_setting'] %}active{% endif %}"
                            href="{{ url_for('admin.site_setting') }}">
-                            <i class="bi bi-sliders"></i> {{ _('站点设置') }}
+                            <i class="bi bi-sliders"></i> {{ _('Site Settings') }}
                         </a>
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'admin.about_setting' %}active{% endif %}"
                            href="{{ url_for('admin.about_setting') }}">
-                            <i class="bi bi-person-badge"></i> {{ _('关于我') }}
+                            <i class="bi bi-person-badge"></i> {{ _('About Me') }}
                         </a>
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'admin.system_setting' %}active{% endif %}"
                            href="{{ url_for('admin.system_setting') }}">
-                            <i class="bi bi-gear-wide-connected"></i> {{ _('系统设置') }}
+                            <i class="bi bi-gear-wide-connected"></i> {{ _('System Settings') }}
                         </a>
                     </div>
                 </div>
 
 <!-- article management -->
                 <div class="admin-menu-group">
-                    <div class="admin-menu-title">{{ _('文章管理') }}</div>
+                    <div class="admin-menu-title">{{ _('Article Management') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'blog.drafts' %}active{% endif %}"
                            href="{{ url_for('blog.drafts') }}">
-                            <i class="bi bi-envelope-paper"></i> {{ _('草稿箱') }}
+                            <i class="bi bi-envelope-paper"></i> {{ _('Drafts') }}
                         </a>
                         <a class="list-group-item list-group-item-action {% if request.endpoint in ['blog.article_new', 'blog.article_edit'] %}active{% endif %}"
                            href="{{ url_for('blog.article_new') }}">
-                            <i class="bi bi-plus-circle"></i> {{ _('新建文章') }}
+                            <i class="bi bi-plus-circle"></i> {{ _('New Article') }}
                         </a>
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'blog.article_manage' %}active{% endif %}"
                            href="{{ url_for('blog.article_manage') }}">
-                            <i class="bi bi-list-ul"></i> {{ _('文章列表') }}
+                            <i class="bi bi-list-ul"></i> {{ _('Article List') }}
                         </a>
                     </div>
                 </div>
 
 <!-- carousel management -->
                 <div class="admin-menu-group">
-                    <div class="admin-menu-title">{{ _('轮播图管理') }}</div>
+                    <div class="admin-menu-title">{{ _('Banner Management') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'banner.banner_list' %}active{% endif %}"
                            href="{{ url_for('banner.banner_list') }}">
-                            <i class="bi bi-list-ul"></i> {{ _('轮播图列表') }}
+                            <i class="bi bi-list-ul"></i> {{ _('Banner List') }}
                         </a>
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'banner.banner_new' %}active{% endif %}"
                            href="{{ url_for('banner.banner_new') }}">
-                            <i class="bi bi-plus-circle"></i> {{ _('新建轮播图') }}
+                            <i class="bi bi-plus-circle"></i> {{ _('New Banner') }}
                         </a>
                     </div>
                 </div>
 
 <!-- account security -->
                 <div class="admin-menu-group">
-                    <div class="admin-menu-title">{{ _('账户安全') }}</div>
+                    <div class="admin-menu-title">{{ _('Account Security') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'admin.change_pwd' %}active{% endif %}"
                            href="{{ url_for('admin.change_pwd') }}">
-                            <i class="bi bi-key"></i> {{ _('修改密码') }}
+                            <i class="bi bi-key"></i> {{ _('Change Password') }}
                         </a>
                         <a class="list-group-item list-group-item-action {% if request.endpoint in ['admin.login_history', 'admin.account'] %}active{% endif %}"
                            href="{{ url_for('admin.login_history') }}">
-                            <i class="bi bi-clock-history"></i> {{ _('登录历史') }}
+                            <i class="bi bi-clock-history"></i> {{ _('Login History') }}
                         </a>
                         <form method="POST" action="{{ url_for('admin.logout') }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="button" class="btn-logout" data-confirm="{{ _('确认退出登录?') }}">
-                                <i class="bi bi-box-arrow-right"></i> {{ _('退出登录') }}
+                            <button type="button" class="btn-logout" data-confirm="{{ _('Confirm logout?') }}">
+                                <i class="bi bi-box-arrow-right"></i> {{ _('Log Out') }}
                             </button>
                         </form>
                     </div>
@@ -196,15 +196,15 @@
 
 <!-- operations & security -->
                 <div class="admin-menu-group">
-                    <div class="admin-menu-title">{{ _('运维安全') }}</div>
+                    <div class="admin-menu-title">{{ _('Operations & Security') }}</div>
                     <div class="list-group list-group-flush admin-menu-list">
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'admin.backup' %}active{% endif %}"
                            href="{{ url_for('admin.backup') }}">
-                            <i class="bi bi-database"></i> {{ _('数据库备份') }}
+                            <i class="bi bi-database"></i> {{ _('Database Backup') }}
                         </a>
                         <a class="list-group-item list-group-item-action {% if request.endpoint == 'admin.migrate_db' %}active{% endif %}"
                            href="{{ url_for('admin.migrate_db') }}">
-                            <i class="bi bi-arrow-repeat"></i> {{ _('迁移数据库') }}
+                            <i class="bi bi-arrow-repeat"></i> {{ _('Migrate Database') }}
                         </a>
                     </div>
                 </div>
@@ -224,13 +224,13 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content admin-modal-glass">
             <div class="modal-header border-0">
-                <h5 class="modal-title fw-bold"><i class="bi bi-question-circle text-primary me-2"></i>{{ _('请确认') }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('关闭') }}"></button>
+                <h5 class="modal-title fw-bold"><i class="bi bi-question-circle text-primary me-2"></i>{{ _('Please Confirm') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}"></button>
             </div>
             <div class="modal-body pt-1 pb-3" id="adminConfirmBody"></div>
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('取消') }}</button>
-                <button type="button" class="btn btn-primary" id="adminConfirmOk">{{ _('确认') }}</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Cancel') }}</button>
+                <button type="button" class="btn btn-primary" id="adminConfirmOk">{{ _('Confirm') }}</button>
             </div>
         </div>
     </div>

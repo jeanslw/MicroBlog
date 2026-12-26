@@ -333,8 +333,8 @@
     <div class="reader-control-tools">
         <div class="article-toolbar" aria-label="Reading controls">
             <div class="btn-group" role="group" aria-label="Theme switch">
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-mode="light">{{ _('浅色') }}</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-mode="dark">{{ _('深色') }}</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-mode="light">{{ _('Light') }}</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-mode="dark">{{ _('Dark') }}</button>
             </div>
             <div class="btn-group" role="group" aria-label="Font size switch">
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-font-size="small">A-</button>
@@ -345,23 +345,23 @@
         {% if current_user.is_authenticated %}
         <div class="article-admin-rail" aria-label="Article actions">
             <a href="{{ url_for('blog.article_edit', aid=article.id) }}" class="btn btn-success article-action-btn">
-                <i class="bi bi-pencil-square"></i> {{ _('编辑') }}
+                <i class="bi bi-pencil-square"></i> {{ _('Edit') }}
             </a>
             <form method="POST" action="{{ url_for('blog.article_pin', aid=article.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-warning article-action-btn">
                     {% if article.is_pinned %}
-                    <i class="bi bi-pin-angle-fill"></i> {{ _('取消置顶') }}
+                    <i class="bi bi-pin-angle-fill"></i> {{ _('Unpin') }}
                     {% else %}
-                    <i class="bi bi-pin-angle"></i> {{ _('置顶') }}
+                    <i class="bi bi-pin-angle"></i> {{ _('Pin') }}
                     {% endif %}
                 </button>
             </form>
             <form method="POST" action="{{ url_for('blog.article_del', aid=article.id) }}"
-                  onsubmit="return confirm('{{ _('确定删除？') }}')">
+                  onsubmit="return confirm('{{ _('Are you sure you want to delete?') }}')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-danger article-action-btn">
-                    <i class="bi bi-trash"></i> {{ _('删除') }}
+                    <i class="bi bi-trash"></i> {{ _('Delete') }}
                 </button>
             </form>
         </div>
@@ -383,9 +383,9 @@
                     {% if author_name %}
                     <span class="article-meta-pill"><i class="bi bi-person-circle"></i> {{ author_name }}</span>
                     {% endif %}
-                    <span class="article-meta-pill"><i class="bi bi-calendar3"></i> {{ _('发布：') }} {{ local_time(article.create_time) }}</span>
-                    <span class="article-meta-pill"><i class="bi bi-justify-left"></i> {{ article.word_count }} {{ _('字') }}</span>
-                    <span class="article-meta-pill"><i class="bi bi-stopwatch"></i> {{ _('约 %(minutes)s 分钟阅读', minutes=article.reading_time) }}</span>
+                    <span class="article-meta-pill"><i class="bi bi-calendar3"></i> {{ _('Published:') }} {{ local_time(article.create_time) }}</span>
+                    <span class="article-meta-pill"><i class="bi bi-justify-left"></i> {{ article.word_count }} {{ _('chars') }}</span>
+                    <span class="article-meta-pill"><i class="bi bi-stopwatch"></i> {{ _('About %(minutes)s min read', minutes=article.reading_time) }}</span>
                 </div>
                 <hr>
                 <div class="lh-lg article-content" id="articleContent">
@@ -399,16 +399,16 @@
             <form method="POST" action="{{ url_for('comment.vote', aid=article.id) }}" class="d-inline">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-primary btn-sm px-3">
-                    <i class="bi bi-hand-thumbs-up"></i> {{ _('点赞') }} {{ article.vote_num }}
+                    <i class="bi bi-hand-thumbs-up"></i> {{ _('Like') }} {{ article.vote_num }}
                 </button>
             </form>
             {% if comments_enabled %}
             <button type="button" class="btn btn-outline-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#commentModal">
-                <i class="bi bi-chat-dots"></i> {{ _('评论') }}
+                <i class="bi bi-chat-dots"></i> {{ _('Comment') }}
             </button>
             {% else %}
             <span class="btn btn-outline-secondary btn-sm px-3 disabled">
-                <i class="bi bi-chat-dots"></i> {{ _('评论已关闭') }}
+                <i class="bi bi-chat-dots"></i> {{ _('Comments are disabled') }}
             </span>
             {% endif %}
         </div>
@@ -420,19 +420,19 @@
                 <div class="modal-content">
                     <div class="modal-header py-2">
                         <h6 class="modal-title fw-bold" id="commentModalLabel">
-                            <i class="bi bi-chat-dots text-primary"></i> {{ _('发表评论') }}
+                            <i class="bi bi-chat-dots text-primary"></i> {{ _('Post a Comment') }}
                         </h6>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <form action="{{ url_for('comment.add_comment', aid=article.id) }}" method="POST">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="modal-body pt-2">
-                            <input type="text" name="username" class="form-control form-control-sm mb-2" placeholder="{{ _('昵称（默认游客）') }}">
-                            <textarea name="content" class="form-control form-control-sm" rows="3" placeholder="{{ _('写下你的看法...') }}" required></textarea>
+                            <input type="text" name="username" class="form-control form-control-sm mb-2" placeholder="{{ _('Nickname (defaults to Guest)') }}">
+                            <textarea name="content" class="form-control form-control-sm" rows="3" placeholder="{{ _('Share your thoughts...') }}" required></textarea>
                         </div>
                         <div class="modal-footer py-2">
-                            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">{{ _('取消') }}</button>
-                            <button type="submit" class="btn btn-sm btn-primary">{{ _('提交') }}</button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">{{ _('Cancel') }}</button>
+                            <button type="submit" class="btn btn-sm btn-primary">{{ _('Submit') }}</button>
                         </div>
                     </form>
                 </div>
@@ -441,7 +441,7 @@
         {% endif %}
 
 <!-- all comments -->
-        <h5 class="fw-bold mb-3" id="comment_box"><i class="bi bi-chat-square-text"></i> {{ _('全部评论（%(num)s）', num=comments|length) }}</h5>
+        <h5 class="fw-bold mb-3" id="comment_box"><i class="bi bi-chat-square-text"></i> {{ _('All Comments (%(num)s)', num=comments|length) }}</h5>
         {% for c in comments %}
         <div class="mb-4 border-start border-primary ps-3 py-2">
             <div class="fw-semibold">{{ c.username }}
@@ -452,13 +452,13 @@
             <form action="{{ url_for('comment.add_reply', aid=article.id, cid=c.id) }}" method="POST" class="row g-2 mb-3">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="col-auto">
-                    <input type="text" name="username" class="form-control form-control-sm" placeholder="{{ _('昵称') }}">
+                    <input type="text" name="username" class="form-control form-control-sm" placeholder="{{ _('Nickname') }}">
                 </div>
                 <div class="col-auto flex-grow-1">
-                    <input type="text" name="content" class="form-control form-control-sm" placeholder="{{ _('回复这条评论') }}" required>
+                    <input type="text" name="content" class="form-control form-control-sm" placeholder="{{ _('Reply to this comment') }}" required>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-sm btn-outline-primary">{{ _('回复') }}</button>
+                    <button class="btn btn-sm btn-outline-primary">{{ _('Reply') }}</button>
                 </div>
             </form>
             {% endif %}
@@ -476,7 +476,7 @@
         </div>
         {% else %}
         <div class="alert alert-light text-center py-4">
-            {% if comments_enabled %}{{ _('暂无评论，快来抢沙发！') }}{% else %}{{ _('评论已关闭') }}{% endif %}
+            {% if comments_enabled %}{{ _('No comments yet, be the first!') }}{% else %}{{ _('Comments are disabled') }}{% endif %}
         </div>
         {% endfor %}
     </div>

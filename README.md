@@ -206,7 +206,7 @@ All JS/CSS files are localized. **No CDN is required after deployment**, fully u
 ## 6. Internationalization (i18n)
 
 - Supports Chinese (zh_CN) and English (en)
-- **Defaults to browser language**: first visit auto-selects based on browser `Accept-Language`
+- **Language selection**: follows the browser `Accept-Language` when available, and defaults to English otherwise
 - **Manual switch**: dropdown in the navbar (right side); selection is saved to session and persists across visits
 - Translation files are in the `translations/` directory, managed with Flask-Babel
 - After modifying translations, recompile: `pybabel compile -d translations`

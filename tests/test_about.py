@@ -28,12 +28,12 @@ def test_about_page_empty(client):
     """未填写内容时 /about 应 200 且无崩溃"""
     rv = client.get("/about")
     assert rv.status_code == 200
-    assert "关于我".encode() in rv.data
-    assert "暂无内容".encode() in rv.data
+    assert b"About Me" in rv.data
+    assert b"No content yet" in rv.data
     body = rv.data.decode("utf-8")
     assert 'href="/about"' in body  # 导航含"关于我"入口
     # "关于我"排在"全部栏目"之后
-    assert body.index("全部栏目") < body.index('href="/about"')
+    assert body.index("All Categories") < body.index('href="/about"')
 
 
 def test_about_page_shows_configured(client, db):
@@ -56,7 +56,7 @@ def test_about_page_shows_configured(client, db):
     assert "https://example.com/home" in body  # 无协议时自动补 https://
     assert "example.com/home" in body  # 展示文本去掉协议
     assert "我是一名开发者" in body
-    assert "暂无内容" not in body
+    assert "No content yet" not in body
 
 
 # ── 后台独立"关于我"设置页 ──────────────────────────────

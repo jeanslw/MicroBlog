@@ -202,7 +202,7 @@ def admin_required(f):
         from app.models import Admin
 
         if not isinstance(current_user, Admin):
-            flash(_("请先登录管理员账号"), "warning")
+            flash(_("Please log in as an administrator first"), "warning")
             return redirect(url_for("admin.login"))
         return f(*args, **kwargs)
 
@@ -353,33 +353,33 @@ def safe_redirect_path(target: str | None) -> str | None:
 
 # field name -> localized label
 _FIELD_LABEL_KEYS = {
-    "username": _l("用户名"),
-    "content": _l("内容"),
-    "cat_name": _l("栏目名称"),
-    "tag_text": _l("标签"),
-    "banner_img": _l("轮播图"),
-    "link_url": _l("跳转链接"),
-    "title": _l("标题"),
-    "desc_text": _l("描述"),
-    "sort_num": _l("排序"),
-    "mail_host": _l("SMTP 服务器"),
-    "mail_port": _l("端口"),
-    "mail_user": _l("用户名"),
-    "mail_password": _l("密码"),
-    "mail_from": _l("发件人邮箱"),
-    "site_name": _l("站点名称"),
-    "timezone": _l("站点默认时区"),
-    "rss_enabled": _l("开启 RSS"),
-    "atom_enabled": _l("开启 Atom"),
-    "admin_email": _l("管理员邮箱"),
-    "page_size": _l("每页条数"),
-    "log_level": _l("日志级别"),
-    "log_format": _l("日志格式"),
-    "about_nickname": _l("昵称"),
-    "about_email": _l("邮箱"),
-    "about_github": _l("GitHub 链接"),
-    "about_homepage": _l("个人主页"),
-    "about_bio": _l("个人简介"),
+    "username": _l("Username"),
+    "content": _l("Content"),
+    "cat_name": _l("Category Name"),
+    "tag_text": _l("Tag"),
+    "banner_img": _l("Banner Image"),
+    "link_url": _l("Link URL"),
+    "title": _l("Title"),
+    "desc_text": _l("Description"),
+    "sort_num": _l("Sort Order"),
+    "mail_host": _l("SMTP Server"),
+    "mail_port": _l("Port"),
+    "mail_user": _l("Username"),
+    "mail_password": _l("Password"),
+    "mail_from": _l("Sender Email"),
+    "site_name": _l("Site Name"),
+    "timezone": _l("Default Time Zone"),
+    "rss_enabled": _l("Enable RSS"),
+    "atom_enabled": _l("Enable Atom"),
+    "admin_email": _l("Admin Mailbox"),
+    "page_size": _l("Items per Page"),
+    "log_level": _l("Log Level"),
+    "log_format": _l("Log Format"),
+    "about_nickname": _l("Nickname"),
+    "about_email": _l("Email"),
+    "about_github": _l("GitHub Link"),
+    "about_homepage": _l("Homepage"),
+    "about_bio": _l("Bio"),
 }
 
 
@@ -460,7 +460,10 @@ def rate_limit(action: str, limit: int = 10, window_seconds: int = 300, *, fail_
         def decorated(*args, **kwargs):
             ip = get_client_ip()
             if not check_and_record_rate_limit(action, ip, limit, window_seconds, fail_closed=fail_closed):
-                flash(_("操作过于频繁，请 %(min)s 分钟后再试", min=max(1, window_seconds // 60)), "warning")
+                flash(
+                    _("Too many attempts, please try again in %(min)s minutes", min=max(1, window_seconds // 60)),
+                    "warning",
+                )
                 return redirect(safe_redirect_path(request.referrer) or url_for("blog.index"))
             return f(*args, **kwargs)
 

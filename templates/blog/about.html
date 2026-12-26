@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ _('关于我') }} - {{ site_name }}{% endblock %}
+{% block title %}{{ _('About Me') }} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item active" aria-current="page">{{ _('关于我') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('About Me') }}</li>
 {% endblock %}
 
 {% block extra_css %}
@@ -36,7 +36,7 @@
                 {% else %}
                 <div class="about-avatar about-avatar-empty"><i class="bi bi-person"></i></div>
                 {% endif %}
-                <p class="fw-bold h5 mb-0"><i class="bi bi-person-badge"></i> {{ _('关于我') }}</p>
+                <p class="fw-bold h5 mb-0"><i class="bi bi-person-badge"></i> {{ _('About Me') }}</p>
                 {% if about_nickname %}
                 <p class="text-muted mb-0 mt-1"><i class="bi bi-person"></i> {{ about_nickname }}</p>
                 {% endif %}
@@ -44,13 +44,13 @@
 
             {% if about.bio %}
             <hr>
-            <h6 class="fw-bold"><i class="bi bi-chat-quote"></i> {{ _('个人简介') }}</h6>
+            <h6 class="fw-bold"><i class="bi bi-chat-quote"></i> {{ _('Bio') }}</h6>
             <p class="about-bio mt-2 mb-0">{{ about.bio }}</p>
             {% endif %}
 
             {% if about.email or about.github or about.homepage %}
             <hr>
-            <h6 class="fw-bold mb-3"><i class="bi bi-envelope-paper"></i> {{ _('联系方式') }}</h6>
+            <h6 class="fw-bold mb-3"><i class="bi bi-envelope-paper"></i> {{ _('Contact') }}</h6>
             <ul class="list-unstyled about-contact mb-0">
                 {% if about.email %}
                 <li class="mb-2">
@@ -77,7 +77,7 @@
             {% endif %}
 
             {% if not (about.avatar or about.bio or about.email or about.github or about.homepage or about_nickname) %}
-            <p class="text-center text-muted my-5 fs-5">{{ _('暂无内容') }}</p>
+            <p class="text-center text-muted my-5 fs-5">{{ _('No content yet') }}</p>
             {% endif %}
         </div>
     </div>

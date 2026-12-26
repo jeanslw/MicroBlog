@@ -206,7 +206,7 @@ waitress-serve --listen=127.0.0.1:5000 wsgi:application
 ## 6. 国际化（i18n）
 
 - 支持中文（zh_CN）和英文（en）双语
-- **默认跟随浏览器语言**：首次访问根据浏览器 `Accept-Language` 自动选择
+- **语言选择**：优先跟随浏览器 `Accept-Language`，无语言偏好时默认英文
 - **手动切换**：导航栏右侧下拉框，切换后记入 session，后续访问保持选择
 - 翻译文件位于 `translations/` 目录，使用 Flask-Babel 管理
 - 修改翻译后需重新编译：`pybabel compile -d translations`

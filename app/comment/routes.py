@@ -41,13 +41,13 @@ def vote(aid):
     """Like an article: verify the article exists and is published, dedupe by IP+article to prevent spam"""
     article = db.session.get(Article, aid)
     if not article or article.status != "publish":
-        flash(_("文章不存在或未发布"), "warning")
+        flash(_("Article does not exist or is not published"), "warning")
         return redirect(_vote_return_to(aid))
 
     ip = get_client_ip()
     existing = db.session.scalar(db.select(VoteLog).where(VoteLog.article_id == aid, VoteLog.ip == ip))
     if existing:
-        flash(_("您已经点过赞了"), "info")
+        flash(_("You have already liked this article"), "info")
         return redirect(_vote_return_to(aid))
 
     now = utc_now_str()
@@ -62,9 +62,9 @@ def vote(aid):
     except IntegrityError:
         # concurrent requests insert at the same time, triggering a UNIQUE(article_id, ip) conflict
         db.session.rollback()
-        flash(_("您已经点过赞了"), "info")
+        flash(_("You have already liked this article"), "info")
         return redirect(_vote_return_to(aid))
-    flash(_("点赞成功"), "success")
+    flash(_("Liked successfully"), "success")
     return redirect(_vote_return_to(aid))
 
 
@@ -73,11 +73,11 @@ def vote(aid):
 def add_comment(aid):
     article = db.session.get(Article, aid)
     if not article or article.status != "publish":
-        flash(_("文章不存在或未发布"), "warning")
+        flash(_("Article does not exist or is not published"), "warning")
         return redirect(url_for("blog.index"))
 
     if not _comments_enabled():
-        flash(_("评论已关闭"), "warning")
+        flash(_("Comments are disabled"), "warning")
         return redirect(url_for("blog.article_detail", aid=aid))
 
     form = CommentForm()
@@ -99,9 +99,9 @@ def add_comment(aid):
         # consistent with vote / article_del: must rollback after an exception, otherwise the Session is in a pending-rollback state
         db.session.rollback()
         log.error("failed to post comment aid=%s", aid, exc_info=True)
-        flash(_("评论发布失败，请稍后重试"), "danger")
+        flash(_("Failed to post the comment; please try again later"), "danger")
         return redirect(url_for("blog.article_detail", aid=aid))
-    flash(_("评论发布成功"), "success")
+    flash(_("Comment posted successfully"), "success")
     return redirect(url_for("blog.article_detail", aid=aid))
 
 
@@ -111,16 +111,16 @@ def add_reply(aid, cid):
     """Reply to a comment: verify the article is published + the comment exists and is linked"""
     article = db.session.get(Article, aid)
     if not article or article.status != "publish":
-        flash(_("文章不存在或未发布"), "warning")
+        flash(_("Article does not exist or is not published"), "warning")
         return redirect(url_for("blog.index"))
 
     comment = db.session.get(Comment, cid)
     if not comment or comment.article_id != aid:
-        flash(_("评论不存在"), "warning")
+        flash(_("Comment does not exist"), "warning")
         return redirect(url_for("blog.article_detail", aid=aid))
 
     if not _comments_enabled():
-        flash(_("评论已关闭"), "warning")
+        flash(_("Comments are disabled"), "warning")
         return redirect(url_for("blog.article_detail", aid=aid))
 
     form = ReplyForm()
@@ -142,7 +142,7 @@ def add_reply(aid, cid):
         # same as above: must rollback after an exception, and show the failure hint to the visitor so content loss is not silent
         db.session.rollback()
         log.error("failed to post reply aid=%s cid=%s", aid, cid, exc_info=True)
-        flash(_("回复失败，请稍后重试"), "danger")
+        flash(_("Reply failed; please try again later"), "danger")
         return redirect(url_for("blog.article_detail", aid=aid))
-    flash(_("回复成功"), "success")
+    flash(_("Reply posted successfully"), "success")
     return redirect(url_for("blog.article_detail", aid=aid))
