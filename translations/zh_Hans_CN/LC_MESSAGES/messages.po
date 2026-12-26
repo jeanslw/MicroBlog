@@ -520,7 +520,7 @@ msgstr "文章已删除"
 
 #: app/blog/routes.py:384
 msgid "Recalled to drafts"
-msgstr "Recalled to drafts"
+msgstr "已撤回至草稿箱"
 
 #: app/blog/routes.py:388
 msgid "Recall failed, please try again later"
@@ -801,7 +801,7 @@ msgstr "系统设置"
 #: templates/blog/edit.html:5 templates/blog/manage_articles.html:5
 #: templates/blog/manage_comments.html:5
 msgid "Article Management"
-msgstr "Article Management"
+msgstr "文章管理"
 
 #: templates/admin/admin_base.html:148 templates/blog/drafts.html:2
 #: templates/blog/drafts.html:6
@@ -825,7 +825,7 @@ msgstr "轮播图管理"
 
 #: templates/admin/admin_base.html:167
 msgid "Banner List"
-msgstr "Banner List"
+msgstr "轮播图列表"
 
 #: templates/admin/admin_base.html:171 templates/banner/edit.html:2
 #: templates/banner/edit.html:6 templates/banner/edit.html:14
@@ -1289,7 +1289,7 @@ msgstr "确定撤回该轮播图？撤回后首页不再展示，可随时重新
 #: templates/banner/banner_manage.html:47
 #: templates/blog/manage_articles.html:35
 msgid "Recall"
-msgstr "Recall"
+msgstr "撤回"
 
 #: templates/banner/banner_manage.html:52
 msgid "Re-enable this banner?"
@@ -1719,7 +1719,7 @@ msgstr "删除后将无法恢复，确定继续？"
 
 #: templates/blog/manage_articles.html:50
 msgid "No published articles"
-msgstr "No published articles"
+msgstr "暂无已发布文章"
 
 #: templates/blog/manage_comments.html:18
 msgid "View Article"
@@ -1753,4 +1753,5 @@ msgstr "共 %(total)s 篇文章"
 #: templates/blog/search.html:59
 msgid "No articles found"
 msgstr "未找到相关文章"
+
 

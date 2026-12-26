@@ -93,3 +93,15 @@ def test_comment_manage_translations_loaded_zh(app):
         assert _("Comment Management") == "评论管理"
         assert _("No comments yet") == "暂无评论"
         assert _("Delete this reply?") == "确认删除该回复？"
+
+
+def test_admin_menu_translations_zh(app):
+    """后台菜单/操作词条在中文下不得回退为英文（回归:反向映射被陈旧词条污染）"""
+    with app.test_request_context("/", headers={"Accept-Language": "zh-CN"}):
+        from flask_babel import _
+
+        assert _("Article Management") == "文章管理"
+        assert _("Banner List") == "轮播图列表"
+        assert _("Recall") == "撤回"
+        assert _("Recalled to drafts") == "已撤回至草稿箱"
+        assert _("No published articles") == "暂无已发布文章"
