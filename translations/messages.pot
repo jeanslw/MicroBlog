@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 22:13+0800\n"
+"POT-Creation-Date: 2026-12-26 23:04+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -143,9 +143,21 @@ msgstr ""
 msgid "Bio"
 msgstr ""
 
-#: app/extensions.py:463
+#: app/extensions.py:464
 #, python-format
 msgid "Too many attempts, please try again in %(min)s minutes"
+msgstr ""
+
+#: app/forms.py:74 app/forms.py:84
+msgid "Follow environment variable"
+msgstr ""
+
+#: app/forms.py:75 app/forms.py:85
+msgid "Auto"
+msgstr ""
+
+#: app/forms.py:87
+msgid "Text"
 msgstr ""
 
 #: app/forms.py:125 templates/base.html:193
@@ -353,149 +365,149 @@ msgstr ""
 msgid "Failed to send the test email; see the application log for details"
 msgstr ""
 
-#: app/admin/routes.py:868
+#: app/admin/routes.py:870
 msgid ""
 "Restore failed and rollback did not complete. The site is now in restore "
 "isolation mode; resolve the issue and run the restore again"
 msgstr ""
 
-#: app/admin/routes.py:870
+#: app/admin/routes.py:877
 msgid ""
 "Restore failed; the database has been rolled back to its pre-restore "
 "state. See the application log for details"
 msgstr ""
 
-#: app/admin/routes.py:872
+#: app/admin/routes.py:882
 msgid "Restore failed; see the application log for details"
 msgstr ""
 
-#: app/admin/routes.py:964
+#: app/admin/routes.py:974
 #, python-format
 msgid "Backup succeeded: %(name)s"
 msgstr ""
 
-#: app/admin/routes.py:968
+#: app/admin/routes.py:978
 msgid "Backup failed; see the application log for details"
 msgstr ""
 
-#: app/admin/routes.py:989
+#: app/admin/routes.py:999
 msgid "Backup deleted"
 msgstr ""
 
-#: app/admin/routes.py:991
+#: app/admin/routes.py:1001
 msgid "Deletion failed"
 msgstr ""
 
-#: app/admin/routes.py:1005
+#: app/admin/routes.py:1015
 msgid "Database migration failed; see the application log for details"
 msgstr ""
 
-#: app/admin/routes.py:1010
+#: app/admin/routes.py:1022
 #, python-format
 msgid ""
 "Not all migrations succeeded (%(steps)s); see the application log for "
 "details"
 msgstr ""
 
-#: app/admin/routes.py:1015
+#: app/admin/routes.py:1031
 #, python-format
 msgid "Migration complete: %(names)s"
 msgstr ""
 
-#: app/admin/routes.py:1017
+#: app/admin/routes.py:1033
 msgid ""
 "The database is already at the latest schema version; no migration is "
 "needed"
 msgstr ""
 
-#: app/admin/routes.py:1024
+#: app/admin/routes.py:1042
 msgid ""
 "Not all database schema checks completed; the site is in maintenance "
 "mode. Click the button below to retry migration"
 msgstr ""
 
-#: app/admin/routes.py:1164
+#: app/admin/routes.py:1185
 #, python-format
 msgid ""
 "Restore failed: the backup is corrupted (SQLite integrity_check: "
 "%(status)s)"
 msgstr ""
 
-#: app/admin/routes.py:1170
+#: app/admin/routes.py:1192
 #, python-format
 msgid ""
 "Incomplete restore: the backup is missing core tables (%(tables)s); make "
 "sure this is a complete database backup of the blog"
 msgstr ""
 
-#: app/admin/routes.py:1175
+#: app/admin/routes.py:1200
 msgid ""
 "Incomplete restore: the admin table is empty, so you cannot sign in to "
 "the admin panel after restoration; run the restore again"
 msgstr ""
 
-#: app/admin/routes.py:1179
+#: app/admin/routes.py:1206
 #, python-format
 msgid "Restore failed: the backup is not a valid SQLite database (%(err)s)"
 msgstr ""
 
-#: app/admin/routes.py:1196
+#: app/admin/routes.py:1223
 msgid ""
 "The current database is not file-backed SQLite (for example, an in-memory"
 " database), so it cannot be restored from this backup. Use MySQL instead,"
 " or set BLOG_SQLITE_PATH to the database file and try again"
 msgstr ""
 
-#: app/admin/routes.py:1242
+#: app/admin/routes.py:1269
 msgid "Backup file does not exist"
 msgstr ""
 
-#: app/admin/routes.py:1245
+#: app/admin/routes.py:1272
 msgid "A restore task is already running; do not submit it again"
 msgstr ""
 
-#: app/admin/routes.py:1249
+#: app/admin/routes.py:1277
 msgid ""
 "A restore task is already running (possibly in another process or tab); "
 "please try again later"
 msgstr ""
 
-#: app/admin/routes.py:1255
+#: app/admin/routes.py:1286
 msgid ""
 "Restore failed: this backup is SQLite (.db) format and cannot be restored"
 " into a MySQL database; migrate data manually if needed"
 msgstr ""
 
-#: app/admin/routes.py:1261
+#: app/admin/routes.py:1294
 msgid ""
 "Restore failed: this backup is MySQL (.sql) format and cannot be restored"
 " into a SQLite database; migrate data manually if needed"
 msgstr ""
 
-#: app/admin/routes.py:1272
+#: app/admin/routes.py:1308
 msgid ""
 "Failed to create the pre-restore snapshot; restore aborted and the "
 "database was not changed. See the application log for details"
 msgstr ""
 
-#: app/admin/routes.py:1302
+#: app/admin/routes.py:1342
 #, python-format
 msgid ""
 "Incomplete restore: the backup is missing core tables (%(tables)s); run "
 "the restore again or use a complete backup"
 msgstr ""
 
-#: app/admin/routes.py:1306
+#: app/admin/routes.py:1348
 msgid ""
 "Incomplete restore: the admin table is missing or empty; run the restore "
 "again"
 msgstr ""
 
-#: app/admin/routes.py:1318
+#: app/admin/routes.py:1361
 msgid "Restore succeeded"
 msgstr ""
 
-#: app/admin/routes.py:1322
+#: app/admin/routes.py:1365
 msgid ""
 "Note: this restore could not be reloaded automatically (atomic "
 "replacement was not used and a graceful service reload could not be "

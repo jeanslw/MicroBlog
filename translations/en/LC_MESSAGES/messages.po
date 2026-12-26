@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MicroBlog 1.4.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 22:13\n"
-"PO-Revision-Date: 2026-12-26 22:13\n"
+"POT-Creation-Date: 2026-12-26 23:04+0800\n"
+"PO-Revision-Date: 2026-12-26 22:13+0000\n"
 "Last-Translator: \n"
 "Language: en\n"
 "Language-Team: en <LL@li.org>\n"
@@ -140,9 +140,22 @@ msgstr "Homepage"
 msgid "Bio"
 msgstr "Bio"
 
-#: app/extensions.py:463
+#: app/extensions.py:464
+#, python-format
 msgid "Too many attempts, please try again in %(min)s minutes"
 msgstr "Too many attempts, please try again in %(min)s minutes"
+
+#: app/forms.py:74 app/forms.py:84
+msgid "Follow environment variable"
+msgstr "Follow environment variable"
+
+#: app/forms.py:75 app/forms.py:85
+msgid "Auto"
+msgstr "Auto"
+
+#: app/forms.py:87
+msgid "Text"
+msgstr "Text"
 
 #: app/forms.py:125 templates/base.html:193
 msgid "BG 1"
@@ -202,6 +215,7 @@ msgid "Custom Image"
 msgstr "Custom Image"
 
 #: app/admin/routes.py:127
+#, python-format
 msgid "Too many failed login attempts, please try again in %(sec)s seconds"
 msgstr "Too many failed login attempts, please try again in %(sec)s seconds"
 
@@ -214,6 +228,7 @@ msgid "Too many failed login attempts, please try again in 5 minutes"
 msgstr "Too many failed login attempts, please try again in 5 minutes"
 
 #: app/admin/routes.py:145
+#, python-format
 msgid "Invalid username or password (%(n)s attempts remaining)"
 msgstr "Invalid username or password (%(n)s attempts remaining)"
 
@@ -266,8 +281,14 @@ msgid "Invalid setup link: include the setup token in the URL (BLOG_SETUP_TOKEN)
 msgstr "Invalid setup link: include the setup token in the URL (BLOG_SETUP_TOKEN)"
 
 #: app/admin/routes.py:381
-msgid "Web setup is disabled in production. Create an administrator with flask create-admin, or configure BLOG_SETUP_TOKEN and visit /admin/setup?setup_token=<value>"
-msgstr "Web setup is disabled in production. Create an administrator with flask create-admin, or configure BLOG_SETUP_TOKEN and visit /admin/setup?setup_token=<value>"
+msgid ""
+"Web setup is disabled in production. Create an administrator with flask "
+"create-admin, or configure BLOG_SETUP_TOKEN and visit "
+"/admin/setup?setup_token=<value>"
+msgstr ""
+"Web setup is disabled in production. Create an administrator with flask "
+"create-admin, or configure BLOG_SETUP_TOKEN and visit "
+"/admin/setup?setup_token=<value>"
 
 #: app/admin/routes.py:400
 msgid "This account already exists"
@@ -292,12 +313,23 @@ msgid "Reset Password"
 msgstr "Reset Password"
 
 #: app/admin/routes.py:469
-msgid "Click the link below to reset your password (valid for 30 minutes):\n\n%(url)s"
-msgstr "Click the link below to reset your password (valid for 30 minutes):\n\n%(url)s"
+#, python-format
+msgid ""
+"Click the link below to reset your password (valid for 30 minutes):\n"
+"\n"
+"%(url)s"
+msgstr ""
+"Click the link below to reset your password (valid for 30 minutes):\n"
+"\n"
+"%(url)s"
 
 #: app/admin/routes.py:474
-msgid "If the account exists and an email is bound, a recovery email has been sent"
-msgstr "If the account exists and an email is bound, a recovery email has been sent"
+msgid ""
+"If the account exists and an email is bound, a recovery email has been "
+"sent"
+msgstr ""
+"If the account exists and an email is bound, a recovery email has been "
+"sent"
 
 #: app/admin/routes.py:486 app/admin/routes.py:491 app/admin/routes.py:505
 msgid "Reset link is invalid or expired"
@@ -324,10 +356,15 @@ msgid "Mail Configuration Test"
 msgstr "Mail Configuration Test"
 
 #: app/admin/routes.py:632
-msgid "This is a test email. If you received it, your SMTP configuration is correct."
-msgstr "This is a test email. If you received it, your SMTP configuration is correct."
+msgid ""
+"This is a test email. If you received it, your SMTP configuration is "
+"correct."
+msgstr ""
+"This is a test email. If you received it, your SMTP configuration is "
+"correct."
 
 #: app/admin/routes.py:634
+#, python-format
 msgid "Test email sent, please check your inbox (recipient: %(email)s)"
 msgstr "Test email sent, please check your inbox (recipient: %(email)s)"
 
@@ -335,113 +372,190 @@ msgstr "Test email sent, please check your inbox (recipient: %(email)s)"
 msgid "Failed to send the test email; see the application log for details"
 msgstr "Failed to send the test email; see the application log for details"
 
-#: app/admin/routes.py:868
-msgid "Restore failed and rollback did not complete. The site is now in restore isolation mode; resolve the issue and run the restore again"
-msgstr "Restore failed and rollback did not complete. The site is now in restore isolation mode; resolve the issue and run the restore again"
-
 #: app/admin/routes.py:870
-msgid "Restore failed; the database has been rolled back to its pre-restore state. See the application log for details"
-msgstr "Restore failed; the database has been rolled back to its pre-restore state. See the application log for details"
+msgid ""
+"Restore failed and rollback did not complete. The site is now in restore "
+"isolation mode; resolve the issue and run the restore again"
+msgstr ""
+"Restore failed and rollback did not complete. The site is now in restore "
+"isolation mode; resolve the issue and run the restore again"
 
-#: app/admin/routes.py:872
+#: app/admin/routes.py:877
+msgid ""
+"Restore failed; the database has been rolled back to its pre-restore "
+"state. See the application log for details"
+msgstr ""
+"Restore failed; the database has been rolled back to its pre-restore "
+"state. See the application log for details"
+
+#: app/admin/routes.py:882
 msgid "Restore failed; see the application log for details"
 msgstr "Restore failed; see the application log for details"
 
-#: app/admin/routes.py:964
+#: app/admin/routes.py:974
+#, python-format
 msgid "Backup succeeded: %(name)s"
 msgstr "Backup succeeded: %(name)s"
 
-#: app/admin/routes.py:968
+#: app/admin/routes.py:978
 msgid "Backup failed; see the application log for details"
 msgstr "Backup failed; see the application log for details"
 
-#: app/admin/routes.py:989
+#: app/admin/routes.py:999
 msgid "Backup deleted"
 msgstr "Backup deleted"
 
-#: app/admin/routes.py:991
+#: app/admin/routes.py:1001
 msgid "Deletion failed"
 msgstr "Deletion failed"
 
-#: app/admin/routes.py:1005
+#: app/admin/routes.py:1015
 msgid "Database migration failed; see the application log for details"
 msgstr "Database migration failed; see the application log for details"
 
-#: app/admin/routes.py:1010
-msgid "Not all migrations succeeded (%(steps)s); see the application log for details"
-msgstr "Not all migrations succeeded (%(steps)s); see the application log for details"
+#: app/admin/routes.py:1022
+#, python-format
+msgid ""
+"Not all migrations succeeded (%(steps)s); see the application log for "
+"details"
+msgstr ""
+"Not all migrations succeeded (%(steps)s); see the application log for "
+"details"
 
-#: app/admin/routes.py:1015
+#: app/admin/routes.py:1031
+#, python-format
 msgid "Migration complete: %(names)s"
 msgstr "Migration complete: %(names)s"
 
-#: app/admin/routes.py:1017
-msgid "The database is already at the latest schema version; no migration is needed"
-msgstr "The database is already at the latest schema version; no migration is needed"
+#: app/admin/routes.py:1033
+msgid ""
+"The database is already at the latest schema version; no migration is "
+"needed"
+msgstr ""
+"The database is already at the latest schema version; no migration is "
+"needed"
 
-#: app/admin/routes.py:1024
-msgid "Not all database schema checks completed; the site is in maintenance mode. Click the button below to retry migration"
-msgstr "Not all database schema checks completed; the site is in maintenance mode. Click the button below to retry migration"
+#: app/admin/routes.py:1042
+msgid ""
+"Not all database schema checks completed; the site is in maintenance "
+"mode. Click the button below to retry migration"
+msgstr ""
+"Not all database schema checks completed; the site is in maintenance "
+"mode. Click the button below to retry migration"
 
-#: app/admin/routes.py:1164
-msgid "Restore failed: the backup is corrupted (SQLite integrity_check: %(status)s)"
-msgstr "Restore failed: the backup is corrupted (SQLite integrity_check: %(status)s)"
+#: app/admin/routes.py:1185
+#, python-format
+msgid ""
+"Restore failed: the backup is corrupted (SQLite integrity_check: "
+"%(status)s)"
+msgstr ""
+"Restore failed: the backup is corrupted (SQLite integrity_check: "
+"%(status)s)"
 
-#: app/admin/routes.py:1170
-msgid "Incomplete restore: the backup is missing core tables (%(tables)s); make sure this is a complete database backup of the blog"
-msgstr "Incomplete restore: the backup is missing core tables (%(tables)s); make sure this is a complete database backup of the blog"
+#: app/admin/routes.py:1192
+#, python-format
+msgid ""
+"Incomplete restore: the backup is missing core tables (%(tables)s); make "
+"sure this is a complete database backup of the blog"
+msgstr ""
+"Incomplete restore: the backup is missing core tables (%(tables)s); make "
+"sure this is a complete database backup of the blog"
 
-#: app/admin/routes.py:1175
-msgid "Incomplete restore: the admin table is empty, so you cannot sign in to the admin panel after restoration; run the restore again"
-msgstr "Incomplete restore: the admin table is empty, so you cannot sign in to the admin panel after restoration; run the restore again"
+#: app/admin/routes.py:1200
+msgid ""
+"Incomplete restore: the admin table is empty, so you cannot sign in to "
+"the admin panel after restoration; run the restore again"
+msgstr ""
+"Incomplete restore: the admin table is empty, so you cannot sign in to "
+"the admin panel after restoration; run the restore again"
 
-#: app/admin/routes.py:1179
+#: app/admin/routes.py:1206
+#, python-format
 msgid "Restore failed: the backup is not a valid SQLite database (%(err)s)"
 msgstr "Restore failed: the backup is not a valid SQLite database (%(err)s)"
 
-#: app/admin/routes.py:1196
-msgid "The current database is not file-backed SQLite (for example, an in-memory database), so it cannot be restored from this backup. Use MySQL instead, or set BLOG_SQLITE_PATH to the database file and try again"
-msgstr "The current database is not file-backed SQLite (for example, an in-memory database), so it cannot be restored from this backup. Use MySQL instead, or set BLOG_SQLITE_PATH to the database file and try again"
+#: app/admin/routes.py:1223
+msgid ""
+"The current database is not file-backed SQLite (for example, an in-memory"
+" database), so it cannot be restored from this backup. Use MySQL instead,"
+" or set BLOG_SQLITE_PATH to the database file and try again"
+msgstr ""
+"The current database is not file-backed SQLite (for example, an in-memory"
+" database), so it cannot be restored from this backup. Use MySQL instead,"
+" or set BLOG_SQLITE_PATH to the database file and try again"
 
-#: app/admin/routes.py:1242
+#: app/admin/routes.py:1269
 msgid "Backup file does not exist"
 msgstr "Backup file does not exist"
 
-#: app/admin/routes.py:1245
+#: app/admin/routes.py:1272
 msgid "A restore task is already running; do not submit it again"
 msgstr "A restore task is already running; do not submit it again"
 
-#: app/admin/routes.py:1249
-msgid "A restore task is already running (possibly in another process or tab); please try again later"
-msgstr "A restore task is already running (possibly in another process or tab); please try again later"
+#: app/admin/routes.py:1277
+msgid ""
+"A restore task is already running (possibly in another process or tab); "
+"please try again later"
+msgstr ""
+"A restore task is already running (possibly in another process or tab); "
+"please try again later"
 
-#: app/admin/routes.py:1255
-msgid "Restore failed: this backup is SQLite (.db) format and cannot be restored into a MySQL database; migrate data manually if needed"
-msgstr "Restore failed: this backup is SQLite (.db) format and cannot be restored into a MySQL database; migrate data manually if needed"
+#: app/admin/routes.py:1286
+msgid ""
+"Restore failed: this backup is SQLite (.db) format and cannot be restored"
+" into a MySQL database; migrate data manually if needed"
+msgstr ""
+"Restore failed: this backup is SQLite (.db) format and cannot be restored"
+" into a MySQL database; migrate data manually if needed"
 
-#: app/admin/routes.py:1261
-msgid "Restore failed: this backup is MySQL (.sql) format and cannot be restored into a SQLite database; migrate data manually if needed"
-msgstr "Restore failed: this backup is MySQL (.sql) format and cannot be restored into a SQLite database; migrate data manually if needed"
+#: app/admin/routes.py:1294
+msgid ""
+"Restore failed: this backup is MySQL (.sql) format and cannot be restored"
+" into a SQLite database; migrate data manually if needed"
+msgstr ""
+"Restore failed: this backup is MySQL (.sql) format and cannot be restored"
+" into a SQLite database; migrate data manually if needed"
 
-#: app/admin/routes.py:1272
-msgid "Failed to create the pre-restore snapshot; restore aborted and the database was not changed. See the application log for details"
-msgstr "Failed to create the pre-restore snapshot; restore aborted and the database was not changed. See the application log for details"
+#: app/admin/routes.py:1308
+msgid ""
+"Failed to create the pre-restore snapshot; restore aborted and the "
+"database was not changed. See the application log for details"
+msgstr ""
+"Failed to create the pre-restore snapshot; restore aborted and the "
+"database was not changed. See the application log for details"
 
-#: app/admin/routes.py:1302
-msgid "Incomplete restore: the backup is missing core tables (%(tables)s); run the restore again or use a complete backup"
-msgstr "Incomplete restore: the backup is missing core tables (%(tables)s); run the restore again or use a complete backup"
+#: app/admin/routes.py:1342
+#, python-format
+msgid ""
+"Incomplete restore: the backup is missing core tables (%(tables)s); run "
+"the restore again or use a complete backup"
+msgstr ""
+"Incomplete restore: the backup is missing core tables (%(tables)s); run "
+"the restore again or use a complete backup"
 
-#: app/admin/routes.py:1306
-msgid "Incomplete restore: the admin table is missing or empty; run the restore again"
-msgstr "Incomplete restore: the admin table is missing or empty; run the restore again"
+#: app/admin/routes.py:1348
+msgid ""
+"Incomplete restore: the admin table is missing or empty; run the restore "
+"again"
+msgstr ""
+"Incomplete restore: the admin table is missing or empty; run the restore "
+"again"
 
-#: app/admin/routes.py:1318
+#: app/admin/routes.py:1361
 msgid "Restore succeeded"
 msgstr "Restore succeeded"
 
-#: app/admin/routes.py:1322
-msgid "Note: this restore could not be reloaded automatically (atomic replacement was not used and a graceful service reload could not be triggered). Restart the service once (gunicorn/container) before continuing; otherwise other processes may still read the old data"
-msgstr "Note: this restore could not be reloaded automatically (atomic replacement was not used and a graceful service reload could not be triggered). Restart the service once (gunicorn/container) before continuing; otherwise other processes may still read the old data"
+#: app/admin/routes.py:1365
+msgid ""
+"Note: this restore could not be reloaded automatically (atomic "
+"replacement was not used and a graceful service reload could not be "
+"triggered). Restart the service once (gunicorn/container) before "
+"continuing; otherwise other processes may still read the old data"
+msgstr ""
+"Note: this restore could not be reloaded automatically (atomic "
+"replacement was not used and a graceful service reload could not be "
+"triggered). Restart the service once (gunicorn/container) before "
+"continuing; otherwise other processes may still read the old data"
 
 #: app/banner/routes.py:36
 msgid "Please select a banner image"
@@ -691,8 +805,12 @@ msgid "Upload Logo Image"
 msgstr "Upload Logo Image"
 
 #: templates/admin/_site_setting_form.html:64
-msgid "Only jpg/jpeg/png/webp, max 2MB; oversized images are auto-scaled to a 400px max edge"
-msgstr "Only jpg/jpeg/png/webp, max 2MB; oversized images are auto-scaled to a 400px max edge"
+msgid ""
+"Only jpg/jpeg/png/webp, max 2MB; oversized images are auto-scaled to a "
+"400px max edge"
+msgstr ""
+"Only jpg/jpeg/png/webp, max 2MB; oversized images are auto-scaled to a "
+"400px max edge"
 
 #: templates/admin/_site_setting_form.html:68
 msgid "Category Tree Style"
@@ -719,8 +837,12 @@ msgid "Comment Settings"
 msgstr "Comment Settings"
 
 #: templates/admin/_site_setting_form.html:95
-msgid "Enable comments (when disabled, new comments and replies are blocked site-wide)"
-msgstr "Enable comments (when disabled, new comments and replies are blocked site-wide)"
+msgid ""
+"Enable comments (when disabled, new comments and replies are blocked "
+"site-wide)"
+msgstr ""
+"Enable comments (when disabled, new comments and replies are blocked "
+"site-wide)"
 
 #: templates/admin/_site_setting_form.html:99
 msgid "Feed Settings"
@@ -747,8 +869,12 @@ msgid "Settings"
 msgstr "Settings"
 
 #: templates/admin/about_setting.html:23
-msgid "Displayed on the \"About Me\" page in the blog frontend as the blogger's public profile."
-msgstr "Displayed on the \"About Me\" page in the blog frontend as the blogger's public profile."
+msgid ""
+"Displayed on the \"About Me\" page in the blog frontend as the blogger's "
+"public profile."
+msgstr ""
+"Displayed on the \"About Me\" page in the blog frontend as the blogger's "
+"public profile."
 
 #: templates/admin/about_setting.html:40
 msgid "Avatar"
@@ -892,20 +1018,38 @@ msgid "Current Database Type"
 msgstr "Current Database Type"
 
 #: templates/admin/backup.html:20
-msgid "(mysqldump/mysql bundled in the image; backup and restore work out of the box)"
-msgstr "(mysqldump/mysql bundled in the image; backup and restore work out of the box)"
+msgid ""
+"(mysqldump/mysql bundled in the image; backup and restore work out of the"
+" box)"
+msgstr ""
+"(mysqldump/mysql bundled in the image; backup and restore work out of the"
+" box)"
 
 #: templates/admin/backup.html:24
 msgid "Restore Risk Warning"
 msgstr "Restore Risk Warning"
 
 #: templates/admin/backup.html:25
-msgid "Restoring the database will overwrite all current data with the backup file and cannot be undone. Before proceeding, back up the current data first, confirm the selected backup file is correct, and avoid accessing the admin panel or writing data during the restore."
-msgstr "Restoring the database will overwrite all current data with the backup file and cannot be undone. Before proceeding, back up the current data first, confirm the selected backup file is correct, and avoid accessing the admin panel or writing data during the restore."
+msgid ""
+"Restoring the database will overwrite all current data with the backup "
+"file and cannot be undone. Before proceeding, back up the current data "
+"first, confirm the selected backup file is correct, and avoid accessing "
+"the admin panel or writing data during the restore."
+msgstr ""
+"Restoring the database will overwrite all current data with the backup "
+"file and cannot be undone. Before proceeding, back up the current data "
+"first, confirm the selected backup file is correct, and avoid accessing "
+"the admin panel or writing data during the restore."
 
 #: templates/admin/backup.html:28
-msgid "Current database is SQLite: after restoring, you must manually restart the service (gunicorn/uwsgi); otherwise other workers may still hold stale data."
-msgstr "Current database is SQLite: after restoring, you must manually restart the service (gunicorn/uwsgi); otherwise other workers may still hold stale data."
+msgid ""
+"Current database is SQLite: after restoring, you must manually restart "
+"the service (gunicorn/uwsgi); otherwise other workers may still hold "
+"stale data."
+msgstr ""
+"Current database is SQLite: after restoring, you must manually restart "
+"the service (gunicorn/uwsgi); otherwise other workers may still hold "
+"stale data."
 
 #: templates/admin/backup.html:38
 msgid "Backup File"
@@ -1011,8 +1155,12 @@ msgid "Forgot password?"
 msgstr "Forgot password?"
 
 #: templates/admin/login_history.html:14
-msgid "Records each sign-in with username, IP, time and result; shows the latest 50."
-msgstr "Records each sign-in with username, IP, time and result; shows the latest 50."
+msgid ""
+"Records each sign-in with username, IP, time and result; shows the latest"
+" 50."
+msgstr ""
+"Records each sign-in with username, IP, time and result; shows the latest"
+" 50."
 
 #: templates/admin/login_history.html:20
 msgid "IP"
@@ -1039,12 +1187,24 @@ msgid "No login records yet"
 msgstr "No login records yet"
 
 #: templates/admin/migrate_db.html:14
-msgid "Auto mode is on: when the program version is newer than the database version, migrations run automatically at startup. Use this page to confirm status after an upgrade or to troubleshoot."
-msgstr "Auto mode is on: when the program version is newer than the database version, migrations run automatically at startup. Use this page to confirm status after an upgrade or to troubleshoot."
+msgid ""
+"Auto mode is on: when the program version is newer than the database "
+"version, migrations run automatically at startup. Use this page to "
+"confirm status after an upgrade or to troubleshoot."
+msgstr ""
+"Auto mode is on: when the program version is newer than the database "
+"version, migrations run automatically at startup. Use this page to "
+"confirm status after an upgrade or to troubleshoot."
 
 #: templates/admin/migrate_db.html:16
-msgid "Manual mode is on (BLOG_AUTO_MIGRATE=false): when pending migrations are detected the site enters maintenance mode; run the migration from this page."
-msgstr "Manual mode is on (BLOG_AUTO_MIGRATE=false): when pending migrations are detected the site enters maintenance mode; run the migration from this page."
+msgid ""
+"Manual mode is on (BLOG_AUTO_MIGRATE=false): when pending migrations are "
+"detected the site enters maintenance mode; run the migration from this "
+"page."
+msgstr ""
+"Manual mode is on (BLOG_AUTO_MIGRATE=false): when pending migrations are "
+"detected the site enters maintenance mode; run the migration from this "
+"page."
 
 #: templates/admin/migrate_db.html:24 templates/admin/upgrade_required.html:29
 msgid "Current database version"
@@ -1059,12 +1219,22 @@ msgid "Program target version"
 msgstr "Program target version"
 
 #: templates/admin/migrate_db.html:45
-msgid "The database version is newer than the program version: you may be running an older build - please upgrade the program first; migration was skipped."
-msgstr "The database version is newer than the program version: you may be running an older build - please upgrade the program first; migration was skipped."
+msgid ""
+"The database version is newer than the program version: you may be "
+"running an older build - please upgrade the program first; migration was "
+"skipped."
+msgstr ""
+"The database version is newer than the program version: you may be "
+"running an older build - please upgrade the program first; migration was "
+"skipped."
 
 #: templates/admin/migrate_db.html:50
-msgid "Pending database migrations detected. Back up the database before proceeding."
-msgstr "Pending database migrations detected. Back up the database before proceeding."
+msgid ""
+"Pending database migrations detected. Back up the database before "
+"proceeding."
+msgstr ""
+"Pending database migrations detected. Back up the database before "
+"proceeding."
 
 #: templates/admin/migrate_db.html:56 templates/admin/upgrade_required.html:35
 #: templates/admin/upgrade_required.html:44
@@ -1076,24 +1246,40 @@ msgid "Migration description"
 msgstr "Migration description"
 
 #: templates/admin/migrate_db.html:73
-msgid "Run the database migration now? Backing up the current data first is recommended."
-msgstr "Run the database migration now? Backing up the current data first is recommended."
+msgid ""
+"Run the database migration now? Backing up the current data first is "
+"recommended."
+msgstr ""
+"Run the database migration now? Backing up the current data first is "
+"recommended."
 
 #: templates/admin/migrate_db.html:74
 msgid "Run Migration"
 msgstr "Run Migration"
 
 #: templates/admin/migrate_db.html:80
-msgid "The database is already at the latest schema version; no migration is needed."
-msgstr "The database is already at the latest schema version; no migration is needed."
+msgid ""
+"The database is already at the latest schema version; no migration is "
+"needed."
+msgstr ""
+"The database is already at the latest schema version; no migration is "
+"needed."
 
 #: templates/admin/migrate_db.html:85
-msgid "The database version is behind the program version, but no matching migration is registered: make sure the new release was fully deployed."
-msgstr "The database version is behind the program version, but no matching migration is registered: make sure the new release was fully deployed."
+msgid ""
+"The database version is behind the program version, but no matching "
+"migration is registered: make sure the new release was fully deployed."
+msgstr ""
+"The database version is behind the program version, but no matching "
+"migration is registered: make sure the new release was fully deployed."
 
 #: templates/admin/migrate_db.html:90
-msgid "Unable to read the database version; check the database connection and retry."
-msgstr "Unable to read the database version; check the database connection and retry."
+msgid ""
+"Unable to read the database version; check the database connection and "
+"retry."
+msgstr ""
+"Unable to read the database version; check the database connection and "
+"retry."
 
 #: templates/admin/migrate_db.html:95
 msgid "Migration history"
@@ -1140,8 +1326,12 @@ msgid "Complete Setup"
 msgstr "Complete Setup"
 
 #: templates/admin/system_setting.html:14
-msgid "Time zone and runtime options are configured here. Unset numeric values fall back to environment variables."
-msgstr "Time zone and runtime options are configured here. Unset numeric values fall back to environment variables."
+msgid ""
+"Time zone and runtime options are configured here. Unset numeric values "
+"fall back to environment variables."
+msgstr ""
+"Time zone and runtime options are configured here. Unset numeric values "
+"fall back to environment variables."
 
 #: templates/admin/system_setting.html:20
 msgid "Time Zone"
@@ -1156,16 +1346,24 @@ msgid "Follow Browser Time Zone"
 msgstr "Follow Browser Time Zone"
 
 #: templates/admin/system_setting.html:41
-msgid "Page times use a 24-hour clock with seconds and a time zone label, e.g. HH:MM:SS UTC."
-msgstr "Page times use a 24-hour clock with seconds and a time zone label, e.g. HH:MM:SS UTC."
+msgid ""
+"Page times use a 24-hour clock with seconds and a time zone label, e.g. "
+"HH:MM:SS UTC."
+msgstr ""
+"Page times use a 24-hour clock with seconds and a time zone label, e.g. "
+"HH:MM:SS UTC."
 
 #: templates/admin/system_setting.html:44
 msgid "Runtime Options"
 msgstr "Runtime Options"
 
 #: templates/admin/system_setting.html:45
-msgid "The faded numbers are the recommended defaults. Use the Default Settings button to fill them in."
-msgstr "The faded numbers are the recommended defaults. Use the Default Settings button to fill them in."
+msgid ""
+"The faded numbers are the recommended defaults. Use the Default Settings "
+"button to fill them in."
+msgstr ""
+"The faded numbers are the recommended defaults. Use the Default Settings "
+"button to fill them in."
 
 #: templates/admin/system_setting.html:70
 msgid "Slow Request Threshold (ms)"
@@ -1233,12 +1431,20 @@ msgid "Site under maintenance"
 msgstr "Site under maintenance"
 
 #: templates/admin/upgrade_required.html:24
-msgid "A pending database schema upgrade was detected. The site is paused so the old schema is never mixed with the new program."
-msgstr "A pending database schema upgrade was detected. The site is paused so the old schema is never mixed with the new program."
+msgid ""
+"A pending database schema upgrade was detected. The site is paused so the"
+" old schema is never mixed with the new program."
+msgstr ""
+"A pending database schema upgrade was detected. The site is paused so the"
+" old schema is never mixed with the new program."
 
 #: templates/admin/upgrade_required.html:60
-msgid "Back up the database first. An administrator must log in and run the upgrade from the  page; this page disappears once it completes."
-msgstr "Back up the database first. An administrator must log in and run the upgrade from the  page; this page disappears once it completes."
+msgid ""
+"Back up the database first. An administrator must log in and run the "
+"upgrade from the  page; this page disappears once it completes."
+msgstr ""
+"Back up the database first. An administrator must log in and run the "
+"upgrade from the  page; this page disappears once it completes."
 
 #: templates/admin/upgrade_required.html:68
 msgid "Go to migration page"
@@ -1283,8 +1489,12 @@ msgid "Edit"
 msgstr "Edit"
 
 #: templates/banner/banner_manage.html:47
-msgid "Withdraw this banner? It will be hidden from the homepage and can be re-enabled anytime."
-msgstr "Withdraw this banner? It will be hidden from the homepage and can be re-enabled anytime."
+msgid ""
+"Withdraw this banner? It will be hidden from the homepage and can be re-"
+"enabled anytime."
+msgstr ""
+"Withdraw this banner? It will be hidden from the homepage and can be re-"
+"enabled anytime."
 
 #: templates/banner/banner_manage.html:47
 #: templates/blog/manage_articles.html:35
@@ -1381,10 +1591,12 @@ msgid "Archive"
 msgstr "Archive"
 
 #: templates/blog/_macros.html:96
+#, python-format
 msgid "%(year)s"
 msgstr "%(year)s"
 
 #: templates/blog/_macros.html:103
+#, python-format
 msgid "%(month)s"
 msgstr "%(month)s"
 
@@ -1434,6 +1646,7 @@ msgid "chars"
 msgstr "chars"
 
 #: templates/blog/detail.html:388
+#, python-format
 msgid "About %(minutes)s min read"
 msgstr "About %(minutes)s min read"
 
@@ -1462,6 +1675,7 @@ msgid "Submit"
 msgstr "Submit"
 
 #: templates/blog/detail.html:444
+#, python-format
 msgid "All Comments (%(num)s)"
 msgstr "All Comments (%(num)s)"
 
@@ -1545,8 +1759,12 @@ msgid "SEO Description (auto-generated if empty)"
 msgstr "SEO Description (auto-generated if empty)"
 
 #: templates/blog/edit.html:145
-msgid "Used as the search engine summary; auto-generated from the content if empty"
-msgstr "Used as the search engine summary; auto-generated from the content if empty"
+msgid ""
+"Used as the search engine summary; auto-generated from the content if "
+"empty"
+msgstr ""
+"Used as the search engine summary; auto-generated from the content if "
+"empty"
 
 #: templates/blog/edit.html:146
 msgid "Recommended within 160 characters"
@@ -1625,8 +1843,12 @@ msgid "Importing the Markdown file will overwrite the current content. Continue?
 msgstr "Importing the Markdown file will overwrite the current content. Continue?"
 
 #: templates/blog/edit.html:192
-msgid "Failed to read the Markdown file, please check the encoding (UTF-8 recommended)"
-msgstr "Failed to read the Markdown file, please check the encoding (UTF-8 recommended)"
+msgid ""
+"Failed to read the Markdown file, please check the encoding (UTF-8 "
+"recommended)"
+msgstr ""
+"Failed to read the Markdown file, please check the encoding (UTF-8 "
+"recommended)"
 
 #: templates/blog/edit.html:193
 msgid "Loading…"
@@ -1681,10 +1903,12 @@ msgid "Read More"
 msgstr "Read More"
 
 #: templates/blog/index.html:104
+#, python-format
 msgid "Comments: %(num)s"
 msgstr "Comments: %(num)s"
 
 #: templates/blog/index.html:118 templates/blog/manage_comments.html:26
+#, python-format
 msgid "%(num)s comments in total"
 msgstr "%(num)s comments in total"
 
@@ -1747,10 +1971,12 @@ msgid "Search results"
 msgstr "Search results"
 
 #: templates/blog/search.html:31
+#, python-format
 msgid "%(total)s articles"
 msgstr "%(total)s articles"
 
 #: templates/blog/search.html:59
 msgid "No articles found"
 msgstr "No articles found"
+
 

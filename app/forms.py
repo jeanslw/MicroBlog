@@ -71,8 +71,8 @@ class ResetForm(FlaskForm):
 
 
 LOG_LEVEL_CHOICES = [
-    ("", "Follow environment variable"),
-    ("AUTO", "Auto"),
+    ("", _l("Follow environment variable")),
+    ("AUTO", _l("Auto")),
     ("DEBUG", "DEBUG"),
     ("INFO", "INFO"),
     ("WARNING", "WARNING"),
@@ -81,10 +81,10 @@ LOG_LEVEL_CHOICES = [
 ]
 
 LOG_FORMAT_CHOICES = [
-    ("", "Follow environment variable"),
-    ("auto", "Auto"),
+    ("", _l("Follow environment variable")),
+    ("auto", _l("Auto")),
     ("json", "JSON"),
-    ("text", "Text"),
+    ("text", _l("Text")),
 ]
 
 

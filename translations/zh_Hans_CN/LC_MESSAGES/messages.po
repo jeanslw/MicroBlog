@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MicroBlog 1.4.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 22:13\n"
-"PO-Revision-Date: 2026-12-26 22:13\n"
+"POT-Creation-Date: 2026-12-26 23:04+0800\n"
+"PO-Revision-Date: 2026-12-26 22:13+0000\n"
 "Last-Translator: \n"
 "Language: zh_CN\n"
 "Language-Team: zh_CN <LL@li.org>\n"
@@ -140,9 +140,22 @@ msgstr "个人主页"
 msgid "Bio"
 msgstr "个人简介"
 
-#: app/extensions.py:463
+#: app/extensions.py:464
+#, python-format
 msgid "Too many attempts, please try again in %(min)s minutes"
 msgstr "操作过于频繁，请 %(min)s 分钟后再试"
+
+#: app/forms.py:74 app/forms.py:84
+msgid "Follow environment variable"
+msgstr "跟随环境变量"
+
+#: app/forms.py:75 app/forms.py:85
+msgid "Auto"
+msgstr "自动"
+
+#: app/forms.py:87
+msgid "Text"
+msgstr "文本"
 
 #: app/forms.py:125 templates/base.html:193
 msgid "BG 1"
@@ -202,6 +215,7 @@ msgid "Custom Image"
 msgstr "自定义图片"
 
 #: app/admin/routes.py:127
+#, python-format
 msgid "Too many failed login attempts, please try again in %(sec)s seconds"
 msgstr "登录失败次数过多,请 %(sec)s 秒后再试"
 
@@ -214,6 +228,7 @@ msgid "Too many failed login attempts, please try again in 5 minutes"
 msgstr "登录失败次数过多,请 5 分钟后再试"
 
 #: app/admin/routes.py:145
+#, python-format
 msgid "Invalid username or password (%(n)s attempts remaining)"
 msgstr "账号或密码错误（剩余尝试 %(n)s 次）"
 
@@ -266,8 +281,13 @@ msgid "Invalid setup link: include the setup token in the URL (BLOG_SETUP_TOKEN)
 msgstr "安装链接无效：请在链接中携带初始化令牌（BLOG_SETUP_TOKEN）"
 
 #: app/admin/routes.py:381
-msgid "Web setup is disabled in production. Create an administrator with flask create-admin, or configure BLOG_SETUP_TOKEN and visit /admin/setup?setup_token=<value>"
-msgstr "网页安装已在生产环境禁用：请通过 flask create-admin 创建管理员，或在环境变量配置 BLOG_SETUP_TOKEN 后以/admin/setup?setup_token=<值>访问"
+msgid ""
+"Web setup is disabled in production. Create an administrator with flask "
+"create-admin, or configure BLOG_SETUP_TOKEN and visit "
+"/admin/setup?setup_token=<value>"
+msgstr ""
+"网页安装已在生产环境禁用：请通过 flask create-admin 创建管理员，或在环境变量配置 BLOG_SETUP_TOKEN "
+"后以/admin/setup?setup_token=<值>访问"
 
 #: app/admin/routes.py:400
 msgid "This account already exists"
@@ -292,11 +312,20 @@ msgid "Reset Password"
 msgstr "重置密码"
 
 #: app/admin/routes.py:469
-msgid "Click the link below to reset your password (valid for 30 minutes):\n\n%(url)s"
-msgstr "点击以下链接重置密码（30 分钟内有效）：\n\n%(url)s"
+#, python-format
+msgid ""
+"Click the link below to reset your password (valid for 30 minutes):\n"
+"\n"
+"%(url)s"
+msgstr ""
+"点击以下链接重置密码（30 分钟内有效）：\n"
+"\n"
+"%(url)s"
 
 #: app/admin/routes.py:474
-msgid "If the account exists and an email is bound, a recovery email has been sent"
+msgid ""
+"If the account exists and an email is bound, a recovery email has been "
+"sent"
 msgstr "若账号存在且已绑定邮箱，找回邮件已发送"
 
 #: app/admin/routes.py:486 app/admin/routes.py:491 app/admin/routes.py:505
@@ -324,10 +353,13 @@ msgid "Mail Configuration Test"
 msgstr "邮件配置测试"
 
 #: app/admin/routes.py:632
-msgid "This is a test email. If you received it, your SMTP configuration is correct."
+msgid ""
+"This is a test email. If you received it, your SMTP configuration is "
+"correct."
 msgstr "这是一封测试邮件。若你收到此邮件，说明 SMTP 配置正确。"
 
 #: app/admin/routes.py:634
+#, python-format
 msgid "Test email sent, please check your inbox (recipient: %(email)s)"
 msgstr "测试邮件已发送，请查收（收件人：%(email)s）"
 
@@ -335,112 +367,154 @@ msgstr "测试邮件已发送，请查收（收件人：%(email)s）"
 msgid "Failed to send the test email; see the application log for details"
 msgstr "测试邮件发送失败，详情请查看应用日志"
 
-#: app/admin/routes.py:868
-msgid "Restore failed and rollback did not complete. The site is now in restore isolation mode; resolve the issue and run the restore again"
+#: app/admin/routes.py:870
+msgid ""
+"Restore failed and rollback did not complete. The site is now in restore "
+"isolation mode; resolve the issue and run the restore again"
 msgstr "恢复失败且回滚未完成，站点已进入恢复隔离状态，请处理后重新执行恢复"
 
-#: app/admin/routes.py:870
-msgid "Restore failed; the database has been rolled back to its pre-restore state. See the application log for details"
+#: app/admin/routes.py:877
+msgid ""
+"Restore failed; the database has been rolled back to its pre-restore "
+"state. See the application log for details"
 msgstr "恢复失败，数据库已回滚到恢复前状态，详情请查看应用日志"
 
-#: app/admin/routes.py:872
+#: app/admin/routes.py:882
 msgid "Restore failed; see the application log for details"
 msgstr "恢复失败，详情请查看应用日志"
 
-#: app/admin/routes.py:964
+#: app/admin/routes.py:974
+#, python-format
 msgid "Backup succeeded: %(name)s"
 msgstr "备份成功：%(name)s"
 
-#: app/admin/routes.py:968
+#: app/admin/routes.py:978
 msgid "Backup failed; see the application log for details"
 msgstr "备份失败，详情请查看应用日志"
 
-#: app/admin/routes.py:989
+#: app/admin/routes.py:999
 msgid "Backup deleted"
 msgstr "备份已删除"
 
-#: app/admin/routes.py:991
+#: app/admin/routes.py:1001
 msgid "Deletion failed"
 msgstr "删除失败"
 
-#: app/admin/routes.py:1005
+#: app/admin/routes.py:1015
 msgid "Database migration failed; see the application log for details"
 msgstr "数据库迁移失败，详情请查看应用日志"
 
-#: app/admin/routes.py:1010
-msgid "Not all migrations succeeded (%(steps)s); see the application log for details"
+#: app/admin/routes.py:1022
+#, python-format
+msgid ""
+"Not all migrations succeeded (%(steps)s); see the application log for "
+"details"
 msgstr "迁移未全部成功（%(steps)s），详情请查看应用日志"
 
-#: app/admin/routes.py:1015
+#: app/admin/routes.py:1031
+#, python-format
 msgid "Migration complete: %(names)s"
 msgstr "迁移完成：%(names)s"
 
-#: app/admin/routes.py:1017
-msgid "The database is already at the latest schema version; no migration is needed"
+#: app/admin/routes.py:1033
+msgid ""
+"The database is already at the latest schema version; no migration is "
+"needed"
 msgstr "数据库已是最新 schema 版本，无需迁移"
 
-#: app/admin/routes.py:1024
-msgid "Not all database schema checks completed; the site is in maintenance mode. Click the button below to retry migration"
+#: app/admin/routes.py:1042
+msgid ""
+"Not all database schema checks completed; the site is in maintenance "
+"mode. Click the button below to retry migration"
 msgstr "数据库结构检查未全部完成，站点处于维护状态；点击下方按钮重试迁移"
 
-#: app/admin/routes.py:1164
-msgid "Restore failed: the backup is corrupted (SQLite integrity_check: %(status)s)"
+#: app/admin/routes.py:1185
+#, python-format
+msgid ""
+"Restore failed: the backup is corrupted (SQLite integrity_check: "
+"%(status)s)"
 msgstr "恢复失败：备份文件已损坏（SQLite integrity_check: %(status)s）"
 
-#: app/admin/routes.py:1170
-msgid "Incomplete restore: the backup is missing core tables (%(tables)s); make sure this is a complete database backup of the blog"
+#: app/admin/routes.py:1192
+#, python-format
+msgid ""
+"Incomplete restore: the backup is missing core tables (%(tables)s); make "
+"sure this is a complete database backup of the blog"
 msgstr "恢复不完整：备份中缺少核心业务表（%(tables)s），请确认该文件是本博客的完整数据库备份"
 
-#: app/admin/routes.py:1175
-msgid "Incomplete restore: the admin table is empty, so you cannot sign in to the admin panel after restoration; run the restore again"
+#: app/admin/routes.py:1200
+msgid ""
+"Incomplete restore: the admin table is empty, so you cannot sign in to "
+"the admin panel after restoration; run the restore again"
 msgstr "恢复不完整：admin 表为空，恢复后无法登录后台，请重新执行恢复"
 
-#: app/admin/routes.py:1179
+#: app/admin/routes.py:1206
+#, python-format
 msgid "Restore failed: the backup is not a valid SQLite database (%(err)s)"
 msgstr "恢复失败：备份文件不是有效的 SQLite 数据库（%(err)s）"
 
-#: app/admin/routes.py:1196
-msgid "The current database is not file-backed SQLite (for example, an in-memory database), so it cannot be restored from this backup. Use MySQL instead, or set BLOG_SQLITE_PATH to the database file and try again"
+#: app/admin/routes.py:1223
+msgid ""
+"The current database is not file-backed SQLite (for example, an in-memory"
+" database), so it cannot be restored from this backup. Use MySQL instead,"
+" or set BLOG_SQLITE_PATH to the database file and try again"
 msgstr "当前数据库不是文件型 SQLite（如内存库），无法从备份恢复；请改用 MySQL，或设置 BLOG_SQLITE_PATH 指向库文件后重试"
 
-#: app/admin/routes.py:1242
+#: app/admin/routes.py:1269
 msgid "Backup file does not exist"
 msgstr "备份文件不存在"
 
-#: app/admin/routes.py:1245
+#: app/admin/routes.py:1272
 msgid "A restore task is already running; do not submit it again"
 msgstr "已有恢复任务进行中，请勿重复提交"
 
-#: app/admin/routes.py:1249
-msgid "A restore task is already running (possibly in another process or tab); please try again later"
+#: app/admin/routes.py:1277
+msgid ""
+"A restore task is already running (possibly in another process or tab); "
+"please try again later"
 msgstr "已有恢复任务进行中（可能来自其他进程或标签页），请稍后重试"
 
-#: app/admin/routes.py:1255
-msgid "Restore failed: this backup is SQLite (.db) format and cannot be restored into a MySQL database; migrate data manually if needed"
+#: app/admin/routes.py:1286
+msgid ""
+"Restore failed: this backup is SQLite (.db) format and cannot be restored"
+" into a MySQL database; migrate data manually if needed"
 msgstr "恢复失败：该备份为 SQLite（.db）格式，无法恢复到 MySQL 数据库；如需迁移数据请手动处理"
 
-#: app/admin/routes.py:1261
-msgid "Restore failed: this backup is MySQL (.sql) format and cannot be restored into a SQLite database; migrate data manually if needed"
+#: app/admin/routes.py:1294
+msgid ""
+"Restore failed: this backup is MySQL (.sql) format and cannot be restored"
+" into a SQLite database; migrate data manually if needed"
 msgstr "恢复失败：该备份为 MySQL（.sql）格式，无法恢复到 SQLite 数据库；如需迁移数据请手动处理"
 
-#: app/admin/routes.py:1272
-msgid "Failed to create the pre-restore snapshot; restore aborted and the database was not changed. See the application log for details"
+#: app/admin/routes.py:1308
+msgid ""
+"Failed to create the pre-restore snapshot; restore aborted and the "
+"database was not changed. See the application log for details"
 msgstr "恢复前快照创建失败，已中止本次恢复，数据库未做任何改动，详情请查看应用日志"
 
-#: app/admin/routes.py:1302
-msgid "Incomplete restore: the backup is missing core tables (%(tables)s); run the restore again or use a complete backup"
+#: app/admin/routes.py:1342
+#, python-format
+msgid ""
+"Incomplete restore: the backup is missing core tables (%(tables)s); run "
+"the restore again or use a complete backup"
 msgstr "恢复不完整：备份中缺少核心业务表（%(tables)s），请重新执行恢复或使用完整备份"
 
-#: app/admin/routes.py:1306
-msgid "Incomplete restore: the admin table is missing or empty; run the restore again"
+#: app/admin/routes.py:1348
+msgid ""
+"Incomplete restore: the admin table is missing or empty; run the restore "
+"again"
 msgstr "恢复不完整：admin 表缺失或无数据，请直接重新执行一次恢复"
 
-#: app/admin/routes.py:1318
+#: app/admin/routes.py:1361
 msgid "Restore succeeded"
 msgstr "恢复成功"
 
-#: app/admin/routes.py:1322
-msgid "Note: this restore could not be reloaded automatically (atomic replacement was not used and a graceful service reload could not be triggered). Restart the service once (gunicorn/container) before continuing; otherwise other processes may still read the old data"
+#: app/admin/routes.py:1365
+msgid ""
+"Note: this restore could not be reloaded automatically (atomic "
+"replacement was not used and a graceful service reload could not be "
+"triggered). Restart the service once (gunicorn/container) before "
+"continuing; otherwise other processes may still read the old data"
 msgstr "提示：本次恢复无法自动重载（未使用原子替换且未能触发服务平滑重启），请重启一次服务（gunicorn/容器）后再使用，否则其它进程可能仍读到旧数据"
 
 #: app/banner/routes.py:36
@@ -691,7 +765,9 @@ msgid "Upload Logo Image"
 msgstr "上传 Logo 图片"
 
 #: templates/admin/_site_setting_form.html:64
-msgid "Only jpg/jpeg/png/webp, max 2MB; oversized images are auto-scaled to a 400px max edge"
+msgid ""
+"Only jpg/jpeg/png/webp, max 2MB; oversized images are auto-scaled to a "
+"400px max edge"
 msgstr "仅支持 jpg/jpeg/png/webp，最大 2MB；过大时自动缩放，最长边不超过 400px"
 
 #: templates/admin/_site_setting_form.html:68
@@ -719,7 +795,9 @@ msgid "Comment Settings"
 msgstr "评论设置"
 
 #: templates/admin/_site_setting_form.html:95
-msgid "Enable comments (when disabled, new comments and replies are blocked site-wide)"
+msgid ""
+"Enable comments (when disabled, new comments and replies are blocked "
+"site-wide)"
 msgstr "开启评论（关闭后全站禁止新评论与回复）"
 
 #: templates/admin/_site_setting_form.html:99
@@ -747,7 +825,9 @@ msgid "Settings"
 msgstr "设置"
 
 #: templates/admin/about_setting.html:23
-msgid "Displayed on the \"About Me\" page in the blog frontend as the blogger's public profile."
+msgid ""
+"Displayed on the \"About Me\" page in the blog frontend as the blogger's "
+"public profile."
 msgstr "内容展示在博客前台「关于我」页面，将作为博主个人信息向访客公开。"
 
 #: templates/admin/about_setting.html:40
@@ -892,7 +972,9 @@ msgid "Current Database Type"
 msgstr "当前数据库类型"
 
 #: templates/admin/backup.html:20
-msgid "(mysqldump/mysql bundled in the image; backup and restore work out of the box)"
+msgid ""
+"(mysqldump/mysql bundled in the image; backup and restore work out of the"
+" box)"
 msgstr "（镜像已内置 mysqldump/mysql，备份与恢复开箱即用）"
 
 #: templates/admin/backup.html:24
@@ -900,11 +982,18 @@ msgid "Restore Risk Warning"
 msgstr "恢复风险提示"
 
 #: templates/admin/backup.html:25
-msgid "Restoring the database will overwrite all current data with the backup file and cannot be undone. Before proceeding, back up the current data first, confirm the selected backup file is correct, and avoid accessing the admin panel or writing data during the restore."
+msgid ""
+"Restoring the database will overwrite all current data with the backup "
+"file and cannot be undone. Before proceeding, back up the current data "
+"first, confirm the selected backup file is correct, and avoid accessing "
+"the admin panel or writing data during the restore."
 msgstr "恢复数据库将用备份文件覆盖当前全部数据，且不可撤销。操作前请务必先「立即备份」当前数据，并确认所选备份文件无误；恢复期间请勿访问后台或写入数据。"
 
 #: templates/admin/backup.html:28
-msgid "Current database is SQLite: after restoring, you must manually restart the service (gunicorn/uwsgi); otherwise other workers may still hold stale data."
+msgid ""
+"Current database is SQLite: after restoring, you must manually restart "
+"the service (gunicorn/uwsgi); otherwise other workers may still hold "
+"stale data."
 msgstr "当前为 SQLite 数据库：恢复完成后必须手动重启服务（gunicorn/uwsgi），否则其他 worker 可能仍持有旧数据。"
 
 #: templates/admin/backup.html:38
@@ -1011,7 +1100,9 @@ msgid "Forgot password?"
 msgstr "忘记密码？"
 
 #: templates/admin/login_history.html:14
-msgid "Records each sign-in with username, IP, time and result; shows the latest 50."
+msgid ""
+"Records each sign-in with username, IP, time and result; shows the latest"
+" 50."
 msgstr "记录每次登录的用户名、IP、时间与结果，显示最近 50 条。"
 
 #: templates/admin/login_history.html:20
@@ -1039,11 +1130,17 @@ msgid "No login records yet"
 msgstr "暂无登录记录"
 
 #: templates/admin/migrate_db.html:14
-msgid "Auto mode is on: when the program version is newer than the database version, migrations run automatically at startup. Use this page to confirm status after an upgrade or to troubleshoot."
+msgid ""
+"Auto mode is on: when the program version is newer than the database "
+"version, migrations run automatically at startup. Use this page to "
+"confirm status after an upgrade or to troubleshoot."
 msgstr "当前为自动模式：程序版本高于数据库版本时，启动会自动执行迁移。本页用于升级后确认状态或排查问题。"
 
 #: templates/admin/migrate_db.html:16
-msgid "Manual mode is on (BLOG_AUTO_MIGRATE=false): when pending migrations are detected the site enters maintenance mode; run the migration from this page."
+msgid ""
+"Manual mode is on (BLOG_AUTO_MIGRATE=false): when pending migrations are "
+"detected the site enters maintenance mode; run the migration from this "
+"page."
 msgstr "当前为手动模式（BLOG_AUTO_MIGRATE=false）：检测到待迁移时站点进入维护状态，请在本页执行迁移。"
 
 #: templates/admin/migrate_db.html:24 templates/admin/upgrade_required.html:29
@@ -1059,11 +1156,16 @@ msgid "Program target version"
 msgstr "程序目标版本"
 
 #: templates/admin/migrate_db.html:45
-msgid "The database version is newer than the program version: you may be running an older build - please upgrade the program first; migration was skipped."
+msgid ""
+"The database version is newer than the program version: you may be "
+"running an older build - please upgrade the program first; migration was "
+"skipped."
 msgstr "数据库版本高于程序版本：您可能正在运行较旧的程序，请先升级程序，迁移已被跳过。"
 
 #: templates/admin/migrate_db.html:50
-msgid "Pending database migrations detected. Back up the database before proceeding."
+msgid ""
+"Pending database migrations detected. Back up the database before "
+"proceeding."
 msgstr "检测到待应用的数据库迁移，建议先「备份数据库」再执行。"
 
 #: templates/admin/migrate_db.html:56 templates/admin/upgrade_required.html:35
@@ -1076,7 +1178,9 @@ msgid "Migration description"
 msgstr "迁移说明"
 
 #: templates/admin/migrate_db.html:73
-msgid "Run the database migration now? Backing up the current data first is recommended."
+msgid ""
+"Run the database migration now? Backing up the current data first is "
+"recommended."
 msgstr "确认执行数据库迁移？建议先备份当前数据。"
 
 #: templates/admin/migrate_db.html:74
@@ -1084,15 +1188,21 @@ msgid "Run Migration"
 msgstr "执行迁移"
 
 #: templates/admin/migrate_db.html:80
-msgid "The database is already at the latest schema version; no migration is needed."
+msgid ""
+"The database is already at the latest schema version; no migration is "
+"needed."
 msgstr "数据库已是最新 schema 版本，无需迁移。"
 
 #: templates/admin/migrate_db.html:85
-msgid "The database version is behind the program version, but no matching migration is registered: make sure the new release was fully deployed."
+msgid ""
+"The database version is behind the program version, but no matching "
+"migration is registered: make sure the new release was fully deployed."
 msgstr "数据库版本落后于程序版本，但程序中没有登记可用的迁移：请确认是否完整部署了新版本程序。"
 
 #: templates/admin/migrate_db.html:90
-msgid "Unable to read the database version; check the database connection and retry."
+msgid ""
+"Unable to read the database version; check the database connection and "
+"retry."
 msgstr "无法读取数据库版本，请检查数据库连接后重试。"
 
 #: templates/admin/migrate_db.html:95
@@ -1140,7 +1250,9 @@ msgid "Complete Setup"
 msgstr "完成安装"
 
 #: templates/admin/system_setting.html:14
-msgid "Time zone and runtime options are configured here. Unset numeric values fall back to environment variables."
+msgid ""
+"Time zone and runtime options are configured here. Unset numeric values "
+"fall back to environment variables."
 msgstr "时间与运行时参数统一在此配置；留空的数值项沿用环境变量。"
 
 #: templates/admin/system_setting.html:20
@@ -1156,7 +1268,9 @@ msgid "Follow Browser Time Zone"
 msgstr "跟随访客浏览器时区"
 
 #: templates/admin/system_setting.html:41
-msgid "Page times use a 24-hour clock with seconds and a time zone label, e.g. HH:MM:SS UTC."
+msgid ""
+"Page times use a 24-hour clock with seconds and a time zone label, e.g. "
+"HH:MM:SS UTC."
 msgstr "页面时间按 24 小时制显示到秒，并附时区标识，例如 HH:MM:SS UTC。"
 
 #: templates/admin/system_setting.html:44
@@ -1164,7 +1278,9 @@ msgid "Runtime Options"
 msgstr "运行时参数"
 
 #: templates/admin/system_setting.html:45
-msgid "The faded numbers are the recommended defaults. Use the Default Settings button to fill them in."
+msgid ""
+"The faded numbers are the recommended defaults. Use the Default Settings "
+"button to fill them in."
 msgstr "输入框中的浅色数字为推荐默认值；点击「使用默认设置」可一键填入。"
 
 #: templates/admin/system_setting.html:70
@@ -1233,11 +1349,15 @@ msgid "Site under maintenance"
 msgstr "站点维护中"
 
 #: templates/admin/upgrade_required.html:24
-msgid "A pending database schema upgrade was detected. The site is paused so the old schema is never mixed with the new program."
+msgid ""
+"A pending database schema upgrade was detected. The site is paused so the"
+" old schema is never mixed with the new program."
 msgstr "检测到待执行的数据库结构升级，站点已暂停对外服务，以免旧结构与新程序混用导致数据错乱。"
 
 #: templates/admin/upgrade_required.html:60
-msgid "Back up the database first. An administrator must log in and run the upgrade from the  page; this page disappears once it completes."
+msgid ""
+"Back up the database first. An administrator must log in and run the "
+"upgrade from the  page; this page disappears once it completes."
 msgstr "执行前请先备份数据库。升级由管理员登录后在后台「迁移数据库」页手动执行，执行完成后本页会自动消失。"
 
 #: templates/admin/upgrade_required.html:68
@@ -1283,7 +1403,9 @@ msgid "Edit"
 msgstr "编辑"
 
 #: templates/banner/banner_manage.html:47
-msgid "Withdraw this banner? It will be hidden from the homepage and can be re-enabled anytime."
+msgid ""
+"Withdraw this banner? It will be hidden from the homepage and can be re-"
+"enabled anytime."
 msgstr "确定撤回该轮播图？撤回后首页不再展示，可随时重新启用。"
 
 #: templates/banner/banner_manage.html:47
@@ -1381,10 +1503,12 @@ msgid "Archive"
 msgstr "文章档案"
 
 #: templates/blog/_macros.html:96
+#, python-format
 msgid "%(year)s"
 msgstr "%(year)s年"
 
 #: templates/blog/_macros.html:103
+#, python-format
 msgid "%(month)s"
 msgstr "%(month)s月"
 
@@ -1434,6 +1558,7 @@ msgid "chars"
 msgstr "字"
 
 #: templates/blog/detail.html:388
+#, python-format
 msgid "About %(minutes)s min read"
 msgstr "约 %(minutes)s 分钟阅读"
 
@@ -1462,6 +1587,7 @@ msgid "Submit"
 msgstr "提交"
 
 #: templates/blog/detail.html:444
+#, python-format
 msgid "All Comments (%(num)s)"
 msgstr "全部评论（%(num)s）"
 
@@ -1545,7 +1671,9 @@ msgid "SEO Description (auto-generated if empty)"
 msgstr "SEO 描述（留空自动生成）"
 
 #: templates/blog/edit.html:145
-msgid "Used as the search engine summary; auto-generated from the content if empty"
+msgid ""
+"Used as the search engine summary; auto-generated from the content if "
+"empty"
 msgstr "用于搜索引擎摘要，留空则自动从正文生成"
 
 #: templates/blog/edit.html:146
@@ -1625,7 +1753,9 @@ msgid "Importing the Markdown file will overwrite the current content. Continue?
 msgstr "导入 Markdown 文件将覆盖当前正文，是否继续？"
 
 #: templates/blog/edit.html:192
-msgid "Failed to read the Markdown file, please check the encoding (UTF-8 recommended)"
+msgid ""
+"Failed to read the Markdown file, please check the encoding (UTF-8 "
+"recommended)"
 msgstr "读取 Markdown 文件失败，请检查文件编码（建议 UTF-8）"
 
 #: templates/blog/edit.html:193
@@ -1681,10 +1811,12 @@ msgid "Read More"
 msgstr "阅读全文"
 
 #: templates/blog/index.html:104
+#, python-format
 msgid "Comments: %(num)s"
 msgstr "评论：%(num)s"
 
 #: templates/blog/index.html:118 templates/blog/manage_comments.html:26
+#, python-format
 msgid "%(num)s comments in total"
 msgstr "共 %(num)s 条评论"
 
@@ -1747,6 +1879,7 @@ msgid "Search results"
 msgstr "搜索结果"
 
 #: templates/blog/search.html:31
+#, python-format
 msgid "%(total)s articles"
 msgstr "共 %(total)s 篇文章"
 
