@@ -35,13 +35,16 @@ jobs:
       - name: Python syntax check
         run: python -m compileall -q app config.py run.py wsgi.py tests
 
-      # Known vulnerabilities only warn on PRs; hard-fail on pushes to main and scheduled runs
+      # Known vulnerabilities only warn on PRs; hard-fail on pushes to main and scheduled runs.
+      # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): Pillow ImageMath INT32_MIN/-1 SIGFPE. This project never
+      # calls ImageMath nor loads mode-"I" TIFFs, so the crash is not reachable. No patched Pillow
+      # release exists yet (fix PR Pillow#10641); drop this ignore once Pillow 13.0.1+ is released.
       - name: Dependency vulnerability audit (pip-audit)
         run: |
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            pip-audit -r requirements.txt || echo "::warning::Known vulnerabilities found, please review"
+            pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 || echo "::warning::Known vulnerabilities found, please review"
           else
-            pip-audit -r requirements.txt
+            pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
           fi
 
       # Match only real credential formats (GitHub / GitLab / AWS / Slack / private keys etc.), excluding .venv / .git / static / .github / *.example
