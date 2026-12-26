@@ -1,21 +1,21 @@
 <div class="row justify-content-center">
     <div class="col-12">
         <div class="card admin-panel-card p-4">
-            <h4 class="mb-4 fw-bold"><i class="bi bi-gear"></i> {{ _('站点全局设置') }}</h4>
+            <h4 class="mb-4 fw-bold"><i class="bi bi-gear"></i> {{ _('Global Site Settings') }}</h4>
 
             <form method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <div class="mb-3">
-                    <label class="form-label">{{ _('网站名称') }}</label>
+                    <label class="form-label">{{ _('Blog Site Name') }}</label>
                     <input type="text" name="site_name" class="form-control" value="{{ site.site_name }}" required>
                 </div>
 
                 <hr>
-                <h6 class="fw-bold mb-3"><i class="bi bi-image"></i> {{ _('背景风格') }}</h6>
+                <h6 class="fw-bold mb-3"><i class="bi bi-image"></i> {{ _('Background Style') }}</h6>
 
                 <div class="mb-3">
-                    <label class="form-label">{{ _('内置背景图库') }}</label>
+                    <label class="form-label">{{ _('Built-in Background Gallery') }}</label>
 {# Responsive grid: more columns per row when wide enough (>=5), fewer on narrow screens; thumbnails are never stretched #}
                     <div class="bg-gallery" id="bgGallery">
                         {% for val, label in form.bg_style.choices %}
@@ -30,30 +30,30 @@
                         {% endif %}
                         {% endfor %}
                         <label class="bg-option {% if site.bg_style == 'custom' %}active{% endif %}"
-                               data-bg="custom" title="{{ _('自定义图片') }}">
+                               data-bg="custom" title="{{ _('Custom Image') }}">
                             <input type="radio" name="bg_style" value="custom"
                                    {% if site.bg_style == 'custom' %}checked{% endif %} class="d-none">
                             <span class="bg-thumb bg-thumb-custom"></span>
-                            <span class="bg-name">{{ _('自定义图片') }}</span>
+                            <span class="bg-name">{{ _('Custom Image') }}</span>
                         </label>
                     </div>
                 </div>
 
                 <div class="mb-3" id="customBgFields">
-                    <label class="form-label">{{ _('自定义背景图片') }}</label>
+                    <label class="form-label">{{ _('Custom Background Image') }}</label>
                     <input type="text" name="bg_custom" class="form-control mb-2"
-                           placeholder="{{ _('/uploads/image/backgrounds/xxx.jpg 或 http(s)://...') }}"
+                           placeholder="{{ _('/uploads/image/backgrounds/xxx.jpg or http(s)://...') }}"
                            value="{{ site.bg_custom }}">
                     <input type="file" name="bg_upload" class="form-control"
                            accept=".jpg,.jpeg,.png,.webp">
-                    <div class="form-text">{{ _('可填图片 URL，或直接上传一张本地图片（自动缩放到 1920 宽）') }}</div>
+                    <div class="form-text">{{ _('Enter an image URL or upload a local image (auto-resized to 1920 px width)') }}</div>
                 </div>
 
                 <hr>
-                <h6 class="fw-bold mb-3"><i class="bi bi-image"></i> {{ _('网站 Logo') }}</h6>
+                <h6 class="fw-bold mb-3"><i class="bi bi-image"></i> {{ _('Site Logo') }}</h6>
 
                 <div class="mb-3">
-                    <label class="form-label">{{ _('上传 Logo 图片') }}</label>
+                    <label class="form-label">{{ _('Upload Logo Image') }}</label>
                     <div class="d-flex align-items-center gap-3">
                         {% if site.logo_path %}
                         <img src="{{ site.logo_path }}" class="logo-preview" alt="Logo">
@@ -61,19 +61,19 @@
                         <input type="file" name="logo_upload" class="form-control"
                                accept=".jpg,.jpeg,.png,.webp">
                     </div>
-                    <div class="form-text">{{ _('仅支持 jpg/jpeg/png/webp，最大 2MB；过大时自动缩放，最长边不超过 400px') }}</div>
+                    <div class="form-text">{{ _('Only jpg/jpeg/png/webp, max 2MB; oversized images are auto-scaled to a 400px max edge') }}</div>
                 </div>
 
                 <hr>
-                <h6 class="fw-bold mb-3"><i class="bi bi-journal-bookmark"></i> {{ _('栏目分类样式') }}</h6>
+                <h6 class="fw-bold mb-3"><i class="bi bi-journal-bookmark"></i> {{ _('Category Tree Style') }}</h6>
                 <div class="mb-3 row g-2">
                     <div class="col-6 col-md-4">
                         <label class="style-option {% if site.sidebar_style != 'classic' %}active{% endif %}">
                             <input type="radio" name="sidebar_style" value="book"
                                    {% if site.sidebar_style != 'classic' %}checked{% endif %} class="d-none">
                             <i class="bi bi-journal-bookmark style-icon"></i>
-                            <span class="style-name">{{ _('书本树形') }}</span>
-                            <span class="style-desc">{{ _('书本图标可展开，阅读页深浅色自适应') }}</span>
+                            <span class="style-name">{{ _('Book Tree') }}</span>
+                            <span class="style-desc">{{ _('Book icons with expandable lists; adapts to reading theme') }}</span>
                         </label>
                     </div>
                     <div class="col-6 col-md-4">
@@ -81,35 +81,35 @@
                             <input type="radio" name="sidebar_style" value="classic"
                                    {% if site.sidebar_style == 'classic' %}checked{% endif %} class="d-none">
                             <i class="bi bi-chevron-right style-icon"></i>
-                            <span class="style-name">{{ _('经典简洁') }}</span>
-                            <span class="style-desc">{{ _('传统折叠箭头样式') }}</span>
+                            <span class="style-name">{{ _('Classic & Clean') }}</span>
+                            <span class="style-desc">{{ _('Traditional collapse arrows') }}</span>
                         </label>
                     </div>
                 </div>
 
                 <hr>
-                <h6 class="fw-bold mb-3"><i class="bi bi-chat-dots"></i> {{ _('评论设置') }}</h6>
+                <h6 class="fw-bold mb-3"><i class="bi bi-chat-dots"></i> {{ _('Comment Settings') }}</h6>
                 <div class="form-check form-switch mb-3">
                     <input class="form-check-input" type="checkbox" name="comments_enabled" id="comments_enabled"
                            {% if site.comments_enabled %}checked{% endif %}>
-                    <label class="form-check-label" for="comments_enabled">{{ _('开启评论（关闭后全站禁止新评论与回复）') }}</label>
+                    <label class="form-check-label" for="comments_enabled">{{ _('Enable comments (when disabled, new comments and replies are blocked site-wide)') }}</label>
                 </div>
 
                 <hr>
-                <h6 class="fw-bold mb-3"><i class="bi bi-rss"></i> {{ _('订阅源设置') }}</h6>
+                <h6 class="fw-bold mb-3"><i class="bi bi-rss"></i> {{ _('Feed Settings') }}</h6>
                 <div class="form-check form-switch mb-2">
                     <input class="form-check-input" type="checkbox" name="rss_enabled" id="rss_enabled"
                            {% if site.rss_enabled %}checked{% endif %}>
-                    <label class="form-check-label" for="rss_enabled">{{ _('开启 RSS 订阅源（/rss）') }}</label>
+                    <label class="form-check-label" for="rss_enabled">{{ _('Enable RSS feed (/rss)') }}</label>
                 </div>
                 <div class="form-check form-switch mb-3">
                     <input class="form-check-input" type="checkbox" name="atom_enabled" id="atom_enabled"
                            {% if site.atom_enabled %}checked{% endif %}>
-                    <label class="form-check-label" for="atom_enabled">{{ _('开启 Atom 订阅源（/feed）') }}</label>
+                    <label class="form-check-label" for="atom_enabled">{{ _('Enable Atom feed (/feed)') }}</label>
                 </div>
 
                 <div class="d-flex justify-content-end">
-                    <button class="btn btn-primary px-4">{{ _('保存设置') }}</button>
+                    <button class="btn btn-primary px-4">{{ _('Save Settings') }}</button>
                 </div>
             </form>
         </div>

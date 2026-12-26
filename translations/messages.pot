@@ -1,0 +1,1887 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-26 23:04+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: app/__init__.py:331
+msgid "Page Not Found"
+msgstr ""
+
+#: app/__init__.py:341
+msgid "Internal server error, please contact the administrator"
+msgstr ""
+
+#: app/extensions.py:205
+msgid "Please log in as an administrator first"
+msgstr ""
+
+#: app/extensions.py:356 app/extensions.py:367
+#: templates/admin/login_history.html:19
+#: templates/admin/system_setting.html:148
+msgid "Username"
+msgstr ""
+
+#: app/extensions.py:357
+msgid "Content"
+msgstr ""
+
+#: app/extensions.py:358 templates/blog/_macros.html:123
+msgid "Category Name"
+msgstr ""
+
+#: app/extensions.py:359
+msgid "Tag"
+msgstr ""
+
+#: app/extensions.py:360 templates/banner/edit.html:19
+msgid "Banner Image"
+msgstr ""
+
+#: app/extensions.py:361 templates/banner/banner_manage.html:15
+#: templates/banner/banner_manage.html:82
+msgid "Link URL"
+msgstr ""
+
+#: app/extensions.py:362 templates/banner/banner_manage.html:14
+#: templates/banner/banner_manage.html:86 templates/banner/edit.html:28
+#: templates/blog/manage_articles.html:16
+msgid "Title"
+msgstr ""
+
+#: app/extensions.py:363 templates/banner/banner_manage.html:90
+#: templates/banner/edit.html:32
+msgid "Description"
+msgstr ""
+
+#: app/extensions.py:364
+msgid "Sort Order"
+msgstr ""
+
+#: app/extensions.py:365 templates/admin/system_setting.html:133
+msgid "SMTP Server"
+msgstr ""
+
+#: app/extensions.py:366 templates/admin/system_setting.html:138
+msgid "Port"
+msgstr ""
+
+#: app/extensions.py:368 templates/admin/login.html:35
+#: templates/admin/setup.html:46
+msgid "Password"
+msgstr ""
+
+#: app/extensions.py:369 templates/admin/system_setting.html:143
+msgid "Sender Email"
+msgstr ""
+
+#: app/extensions.py:370
+msgid "Site Name"
+msgstr ""
+
+#: app/extensions.py:371 templates/admin/system_setting.html:23
+msgid "Default Time Zone"
+msgstr ""
+
+#: app/extensions.py:372
+msgid "Enable RSS"
+msgstr ""
+
+#: app/extensions.py:373
+msgid "Enable Atom"
+msgstr ""
+
+#: app/extensions.py:374 templates/admin/system_setting.html:128
+msgid "Admin Mailbox"
+msgstr ""
+
+#: app/extensions.py:375 templates/admin/system_setting.html:48
+msgid "Items per Page"
+msgstr ""
+
+#: app/extensions.py:376 templates/admin/system_setting.html:54
+msgid "Log Level"
+msgstr ""
+
+#: app/extensions.py:377 templates/admin/system_setting.html:62
+msgid "Log Format"
+msgstr ""
+
+#: app/extensions.py:378 templates/admin/about_setting.html:66
+#: templates/blog/detail.html:455
+msgid "Nickname"
+msgstr ""
+
+#: app/extensions.py:379 templates/admin/about_setting.html:73
+#: templates/admin/forgot.html:28 templates/admin/setup.html:40
+msgid "Email"
+msgstr ""
+
+#: app/extensions.py:380 templates/admin/about_setting.html:78
+msgid "GitHub Link"
+msgstr ""
+
+#: app/extensions.py:381 templates/admin/about_setting.html:83
+msgid "Homepage"
+msgstr ""
+
+#: app/extensions.py:382 templates/admin/about_setting.html:90
+#: templates/blog/about.html:47
+msgid "Bio"
+msgstr ""
+
+#: app/extensions.py:464
+#, python-format
+msgid "Too many attempts, please try again in %(min)s minutes"
+msgstr ""
+
+#: app/forms.py:74 app/forms.py:84
+msgid "Follow environment variable"
+msgstr ""
+
+#: app/forms.py:75 app/forms.py:85
+msgid "Auto"
+msgstr ""
+
+#: app/forms.py:87
+msgid "Text"
+msgstr ""
+
+#: app/forms.py:125 templates/base.html:193
+msgid "BG 1"
+msgstr ""
+
+#: app/forms.py:126 templates/base.html:193
+msgid "BG 2"
+msgstr ""
+
+#: app/forms.py:127 templates/base.html:193
+msgid "BG 3"
+msgstr ""
+
+#: app/forms.py:128 templates/base.html:193
+msgid "BG 4"
+msgstr ""
+
+#: app/forms.py:129 templates/base.html:194
+msgid "BG 5"
+msgstr ""
+
+#: app/forms.py:130 templates/base.html:194
+msgid "BG 6"
+msgstr ""
+
+#: app/forms.py:131 templates/base.html:194
+msgid "BG 7"
+msgstr ""
+
+#: app/forms.py:132 templates/base.html:194
+msgid "BG 8"
+msgstr ""
+
+#: app/forms.py:133 templates/base.html:195
+msgid "BG 9"
+msgstr ""
+
+#: app/forms.py:134 templates/base.html:195
+msgid "BG 10"
+msgstr ""
+
+#: app/forms.py:135 templates/base.html:195
+msgid "Ink Wash"
+msgstr ""
+
+#: app/forms.py:136 templates/base.html:195
+msgid "Lake View"
+msgstr ""
+
+#: app/forms.py:137 templates/base.html:207
+msgid "Classic"
+msgstr ""
+
+#: app/forms.py:138 templates/admin/_site_setting_form.html:33
+#: templates/admin/_site_setting_form.html:37
+msgid "Custom Image"
+msgstr ""
+
+#: app/admin/routes.py:127
+#, python-format
+msgid "Too many failed login attempts, please try again in %(sec)s seconds"
+msgstr ""
+
+#: app/admin/routes.py:136
+msgid "Login successful"
+msgstr ""
+
+#: app/admin/routes.py:143
+msgid "Too many failed login attempts, please try again in 5 minutes"
+msgstr ""
+
+#: app/admin/routes.py:145
+#, python-format
+msgid "Invalid username or password (%(n)s attempts remaining)"
+msgstr ""
+
+#: app/admin/routes.py:155
+msgid "You have been logged out"
+msgstr ""
+
+#: app/admin/routes.py:172
+msgid "Original password is incorrect"
+msgstr ""
+
+#: app/admin/routes.py:180
+msgid "Password changed successfully, please log in again"
+msgstr ""
+
+#: app/admin/routes.py:215
+msgid "Avatar upload failed, please try again"
+msgstr ""
+
+#: app/admin/routes.py:229
+msgid "About Me settings saved"
+msgstr ""
+
+#: app/admin/routes.py:264
+msgid "Background image upload failed, please retry"
+msgstr ""
+
+#: app/admin/routes.py:294
+msgid "Logo upload failed, please retry"
+msgstr ""
+
+#: app/admin/routes.py:305
+msgid "Site settings saved"
+msgstr ""
+
+#: app/admin/routes.py:327 app/banner/routes.py:41 app/banner/routes.py:149
+msgid "Filename is missing its extension"
+msgstr ""
+
+#: app/admin/routes.py:356
+msgid "Unrecognized image file"
+msgstr ""
+
+#: app/admin/routes.py:358 app/banner/routes.py:66 app/banner/routes.py:174
+msgid "Image processing failed, please try again"
+msgstr ""
+
+#: app/admin/routes.py:378
+msgid "Invalid setup link: include the setup token in the URL (BLOG_SETUP_TOKEN)"
+msgstr ""
+
+#: app/admin/routes.py:381
+msgid ""
+"Web setup is disabled in production. Create an administrator with flask "
+"create-admin, or configure BLOG_SETUP_TOKEN and visit "
+"/admin/setup?setup_token=<value>"
+msgstr ""
+
+#: app/admin/routes.py:400
+msgid "This account already exists"
+msgstr ""
+
+#: app/admin/routes.py:408
+msgid "A setup process is already running; please try again later"
+msgstr ""
+
+#: app/admin/routes.py:415 app/admin/routes.py:428
+msgid "The administrator was created by another process; please sign in"
+msgstr ""
+
+#: app/admin/routes.py:438
+msgid "Setup complete, welcome"
+msgstr ""
+
+#: app/admin/routes.py:468 templates/admin/reset.html:2
+#: templates/admin/reset.html:5 templates/admin/reset.html:19
+#: templates/admin/reset.html:40
+msgid "Reset Password"
+msgstr ""
+
+#: app/admin/routes.py:469
+#, python-format
+msgid ""
+"Click the link below to reset your password (valid for 30 minutes):\n"
+"\n"
+"%(url)s"
+msgstr ""
+
+#: app/admin/routes.py:474
+msgid ""
+"If the account exists and an email is bound, a recovery email has been "
+"sent"
+msgstr ""
+
+#: app/admin/routes.py:486 app/admin/routes.py:491 app/admin/routes.py:505
+msgid "Reset link is invalid or expired"
+msgstr ""
+
+#: app/admin/routes.py:508
+msgid "Password has been reset, please log in with the new password"
+msgstr ""
+
+#: app/admin/routes.py:553
+msgid "System settings saved"
+msgstr ""
+
+#: app/admin/routes.py:574
+msgid "Default settings applied"
+msgstr ""
+
+#: app/admin/routes.py:626
+msgid "Set the admin mailbox in System Settings first"
+msgstr ""
+
+#: app/admin/routes.py:631
+msgid "Mail Configuration Test"
+msgstr ""
+
+#: app/admin/routes.py:632
+msgid ""
+"This is a test email. If you received it, your SMTP configuration is "
+"correct."
+msgstr ""
+
+#: app/admin/routes.py:634
+#, python-format
+msgid "Test email sent, please check your inbox (recipient: %(email)s)"
+msgstr ""
+
+#: app/admin/routes.py:637
+msgid "Failed to send the test email; see the application log for details"
+msgstr ""
+
+#: app/admin/routes.py:870
+msgid ""
+"Restore failed and rollback did not complete. The site is now in restore "
+"isolation mode; resolve the issue and run the restore again"
+msgstr ""
+
+#: app/admin/routes.py:877
+msgid ""
+"Restore failed; the database has been rolled back to its pre-restore "
+"state. See the application log for details"
+msgstr ""
+
+#: app/admin/routes.py:882
+msgid "Restore failed; see the application log for details"
+msgstr ""
+
+#: app/admin/routes.py:974
+#, python-format
+msgid "Backup succeeded: %(name)s"
+msgstr ""
+
+#: app/admin/routes.py:978
+msgid "Backup failed; see the application log for details"
+msgstr ""
+
+#: app/admin/routes.py:999
+msgid "Backup deleted"
+msgstr ""
+
+#: app/admin/routes.py:1001
+msgid "Deletion failed"
+msgstr ""
+
+#: app/admin/routes.py:1015
+msgid "Database migration failed; see the application log for details"
+msgstr ""
+
+#: app/admin/routes.py:1022
+#, python-format
+msgid ""
+"Not all migrations succeeded (%(steps)s); see the application log for "
+"details"
+msgstr ""
+
+#: app/admin/routes.py:1031
+#, python-format
+msgid "Migration complete: %(names)s"
+msgstr ""
+
+#: app/admin/routes.py:1033
+msgid ""
+"The database is already at the latest schema version; no migration is "
+"needed"
+msgstr ""
+
+#: app/admin/routes.py:1042
+msgid ""
+"Not all database schema checks completed; the site is in maintenance "
+"mode. Click the button below to retry migration"
+msgstr ""
+
+#: app/admin/routes.py:1185
+#, python-format
+msgid ""
+"Restore failed: the backup is corrupted (SQLite integrity_check: "
+"%(status)s)"
+msgstr ""
+
+#: app/admin/routes.py:1192
+#, python-format
+msgid ""
+"Incomplete restore: the backup is missing core tables (%(tables)s); make "
+"sure this is a complete database backup of the blog"
+msgstr ""
+
+#: app/admin/routes.py:1200
+msgid ""
+"Incomplete restore: the admin table is empty, so you cannot sign in to "
+"the admin panel after restoration; run the restore again"
+msgstr ""
+
+#: app/admin/routes.py:1206
+#, python-format
+msgid "Restore failed: the backup is not a valid SQLite database (%(err)s)"
+msgstr ""
+
+#: app/admin/routes.py:1223
+msgid ""
+"The current database is not file-backed SQLite (for example, an in-memory"
+" database), so it cannot be restored from this backup. Use MySQL instead,"
+" or set BLOG_SQLITE_PATH to the database file and try again"
+msgstr ""
+
+#: app/admin/routes.py:1269
+msgid "Backup file does not exist"
+msgstr ""
+
+#: app/admin/routes.py:1272
+msgid "A restore task is already running; do not submit it again"
+msgstr ""
+
+#: app/admin/routes.py:1277
+msgid ""
+"A restore task is already running (possibly in another process or tab); "
+"please try again later"
+msgstr ""
+
+#: app/admin/routes.py:1286
+msgid ""
+"Restore failed: this backup is SQLite (.db) format and cannot be restored"
+" into a MySQL database; migrate data manually if needed"
+msgstr ""
+
+#: app/admin/routes.py:1294
+msgid ""
+"Restore failed: this backup is MySQL (.sql) format and cannot be restored"
+" into a SQLite database; migrate data manually if needed"
+msgstr ""
+
+#: app/admin/routes.py:1308
+msgid ""
+"Failed to create the pre-restore snapshot; restore aborted and the "
+"database was not changed. See the application log for details"
+msgstr ""
+
+#: app/admin/routes.py:1342
+#, python-format
+msgid ""
+"Incomplete restore: the backup is missing core tables (%(tables)s); run "
+"the restore again or use a complete backup"
+msgstr ""
+
+#: app/admin/routes.py:1348
+msgid ""
+"Incomplete restore: the admin table is missing or empty; run the restore "
+"again"
+msgstr ""
+
+#: app/admin/routes.py:1361
+msgid "Restore succeeded"
+msgstr ""
+
+#: app/admin/routes.py:1365
+msgid ""
+"Note: this restore could not be reloaded automatically (atomic "
+"replacement was not used and a graceful service reload could not be "
+"triggered). Restart the service once (gunicorn/container) before "
+"continuing; otherwise other processes may still read the old data"
+msgstr ""
+
+#: app/banner/routes.py:36
+msgid "Please select a banner image"
+msgstr ""
+
+#: app/banner/routes.py:97 app/banner/routes.py:119
+msgid "Banner added successfully"
+msgstr ""
+
+#: app/banner/routes.py:133 app/banner/routes.py:200 app/banner/routes.py:224
+#: app/banner/routes.py:243
+msgid "Banner does not exist"
+msgstr ""
+
+#: app/banner/routes.py:186
+msgid "Save failed; please try again"
+msgstr ""
+
+#: app/banner/routes.py:190 app/blog/routes.py:265
+msgid "Changes saved"
+msgstr ""
+
+#: app/banner/routes.py:210
+msgid "Delete failed; please try again"
+msgstr ""
+
+#: app/banner/routes.py:214
+msgid "Deleted"
+msgstr ""
+
+#: app/banner/routes.py:227
+msgid "This banner is already withdrawn"
+msgstr ""
+
+#: app/banner/routes.py:233
+msgid "Banner withdrawn, no longer shown on the homepage"
+msgstr ""
+
+#: app/banner/routes.py:246
+msgid "This banner is already active"
+msgstr ""
+
+#: app/banner/routes.py:252
+msgid "Banner re-enabled"
+msgstr ""
+
+#: app/blog/routes.py:159 app/blog/routes.py:163 app/blog/routes.py:233
+#: app/blog/routes.py:277 app/blog/routes.py:298 app/blog/routes.py:378
+#: app/blog/routes.py:425
+msgid "Article does not exist"
+msgstr ""
+
+#: app/blog/routes.py:193 app/blog/routes.py:236
+msgid "No category"
+msgstr ""
+
+#: app/blog/routes.py:220
+msgid "Article saved successfully"
+msgstr ""
+
+#: app/blog/routes.py:283
+msgid "Article pin status updated"
+msgstr ""
+
+#: app/blog/routes.py:287
+msgid "Operation failed, please try again later"
+msgstr ""
+
+#: app/blog/routes.py:311 app/blog/routes.py:447 app/blog/routes.py:468
+msgid "Deletion failed, please try again later"
+msgstr ""
+
+#: app/blog/routes.py:319
+msgid "Article has been deleted"
+msgstr ""
+
+#: app/blog/routes.py:384
+msgid "Recalled to drafts"
+msgstr ""
+
+#: app/blog/routes.py:388
+msgid "Recall failed, please try again later"
+msgstr ""
+
+#: app/blog/routes.py:437 app/blog/routes.py:457 app/comment/routes.py:119
+msgid "Comment does not exist"
+msgstr ""
+
+#: app/blog/routes.py:443
+msgid "Comment deleted"
+msgstr ""
+
+#: app/blog/routes.py:464
+msgid "Reply deleted"
+msgstr ""
+
+#: app/blog/routes.py:486
+msgid "Category added successfully"
+msgstr ""
+
+#: app/blog/routes.py:489 app/blog/routes.py:535
+msgid "Category name already exists"
+msgstr ""
+
+#: app/blog/routes.py:501 app/blog/routes.py:521
+msgid "Category not found"
+msgstr ""
+
+#: app/blog/routes.py:508
+msgid "Category deleted"
+msgstr ""
+
+#: app/blog/routes.py:511
+msgid "Failed to delete category"
+msgstr ""
+
+#: app/blog/routes.py:527
+msgid "Category name cannot be empty"
+msgstr ""
+
+#: app/blog/routes.py:532
+msgid "Category renamed successfully"
+msgstr ""
+
+#: app/blog/routes.py:605 app/blog/routes.py:606
+msgid "Subscribe to updates"
+msgstr ""
+
+#: app/comment/routes.py:44 app/comment/routes.py:76 app/comment/routes.py:114
+msgid "Article does not exist or is not published"
+msgstr ""
+
+#: app/comment/routes.py:50 app/comment/routes.py:65
+msgid "You have already liked this article"
+msgstr ""
+
+#: app/comment/routes.py:67
+msgid "Liked successfully"
+msgstr ""
+
+#: app/comment/routes.py:80 app/comment/routes.py:123
+#: templates/blog/detail.html:411 templates/blog/detail.html:479
+msgid "Comments are disabled"
+msgstr ""
+
+#: app/comment/routes.py:102
+msgid "Failed to post the comment; please try again later"
+msgstr ""
+
+#: app/comment/routes.py:104
+msgid "Comment posted successfully"
+msgstr ""
+
+#: app/comment/routes.py:145
+msgid "Reply failed; please try again later"
+msgstr ""
+
+#: app/comment/routes.py:147
+msgid "Reply posted successfully"
+msgstr ""
+
+#: templates/base.html:120
+msgid "All Categories"
+msgstr ""
+
+#: templates/admin/about_setting.html:2 templates/admin/about_setting.html:6
+#: templates/admin/about_setting.html:21 templates/admin/admin_base.html:133
+#: templates/base.html:127 templates/blog/about.html:2
+#: templates/blog/about.html:5 templates/blog/about.html:39
+msgid "About Me"
+msgstr ""
+
+#: templates/base.html:131
+msgid "Admin"
+msgstr ""
+
+#: templates/base.html:138 templates/base.html:139 templates/base.html:140
+msgid "Search articles"
+msgstr ""
+
+#: templates/base.html:148
+msgid "Switch Language"
+msgstr ""
+
+#: templates/base.html:160 templates/blog/index.html:2
+msgid "Home"
+msgstr ""
+
+#: templates/base.html:169
+msgid "All Rights Reserved"
+msgstr ""
+
+#: templates/base.html:172
+msgid "RSS subscription"
+msgstr ""
+
+#: templates/base.html:177
+msgid "Atom subscription"
+msgstr ""
+
+#: templates/base.html:187
+msgid "Switch Background Style"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:15 templates/base.html:191
+msgid "Background Style"
+msgstr ""
+
+#: templates/base.html:203
+msgid "Custom"
+msgstr ""
+
+#: templates/admin/login.html:47 templates/error.html:8
+msgid "Back to Home"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:4
+msgid "Global Site Settings"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:10
+msgid "Blog Site Name"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:18
+msgid "Built-in Background Gallery"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:43
+msgid "Custom Background Image"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:45
+msgid "/uploads/image/backgrounds/xxx.jpg or http(s)://..."
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:49
+msgid "Enter an image URL or upload a local image (auto-resized to 1920 px width)"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:53
+msgid "Site Logo"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:56
+msgid "Upload Logo Image"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:64
+msgid ""
+"Only jpg/jpeg/png/webp, max 2MB; oversized images are auto-scaled to a "
+"400px max edge"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:68
+msgid "Category Tree Style"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:75
+msgid "Book Tree"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:76
+msgid "Book icons with expandable lists; adapts to reading theme"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:84
+msgid "Classic & Clean"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:85
+msgid "Traditional collapse arrows"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:91
+msgid "Comment Settings"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:95
+msgid ""
+"Enable comments (when disabled, new comments and replies are blocked "
+"site-wide)"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:99
+msgid "Feed Settings"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:103
+msgid "Enable RSS feed (/rss)"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:108
+msgid "Enable Atom feed (/feed)"
+msgstr ""
+
+#: templates/admin/_site_setting_form.html:112
+#: templates/admin/about_setting.html:99
+#: templates/admin/system_setting.html:177
+msgid "Save Settings"
+msgstr ""
+
+#: templates/admin/about_setting.html:5 templates/admin/admin_base.html:125
+#: templates/admin/login_history.html:5 templates/admin/site_setting.html:5
+#: templates/admin/system_setting.html:5
+msgid "Settings"
+msgstr ""
+
+#: templates/admin/about_setting.html:23
+msgid ""
+"Displayed on the \"About Me\" page in the blog frontend as the blogger's "
+"public profile."
+msgstr ""
+
+#: templates/admin/about_setting.html:40
+msgid "Avatar"
+msgstr ""
+
+#: templates/admin/about_setting.html:52
+msgid "Remove Current Avatar"
+msgstr ""
+
+#: templates/admin/about_setting.html:54
+msgid "Only jpg/jpeg/png/webp, max 2MB; resized to 512px on the longer edge"
+msgstr ""
+
+#: templates/admin/about_setting.html:60
+msgid "Or enter an avatar image URL (http(s))"
+msgstr ""
+
+#: templates/admin/about_setting.html:68
+msgid "Author nickname, shown on the article detail page and the About Me page"
+msgstr ""
+
+#: templates/admin/about_setting.html:92
+msgid "Multi-line text is supported; line breaks are preserved"
+msgstr ""
+
+#: templates/admin/about_setting.html:97
+msgid "Preview on site"
+msgstr ""
+
+#: templates/admin/admin_base.html:109 templates/admin/admin_base.html:114
+#: templates/admin/admin_base.html:116
+msgid "Admin Menu"
+msgstr ""
+
+#: templates/admin/admin_base.html:118 templates/admin/admin_base.html:228
+#: templates/admin/backup.html:30
+msgid "Close"
+msgstr ""
+
+#: templates/admin/admin_base.html:129 templates/admin/site_setting.html:2
+msgid "Site Settings"
+msgstr ""
+
+#: templates/admin/admin_base.html:137 templates/admin/system_setting.html:2
+#: templates/admin/system_setting.html:6 templates/admin/system_setting.html:13
+msgid "System Settings"
+msgstr ""
+
+#: templates/admin/admin_base.html:144 templates/blog/drafts.html:5
+#: templates/blog/edit.html:5 templates/blog/manage_articles.html:5
+#: templates/blog/manage_comments.html:5
+msgid "Article Management"
+msgstr ""
+
+#: templates/admin/admin_base.html:148 templates/blog/drafts.html:2
+#: templates/blog/drafts.html:6
+msgid "Drafts"
+msgstr ""
+
+#: templates/admin/admin_base.html:152 templates/blog/edit.html:2
+#: templates/blog/edit.html:6 templates/blog/edit.html:104
+msgid "New Article"
+msgstr ""
+
+#: templates/admin/admin_base.html:156 templates/blog/index.html:5
+#: templates/blog/manage_articles.html:2 templates/blog/manage_articles.html:6
+msgid "Article List"
+msgstr ""
+
+#: templates/admin/admin_base.html:163 templates/banner/banner_manage.html:5
+#: templates/banner/edit.html:5
+msgid "Banner Management"
+msgstr ""
+
+#: templates/admin/admin_base.html:167
+msgid "Banner List"
+msgstr ""
+
+#: templates/admin/admin_base.html:171 templates/banner/edit.html:2
+#: templates/banner/edit.html:6 templates/banner/edit.html:14
+msgid "New Banner"
+msgstr ""
+
+#: templates/admin/admin_base.html:178 templates/admin/change_pwd.html:5
+msgid "Account Security"
+msgstr ""
+
+#: templates/admin/admin_base.html:182 templates/admin/change_pwd.html:6
+msgid "Change Password"
+msgstr ""
+
+#: templates/admin/admin_base.html:186 templates/admin/login_history.html:2
+#: templates/admin/login_history.html:6 templates/admin/login_history.html:13
+msgid "Login History"
+msgstr ""
+
+#: templates/admin/admin_base.html:190
+msgid "Confirm logout?"
+msgstr ""
+
+#: templates/admin/admin_base.html:191
+msgid "Log Out"
+msgstr ""
+
+#: templates/admin/admin_base.html:199 templates/admin/backup.html:5
+#: templates/admin/migrate_db.html:5
+msgid "Operations & Security"
+msgstr ""
+
+#: templates/admin/admin_base.html:203 templates/admin/backup.html:2
+#: templates/admin/backup.html:6 templates/admin/backup.html:12
+msgid "Database Backup"
+msgstr ""
+
+#: templates/admin/admin_base.html:207 templates/admin/migrate_db.html:2
+#: templates/admin/migrate_db.html:6 templates/admin/migrate_db.html:11
+msgid "Migrate Database"
+msgstr ""
+
+#: templates/admin/admin_base.html:227
+msgid "Please Confirm"
+msgstr ""
+
+#: templates/admin/admin_base.html:232 templates/banner/banner_manage.html:99
+#: templates/banner/edit.html:41 templates/blog/detail.html:434
+#: templates/blog/edit.html:173 templates/blog/edit.html:200
+#: templates/blog/edit.html:214
+msgid "Cancel"
+msgstr ""
+
+#: templates/admin/admin_base.html:233
+msgid "Confirm"
+msgstr ""
+
+#: templates/admin/backup.html:15
+msgid "Backup Now"
+msgstr ""
+
+#: templates/admin/backup.html:19
+msgid "Current Database Type"
+msgstr ""
+
+#: templates/admin/backup.html:20
+msgid ""
+"(mysqldump/mysql bundled in the image; backup and restore work out of the"
+" box)"
+msgstr ""
+
+#: templates/admin/backup.html:24
+msgid "Restore Risk Warning"
+msgstr ""
+
+#: templates/admin/backup.html:25
+msgid ""
+"Restoring the database will overwrite all current data with the backup "
+"file and cannot be undone. Before proceeding, back up the current data "
+"first, confirm the selected backup file is correct, and avoid accessing "
+"the admin panel or writing data during the restore."
+msgstr ""
+
+#: templates/admin/backup.html:28
+msgid ""
+"Current database is SQLite: after restoring, you must manually restart "
+"the service (gunicorn/uwsgi); otherwise other workers may still hold "
+"stale data."
+msgstr ""
+
+#: templates/admin/backup.html:38
+msgid "Backup File"
+msgstr ""
+
+#: templates/admin/backup.html:39
+msgid "Size"
+msgstr ""
+
+#: templates/admin/backup.html:40
+msgid "Time"
+msgstr ""
+
+#: templates/admin/backup.html:41 templates/banner/banner_manage.html:19
+#: templates/blog/manage_articles.html:20
+msgid "Actions"
+msgstr ""
+
+#: templates/admin/backup.html:52
+msgid "Download"
+msgstr ""
+
+#: templates/admin/backup.html:56
+msgid "Restore from this backup? The current data will be backed up first."
+msgstr ""
+
+#: templates/admin/backup.html:57
+msgid "Restore"
+msgstr ""
+
+#: templates/admin/backup.html:62
+msgid "Delete this backup?"
+msgstr ""
+
+#: templates/admin/backup.html:63 templates/banner/banner_manage.html:57
+#: templates/blog/detail.html:364 templates/blog/drafts.html:26
+#: templates/blog/index.html:111 templates/blog/manage_articles.html:39
+#: templates/blog/manage_comments.html:39
+#: templates/blog/manage_comments.html:56
+msgid "Delete"
+msgstr ""
+
+#: templates/admin/backup.html:73
+msgid "No backups yet, click \"Backup Now\" to create one."
+msgstr ""
+
+#: templates/admin/change_pwd.html:2
+msgid "Change Admin Password"
+msgstr ""
+
+#: templates/admin/change_pwd.html:13
+msgid "Change Login Password"
+msgstr ""
+
+#: templates/admin/change_pwd.html:17
+msgid "Current Password"
+msgstr ""
+
+#: templates/admin/change_pwd.html:21 templates/admin/reset.html:33
+msgid "New Password"
+msgstr ""
+
+#: templates/admin/change_pwd.html:25 templates/admin/reset.html:37
+msgid "Confirm New Password"
+msgstr ""
+
+#: templates/admin/change_pwd.html:28
+msgid "Confirm Change"
+msgstr ""
+
+#: templates/admin/forgot.html:2 templates/admin/forgot.html:5
+#: templates/admin/forgot.html:19
+msgid "Recover Password"
+msgstr ""
+
+#: templates/admin/forgot.html:24 templates/admin/login.html:31
+#: templates/admin/setup.html:35
+msgid "Account"
+msgstr ""
+
+#: templates/admin/forgot.html:31
+msgid "Send recovery email"
+msgstr ""
+
+#: templates/admin/forgot.html:35
+msgid "Back to Login"
+msgstr ""
+
+#: templates/admin/login.html:2
+msgid "Admin Login"
+msgstr ""
+
+#: templates/admin/login.html:5 templates/admin/login.html:38
+msgid "Log In"
+msgstr ""
+
+#: templates/admin/login.html:26 templates/admin/upgrade_required.html:65
+msgid "Administrator Login"
+msgstr ""
+
+#: templates/admin/login.html:42
+msgid "Forgot password?"
+msgstr ""
+
+#: templates/admin/login_history.html:14
+msgid ""
+"Records each sign-in with username, IP, time and result; shows the latest"
+" 50."
+msgstr ""
+
+#: templates/admin/login_history.html:20
+msgid "IP"
+msgstr ""
+
+#: templates/admin/login_history.html:21
+msgid "Date"
+msgstr ""
+
+#: templates/admin/login_history.html:22
+msgid "Result"
+msgstr ""
+
+#: templates/admin/login_history.html:33
+msgid "Success"
+msgstr ""
+
+#: templates/admin/login_history.html:35
+msgid "Failure"
+msgstr ""
+
+#: templates/admin/login_history.html:40
+msgid "No login records yet"
+msgstr ""
+
+#: templates/admin/migrate_db.html:14
+msgid ""
+"Auto mode is on: when the program version is newer than the database "
+"version, migrations run automatically at startup. Use this page to "
+"confirm status after an upgrade or to troubleshoot."
+msgstr ""
+
+#: templates/admin/migrate_db.html:16
+msgid ""
+"Manual mode is on (BLOG_AUTO_MIGRATE=false): when pending migrations are "
+"detected the site enters maintenance mode; run the migration from this "
+"page."
+msgstr ""
+
+#: templates/admin/migrate_db.html:24 templates/admin/upgrade_required.html:29
+msgid "Current database version"
+msgstr ""
+
+#: templates/admin/migrate_db.html:27
+msgid "Manual mode"
+msgstr ""
+
+#: templates/admin/migrate_db.html:35
+msgid "Program target version"
+msgstr ""
+
+#: templates/admin/migrate_db.html:45
+msgid ""
+"The database version is newer than the program version: you may be "
+"running an older build - please upgrade the program first; migration was "
+"skipped."
+msgstr ""
+
+#: templates/admin/migrate_db.html:50
+msgid ""
+"Pending database migrations detected. Back up the database before "
+"proceeding."
+msgstr ""
+
+#: templates/admin/migrate_db.html:56 templates/admin/upgrade_required.html:35
+#: templates/admin/upgrade_required.html:44
+msgid "Target version"
+msgstr ""
+
+#: templates/admin/migrate_db.html:57 templates/admin/upgrade_required.html:45
+msgid "Migration description"
+msgstr ""
+
+#: templates/admin/migrate_db.html:73
+msgid ""
+"Run the database migration now? Backing up the current data first is "
+"recommended."
+msgstr ""
+
+#: templates/admin/migrate_db.html:74
+msgid "Run Migration"
+msgstr ""
+
+#: templates/admin/migrate_db.html:80
+msgid ""
+"The database is already at the latest schema version; no migration is "
+"needed."
+msgstr ""
+
+#: templates/admin/migrate_db.html:85
+msgid ""
+"The database version is behind the program version, but no matching "
+"migration is registered: make sure the new release was fully deployed."
+msgstr ""
+
+#: templates/admin/migrate_db.html:90
+msgid ""
+"Unable to read the database version; check the database connection and "
+"retry."
+msgstr ""
+
+#: templates/admin/migrate_db.html:95
+msgid "Migration history"
+msgstr ""
+
+#: templates/admin/migrate_db.html:100
+msgid "Version"
+msgstr ""
+
+#: templates/admin/migrate_db.html:101
+msgid "Applied at"
+msgstr ""
+
+#: templates/admin/migrate_db.html:102
+msgid "Note"
+msgstr ""
+
+#: templates/admin/panel.html:2 templates/admin/panel.html:5
+msgid "Admin Panel"
+msgstr ""
+
+#: templates/admin/setup.html:2 templates/admin/setup.html:5
+msgid "First-Time Setup"
+msgstr ""
+
+#: templates/admin/setup.html:19
+msgid "First-Time Setup Wizard"
+msgstr ""
+
+#: templates/admin/setup.html:21
+msgid "Create an admin account to finish site setup"
+msgstr ""
+
+#: templates/admin/setup.html:43
+msgid "Used for password recovery; can be filled in later in the admin panel"
+msgstr ""
+
+#: templates/admin/setup.html:50
+msgid "Confirm Password"
+msgstr ""
+
+#: templates/admin/setup.html:53
+msgid "Complete Setup"
+msgstr ""
+
+#: templates/admin/system_setting.html:14
+msgid ""
+"Time zone and runtime options are configured here. Unset numeric values "
+"fall back to environment variables."
+msgstr ""
+
+#: templates/admin/system_setting.html:20
+msgid "Time Zone"
+msgstr ""
+
+#: templates/admin/system_setting.html:31
+msgid "Pick a common time zone from the list, or type any IANA time zone name."
+msgstr ""
+
+#: templates/admin/system_setting.html:37
+msgid "Follow Browser Time Zone"
+msgstr ""
+
+#: templates/admin/system_setting.html:41
+msgid ""
+"Page times use a 24-hour clock with seconds and a time zone label, e.g. "
+"HH:MM:SS UTC."
+msgstr ""
+
+#: templates/admin/system_setting.html:44
+msgid "Runtime Options"
+msgstr ""
+
+#: templates/admin/system_setting.html:45
+msgid ""
+"The faded numbers are the recommended defaults. Use the Default Settings "
+"button to fill them in."
+msgstr ""
+
+#: templates/admin/system_setting.html:70
+msgid "Slow Request Threshold (ms)"
+msgstr ""
+
+#: templates/admin/system_setting.html:76
+msgid "Slow SQL Threshold (ms)"
+msgstr ""
+
+#: templates/admin/system_setting.html:82
+msgid "Static Asset Cache (seconds)"
+msgstr ""
+
+#: templates/admin/system_setting.html:88
+msgid "Session Lifetime (seconds)"
+msgstr ""
+
+#: templates/admin/system_setting.html:94
+msgid "Reset Token Lifetime (seconds)"
+msgstr ""
+
+#: templates/admin/system_setting.html:105
+msgid "Run database migrations on startup"
+msgstr ""
+
+#: templates/admin/system_setting.html:112
+msgid "Allow a database newer than the code"
+msgstr ""
+
+#: templates/admin/system_setting.html:119
+msgid "HTTPS-only session cookie"
+msgstr ""
+
+#: templates/admin/system_setting.html:125
+msgid "Mail Settings"
+msgstr ""
+
+#: templates/admin/system_setting.html:152
+msgid "Password / Auth Code"
+msgstr ""
+
+#: templates/admin/system_setting.html:154
+msgid "Leave empty to keep the current password"
+msgstr ""
+
+#: templates/admin/system_setting.html:160
+msgid "Use STARTTLS (port 587)"
+msgstr ""
+
+#: templates/admin/system_setting.html:165
+msgid "Use SSL (port 465)"
+msgstr ""
+
+#: templates/admin/system_setting.html:172
+msgid "Use Default Settings"
+msgstr ""
+
+#: templates/admin/system_setting.html:175
+msgid "Send Test Email"
+msgstr ""
+
+#: templates/admin/upgrade_required.html:13
+#: templates/admin/upgrade_required.html:22
+msgid "Site under maintenance"
+msgstr ""
+
+#: templates/admin/upgrade_required.html:24
+msgid ""
+"A pending database schema upgrade was detected. The site is paused so the"
+" old schema is never mixed with the new program."
+msgstr ""
+
+#: templates/admin/upgrade_required.html:60
+msgid ""
+"Back up the database first. An administrator must log in and run the "
+"upgrade from the  page; this page disappears once it completes."
+msgstr ""
+
+#: templates/admin/upgrade_required.html:68
+msgid "Go to migration page"
+msgstr ""
+
+#: templates/banner/banner_manage.html:2
+msgid "Banner Ad Management"
+msgstr ""
+
+#: templates/banner/banner_manage.html:13
+msgid "Preview"
+msgstr ""
+
+#: templates/banner/banner_manage.html:16
+msgid "Sort Weight"
+msgstr ""
+
+#: templates/banner/banner_manage.html:17
+msgid "Status"
+msgstr ""
+
+#: templates/banner/banner_manage.html:18
+msgid "Last changed"
+msgstr ""
+
+#: templates/banner/banner_manage.html:31
+msgid "Active"
+msgstr ""
+
+#: templates/banner/banner_manage.html:33
+msgid "Withdrawn"
+msgstr ""
+
+#: templates/banner/banner_manage.html:39
+msgid "Withdrawn at"
+msgstr ""
+
+#: templates/banner/banner_manage.html:43 templates/blog/detail.html:348
+#: templates/blog/drafts.html:23 templates/blog/index.html:107
+#: templates/blog/manage_articles.html:32
+msgid "Edit"
+msgstr ""
+
+#: templates/banner/banner_manage.html:47
+msgid ""
+"Withdraw this banner? It will be hidden from the homepage and can be re-"
+"enabled anytime."
+msgstr ""
+
+#: templates/banner/banner_manage.html:47
+#: templates/blog/manage_articles.html:35
+msgid "Recall"
+msgstr ""
+
+#: templates/banner/banner_manage.html:52
+msgid "Re-enable this banner?"
+msgstr ""
+
+#: templates/banner/banner_manage.html:52
+msgid "Enable"
+msgstr ""
+
+#: templates/banner/banner_manage.html:57 templates/blog/detail.html:361
+#: templates/blog/index.html:109
+msgid "Are you sure you want to delete?"
+msgstr ""
+
+#: templates/banner/banner_manage.html:62
+msgid "No banners yet"
+msgstr ""
+
+#: templates/banner/banner_manage.html:72
+msgid "Edit Banner"
+msgstr ""
+
+#: templates/banner/banner_manage.html:77
+msgid "Replace image (leave empty to keep)"
+msgstr ""
+
+#: templates/banner/banner_manage.html:79
+msgid "Current"
+msgstr ""
+
+#: templates/banner/banner_manage.html:94
+msgid "Sort Number"
+msgstr ""
+
+#: templates/banner/banner_manage.html:100
+msgid "Save Changes"
+msgstr ""
+
+#: templates/banner/edit.html:21
+msgid "Supports jpg/jpeg/png/gif, up to 10MB"
+msgstr ""
+
+#: templates/banner/edit.html:24
+msgid "Link URL (leave empty for no redirect)"
+msgstr ""
+
+#: templates/banner/edit.html:36
+msgid "Sort number (higher shows first)"
+msgstr ""
+
+#: templates/banner/edit.html:40
+msgid "Save"
+msgstr ""
+
+#: templates/blog/_macros.html:17
+msgid "Categories"
+msgstr ""
+
+#: templates/blog/_macros.html:20
+msgid "All Articles"
+msgstr ""
+
+#: templates/blog/_macros.html:29
+msgid "Expand/Collapse"
+msgstr ""
+
+#: templates/blog/_macros.html:57
+msgid "Enter new category name"
+msgstr ""
+
+#: templates/blog/_macros.html:60
+msgid "Rename category"
+msgstr ""
+
+#: templates/blog/_macros.html:65
+msgid "Delete this category and its tag? Its articles will become uncategorized."
+msgstr ""
+
+#: templates/blog/_macros.html:68
+msgid "Delete category"
+msgstr ""
+
+#: templates/blog/_macros.html:84
+msgid "No category has been created yet"
+msgstr ""
+
+#: templates/blog/_macros.html:90
+msgid "Archive"
+msgstr ""
+
+#: templates/blog/_macros.html:96
+#, python-format
+msgid "%(year)s"
+msgstr ""
+
+#: templates/blog/_macros.html:103
+#, python-format
+msgid "%(month)s"
+msgstr ""
+
+#: templates/blog/_macros.html:120
+msgid "New Category"
+msgstr ""
+
+#: templates/blog/_macros.html:124
+msgid "Tag (optional)"
+msgstr ""
+
+#: templates/blog/_macros.html:125
+msgid "Add Category"
+msgstr ""
+
+#: templates/blog/about.html:53
+msgid "Contact"
+msgstr ""
+
+#: templates/blog/about.html:80
+msgid "No content yet"
+msgstr ""
+
+#: templates/blog/detail.html:336
+msgid "Light"
+msgstr ""
+
+#: templates/blog/detail.html:337
+msgid "Dark"
+msgstr ""
+
+#: templates/blog/detail.html:354
+msgid "Unpin"
+msgstr ""
+
+#: templates/blog/detail.html:356 templates/blog/index.html:81
+#: templates/blog/search.html:40
+msgid "Pin"
+msgstr ""
+
+#: templates/blog/detail.html:386
+msgid "Published:"
+msgstr ""
+
+#: templates/blog/detail.html:387
+msgid "chars"
+msgstr ""
+
+#: templates/blog/detail.html:388
+#, python-format
+msgid "About %(minutes)s min read"
+msgstr ""
+
+#: templates/blog/detail.html:402 templates/blog/index.html:98
+msgid "Like"
+msgstr ""
+
+#: templates/blog/detail.html:407 templates/blog/manage_articles.html:19
+msgid "Comment"
+msgstr ""
+
+#: templates/blog/detail.html:423
+msgid "Post a Comment"
+msgstr ""
+
+#: templates/blog/detail.html:430
+msgid "Nickname (defaults to Guest)"
+msgstr ""
+
+#: templates/blog/detail.html:431
+msgid "Share your thoughts..."
+msgstr ""
+
+#: templates/blog/detail.html:435 templates/blog/edit.html:172
+msgid "Submit"
+msgstr ""
+
+#: templates/blog/detail.html:444
+#, python-format
+msgid "All Comments (%(num)s)"
+msgstr ""
+
+#: templates/blog/detail.html:458
+msgid "Reply to this comment"
+msgstr ""
+
+#: templates/blog/detail.html:461
+msgid "Reply"
+msgstr ""
+
+#: templates/blog/detail.html:479
+msgid "No comments yet, be the first!"
+msgstr ""
+
+#: templates/blog/drafts.html:20
+msgid "Draft"
+msgstr ""
+
+#: templates/blog/drafts.html:26
+msgid "Are you sure you want to delete this draft?"
+msgstr ""
+
+#: templates/blog/drafts.html:35
+msgid "No drafts yet"
+msgstr ""
+
+#: templates/blog/drafts.html:45 templates/blog/index.html:139
+#: templates/blog/manage_articles.html:59 templates/blog/search.html:67
+msgid "Previous"
+msgstr ""
+
+#: templates/blog/drafts.html:53 templates/blog/index.html:147
+#: templates/blog/manage_articles.html:67 templates/blog/search.html:75
+msgid "Next"
+msgstr ""
+
+#: templates/blog/edit.html:2 templates/blog/edit.html:6
+#: templates/blog/edit.html:104
+msgid "Edit Article"
+msgstr ""
+
+#: templates/blog/edit.html:109
+msgid "Article Title"
+msgstr ""
+
+#: templates/blog/edit.html:113 templates/blog/manage_articles.html:17
+msgid "Category"
+msgstr ""
+
+#: templates/blog/edit.html:115
+msgid "No Category"
+msgstr ""
+
+#: templates/blog/edit.html:125
+msgid "Content (Markdown editor — use"
+msgstr ""
+
+#: templates/blog/edit.html:125
+msgid "language"
+msgstr ""
+
+#: templates/blog/edit.html:125
+msgid "to insert code blocks)"
+msgstr ""
+
+#: templates/blog/edit.html:130
+msgid "Upload Markdown"
+msgstr ""
+
+#: templates/blog/edit.html:132
+msgid "Upload Image"
+msgstr ""
+
+#: templates/blog/edit.html:134 templates/blog/edit.html:195
+msgid "Insert Media"
+msgstr ""
+
+#: templates/blog/edit.html:142
+msgid "SEO Description (auto-generated if empty)"
+msgstr ""
+
+#: templates/blog/edit.html:145
+msgid ""
+"Used as the search engine summary; auto-generated from the content if "
+"empty"
+msgstr ""
+
+#: templates/blog/edit.html:146
+msgid "Recommended within 160 characters"
+msgstr ""
+
+#: templates/blog/edit.html:149
+msgid "SEO Keywords (auto-generated if empty)"
+msgstr ""
+
+#: templates/blog/edit.html:152
+msgid "Comma-separated; auto-generated from category/title if empty"
+msgstr ""
+
+#: templates/blog/edit.html:155
+msgid "Save As"
+msgstr ""
+
+#: templates/blog/edit.html:159
+msgid "Save as draft (admin only)"
+msgstr ""
+
+#: templates/blog/edit.html:164
+msgid "Publish publicly (visible to everyone)"
+msgstr ""
+
+#: templates/blog/edit.html:169
+msgid "Auto-save draft enabled"
+msgstr ""
+
+#: templates/blog/edit.html:180
+msgid "Write with Markdown…"
+msgstr ""
+
+#: templates/blog/edit.html:181
+msgid "**Bold** *Italic* [Link](url) ![Image](url)"
+msgstr ""
+
+#: templates/blog/edit.html:182
+msgid "Only jpg/jpeg/png/gif images are supported"
+msgstr ""
+
+#: templates/blog/edit.html:183
+msgid "Image size cannot exceed 10MB"
+msgstr ""
+
+#: templates/blog/edit.html:184
+msgid "Uploading..."
+msgstr ""
+
+#: templates/blog/edit.html:185
+msgid "Upload failed: "
+msgstr ""
+
+#: templates/blog/edit.html:186
+msgid "Unknown error"
+msgstr ""
+
+#: templates/blog/edit.html:187
+msgid "Upload failed: server returned an invalid response"
+msgstr ""
+
+#: templates/blog/edit.html:188
+msgid "Upload failed: network error"
+msgstr ""
+
+#: templates/blog/edit.html:189
+msgid "Only .md / .markdown files are supported"
+msgstr ""
+
+#: templates/blog/edit.html:190
+msgid "Markdown file size cannot exceed 2MB"
+msgstr ""
+
+#: templates/blog/edit.html:191
+msgid "Importing the Markdown file will overwrite the current content. Continue?"
+msgstr ""
+
+#: templates/blog/edit.html:192
+msgid ""
+"Failed to read the Markdown file, please check the encoding (UTF-8 "
+"recommended)"
+msgstr ""
+
+#: templates/blog/edit.html:193
+msgid "Loading…"
+msgstr ""
+
+#: templates/blog/edit.html:194
+msgid "Image"
+msgstr ""
+
+#: templates/blog/edit.html:196
+msgid "Media Type"
+msgstr ""
+
+#: templates/blog/edit.html:197
+msgid "Audio"
+msgstr ""
+
+#: templates/blog/edit.html:198
+msgid "Video"
+msgstr ""
+
+#: templates/blog/edit.html:199
+msgid "Media URL"
+msgstr ""
+
+#: templates/blog/edit.html:201
+msgid "Insert"
+msgstr ""
+
+#: templates/blog/edit.html:207 templates/blog/edit.html:215
+msgid "Restore Draft"
+msgstr ""
+
+#: templates/blog/edit.html:211
+msgid "An unsaved draft was detected, restore it?"
+msgstr ""
+
+#: templates/blog/edit.html:345
+msgid "Draft auto-saved"
+msgstr ""
+
+#: templates/blog/edit.html:350
+msgid "Auto-saving draft..."
+msgstr ""
+
+#: templates/blog/edit.html:380
+msgid "Draft restored"
+msgstr ""
+
+#: templates/blog/index.html:93 templates/blog/search.html:54
+msgid "Read More"
+msgstr ""
+
+#: templates/blog/index.html:104
+#, python-format
+msgid "Comments: %(num)s"
+msgstr ""
+
+#: templates/blog/index.html:118 templates/blog/manage_comments.html:26
+#, python-format
+msgid "%(num)s comments in total"
+msgstr ""
+
+#: templates/blog/index.html:120
+msgid "All Comments"
+msgstr ""
+
+#: templates/blog/index.html:128
+msgid "No published articles yet.Please log in to publish content."
+msgstr ""
+
+#: templates/blog/manage_articles.html:18
+msgid "Updated At"
+msgstr ""
+
+#: templates/blog/manage_articles.html:27
+msgid "Uncategorized"
+msgstr ""
+
+#: templates/blog/manage_articles.html:31 templates/blog/manage_comments.html:2
+#: templates/blog/manage_comments.html:6
+msgid "Comment Management"
+msgstr ""
+
+#: templates/blog/manage_articles.html:35
+msgid "Are you sure you want to recall this article to drafts?"
+msgstr ""
+
+#: templates/blog/manage_articles.html:39
+msgid "Deletion cannot be undone, continue?"
+msgstr ""
+
+#: templates/blog/manage_articles.html:50
+msgid "No published articles"
+msgstr ""
+
+#: templates/blog/manage_comments.html:18
+msgid "View Article"
+msgstr ""
+
+#: templates/blog/manage_comments.html:21
+msgid "Back to Article List"
+msgstr ""
+
+#: templates/blog/manage_comments.html:39
+msgid "Delete this comment? Its replies will be deleted as well."
+msgstr ""
+
+#: templates/blog/manage_comments.html:56
+msgid "Delete this reply?"
+msgstr ""
+
+#: templates/blog/manage_comments.html:66
+msgid "No comments yet"
+msgstr ""
+
+#: templates/blog/search.html:2 templates/blog/search.html:5
+#: templates/blog/search.html:27
+msgid "Search results"
+msgstr ""
+
+#: templates/blog/search.html:31
+#, python-format
+msgid "%(total)s articles"
+msgstr ""
+
+#: templates/blog/search.html:59
+msgid "No articles found"
+msgstr ""
+

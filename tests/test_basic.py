@@ -58,8 +58,8 @@ def test_static_files_served(app):
 
 
 def test_babel_locale_selector(app):
-    """Babel 默认 locale 应为 zh_CN"""
-    assert app.config["BABEL_DEFAULT_LOCALE"] == "zh_CN"
+    """Babel 默认 locale 应为 en"""
+    assert app.config["BABEL_DEFAULT_LOCALE"] == "en"
 
 
 def test_max_content_length_set(app):

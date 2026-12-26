@@ -1,12 +1,11 @@
 """国际化与通用路由测试."""
 
 
-def test_default_locale_zh_cn(client):
-    """默认语言为中文"""
+def test_default_locale_en(client):
+    """默认语言为英文"""
     rv = client.get("/")
     assert rv.status_code == 200
-    # 中文标记
-    assert "首页".encode() in rv.data
+    assert b"Home" in rv.data
 
 
 def test_set_lang_en(client):
@@ -30,8 +29,8 @@ def test_set_lang_invalid_ignored(client):
     client.post("/set_lang/fr")
     rv = client.get("/")
     assert rv.status_code == 200
-    # 默认 zh_CN
-    assert "首页".encode() in rv.data
+    # 默认 en
+    assert b"Home" in rv.data
 
 
 def test_set_lang_redirects_back(client):
@@ -70,27 +69,39 @@ def test_lang_switch_link_present(client):
 
 
 def test_english_translation_loaded(app):
-    """英文 .mo 翻译应已加载并工作"""
+    """英文 .mo 翻译应已加载并工作（英文 msgid 恒等）"""
     with app.test_request_context("/", headers={"Accept-Language": "en"}):
         from flask_babel import _
 
-        assert _("首页") == "Home"
-        assert _("登录") == "Log In"
+        assert _("Home") == "Home"
+        assert _("Log In") == "Log In"
 
 
 def test_chinese_translation_loaded(app):
-    """中文 .mo 翻译应已加载并工作"""
+    """中文 .mo 翻译应已加载并工作（英文 msgid → 中文）"""
     with app.test_request_context("/", headers={"Accept-Language": "zh-CN"}):
         from flask_babel import _
 
-        assert _("首页") == "首页"
+        assert _("Home") == "首页"
 
 
-def test_comment_manage_translations_loaded(app):
-    """评论管理相关新增词条应已编译进英文 .mo"""
-    with app.test_request_context("/", headers={"Accept-Language": "en"}):
+def test_comment_manage_translations_loaded_zh(app):
+    """评论管理相关词条应已编译进中文 .mo"""
+    with app.test_request_context("/", headers={"Accept-Language": "zh-CN"}):
         from flask_babel import _
 
-        assert _("评论管理") == "Comment Management"
-        assert _("暂无评论") == "No comments yet"
-        assert _("确认删除该回复？") == "Delete this reply?"
+        assert _("Comment Management") == "评论管理"
+        assert _("No comments yet") == "暂无评论"
+        assert _("Delete this reply?") == "确认删除该回复？"
+
+
+def test_admin_menu_translations_zh(app):
+    """后台菜单/操作词条在中文下不得回退为英文（回归:反向映射被陈旧词条污染）"""
+    with app.test_request_context("/", headers={"Accept-Language": "zh-CN"}):
+        from flask_babel import _
+
+        assert _("Article Management") == "文章管理"
+        assert _("Banner List") == "轮播图列表"
+        assert _("Recall") == "撤回"
+        assert _("Recalled to drafts") == "已撤回至草稿箱"
+        assert _("No published articles") == "暂无已发布文章"

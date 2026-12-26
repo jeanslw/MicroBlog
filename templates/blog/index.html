@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ _('首页') }} - {{ site_name }}{% endblock %}
+{% block title %}{{ _('Home') }} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item active" aria-current="page">{{ _('文章列表') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('Article List') }}</li>
 {% endblock %}
 
 {% block extra_css %}
@@ -78,7 +78,7 @@
 <!-- title links to detail; small flame icon before the title -->
                         <h5 class="fw-bold d-flex align-items-center gap-1 mb-1">
                             <i class="bi bi-fire text-danger fs-6"></i>
-                            {% if art.is_pinned %}<span class="badge bg-danger text-white fs-7">[{{ _('置顶') }}]</span>{% endif %}
+                            {% if art.is_pinned %}<span class="badge bg-danger text-white fs-7">[{{ _('Pin') }}]</span>{% endif %}
                             <a href="{{ url_for('blog.article_detail', aid=art.id) }}" class="text-dark text-decoration-none">
                                 {{ art.title }}
                             </a>
@@ -90,34 +90,34 @@
                         <div class="article-preview">{{ art.brief }}</div>
                     </div>
                     <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
-                        <a href="{{ url_for('blog.article_detail', aid=art.id) }}" class="btn btn-primary btn-sm">{{ _('阅读全文') }}</a>
+                        <a href="{{ url_for('blog.article_detail', aid=art.id) }}" class="btn btn-primary btn-sm">{{ _('Read More') }}</a>
                         <form method="POST" action="{{ url_for('comment.vote', aid=art.id) }}" class="d-inline">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="next" value="{{ request.full_path }}">
                             <button type="submit" class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-hand-thumbs-up"></i> {{ _('点赞') }} {{ art.vote_num if art.vote_num else 0 }}
+                                <i class="bi bi-hand-thumbs-up"></i> {{ _('Like') }} {{ art.vote_num if art.vote_num else 0 }}
                             </button>
                         </form>
 <!-- comment-collapse toggle button -->
                         <button class="badge bg-info border-0" type="button"
                                 data-bs-toggle="collapse" data-bs-target="#comment_box_{{ art.id }}">
-                            <i class="bi bi-chat-dots"></i> {{ _('评论：%(num)s', num=art.comment_num if art.comment_num else 0) }}
+                            <i class="bi bi-chat-dots"></i> {{ _('Comments: %(num)s', num=art.comment_num if art.comment_num else 0) }}
                         </button>
                         {% if current_user.is_authenticated %}
-                        <a href="{{ url_for('blog.article_edit', aid=art.id) }}" class="btn btn-warning btn-sm">{{ _('编辑') }}</a>
+                        <a href="{{ url_for('blog.article_edit', aid=art.id) }}" class="btn btn-warning btn-sm">{{ _('Edit') }}</a>
                         <form method="POST" action="{{ url_for('blog.article_del', aid=art.id) }}" class="d-inline"
-                              onsubmit="return confirm('{{ _('确定删除？') }}')">
+                              onsubmit="return confirm('{{ _('Are you sure you want to delete?') }}')">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-danger btn-sm">{{ _('删除') }}</button>
+                            <button type="submit" class="btn btn-danger btn-sm">{{ _('Delete') }}</button>
                         </form>
                         {% endif %}
                     </div>
 <!-- comment-collapse area -->
                     <div class="collapse mt-3 border-top pt-3" id="comment_box_{{ art.id }}">
                         <p class="text-muted">
-                            {{ _('共 %(num)s 条评论', num=art.comment_num if art.comment_num else 0) }} —
+                            {{ _('%(num)s comments in total', num=art.comment_num if art.comment_num else 0) }} —
                             <a href="{{ url_for('blog.article_detail', aid=art.id) }}#comment_box"
-                               class="text-decoration-none fw-semibold text-reset">{{ _('全部评论') }}</a>
+                               class="text-decoration-none fw-semibold text-reset">{{ _('All Comments') }}</a>
                         </p>
                     </div>
                 </div>
@@ -125,7 +125,7 @@
             {% else %}
             <div class="col-12">
                 <div class="alert alert-light text-center py-5 fs-5">
-                    {{ _('暂无公开文章，请登录后发布内容') }}
+                    {{ _('No published articles yet.Please log in to publish content.') }}
                 </div>
             </div>
             {% endfor %}
@@ -136,7 +136,7 @@
         <nav class="mt-5">
             <ul class="pagination justify-content-center">
                 <li class="page-item {% if page == 1 %}disabled{% endif %}">
-                    <a class="page-link" href="?page={{ page - 1 }}">{{ _('上一页') }}</a>
+                    <a class="page-link" href="?page={{ page - 1 }}">{{ _('Previous') }}</a>
                 </li>
                 {% for p in range(1, total_page + 1) %}
                 <li class="page-item {% if p == page %}active{% endif %}">
@@ -144,7 +144,7 @@
                 </li>
                 {% endfor %}
                 <li class="page-item {% if page == total_page %}disabled{% endif %}">
-                    <a class="page-link" href="?page={{ page + 1 }}">{{ _('下一页') }}</a>
+                    <a class="page-link" href="?page={{ page + 1 }}">{{ _('Next') }}</a>
                 </li>
             </ul>
         </nav>

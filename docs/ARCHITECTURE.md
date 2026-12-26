@@ -15,15 +15,15 @@ MicroBlog/
 ├── config.py                      # Config (secret key / db type / debug / i18n)
 ├── requirements.txt               # Python dependencies
 ├── pytest.ini                     # pytest configuration
-├── messages.pot                   # Babel translation template
 ├── data/                          # SQLite database directory (auto-created)
 ├── nginx/
 │   └── nginx.conf                 # Nginx reverse proxy config (for Docker)
 ├── MySQL/
 │   └── init.sql                   # Manual schema script (matches the models)
 ├── translations/                  # i18n translation files
+│   ├── messages.pot               # Babel extraction template
 │   ├── en/LC_MESSAGES/            # English (.po source + .mo compiled)
-│   └── zh_CN/LC_MESSAGES/         # Chinese
+│   └── zh_Hans_CN/LC_MESSAGES/    # Chinese (Simplified)
 ├── app/
 │   ├── __init__.py                # Flask app factory + error handling + global context
 │   ├── database.py                # DB initialization + admin/site config auto-creation

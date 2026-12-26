@@ -124,7 +124,7 @@ def login():
         locked, remain = check_login_lock(ip, username)
         if locked:
             record_login_history(username, ip, False)
-            flash(_("登录失败次数过多,请 %(sec)s 秒后再试", sec=remain), "danger")
+            flash(_("Too many failed login attempts, please try again in %(sec)s seconds", sec=remain), "danger")
             return render_template("admin/login.html", form=form), 429
 
         admin = db.session.scalar(db.select(Admin).filter_by(username=username))
@@ -133,16 +133,16 @@ def login():
             session.permanent = True
             clear_login_fail(ip, username)
             record_login_history(username, ip, True)
-            flash(_("登录成功"), "success")
+            flash(_("Login successful"), "success")
             next_url = safe_redirect_path(request.args.get("next")) or url_for("admin.panel")
             return redirect(next_url)
 
         fails = record_login_fail(ip, username)
         record_login_history(username, ip, False)
         if fails >= LOGIN_FAIL_LOCK_THRESHOLD:
-            flash(_("登录失败次数过多,请 5 分钟后再试"), "danger")
+            flash(_("Too many failed login attempts, please try again in 5 minutes"), "danger")
         else:
-            flash(_("账号或密码错误（剩余尝试 %(n)s 次）", n=5 - fails), "danger")
+            flash(_("Invalid username or password (%(n)s attempts remaining)", n=5 - fails), "danger")
 
     return render_template("admin/login.html", form=form)
 
@@ -152,7 +152,7 @@ def login():
 def logout():
     logout_user()
     session.clear()
-    flash(_("已退出登录"), "info")
+    flash(_("You have been logged out"), "info")
     return redirect(url_for("blog.index"))
 
 
@@ -169,7 +169,7 @@ def change_pwd():
     form = ChangePwdForm()
     if form.validate_on_submit():
         if not check_password_hash(current_user.password, form.old_pwd.data):
-            flash(_("原密码错误"), "danger")
+            flash(_("Original password is incorrect"), "danger")
             return render_template("admin/change_pwd.html", form=form)
         current_user.password = generate_password_hash(form.new_pwd.data)
         # bump the version number: invalidates reset links issued before the password change (block this bypass path in addition to old sessions)
@@ -177,7 +177,7 @@ def change_pwd():
         db.session.commit()
         logout_user()
         session.clear()
-        flash(_("密码修改成功,请重新登录"), "success")
+        flash(_("Password changed successfully, please log in again"), "success")
         return redirect(url_for("admin.login"))
     return render_template("admin/change_pwd.html", form=form)
 
@@ -212,7 +212,7 @@ def about_setting():
                 about.about_avatar = url_for("main.uploaded_file", category="image", filename=f"avatar/{final_name}")
             except Exception:
                 log.error("avatar upload failed", exc_info=True)
-                flash(_("头像上传失败，请重试"), "danger")
+                flash(_("Avatar upload failed, please try again"), "danger")
                 return render_template("admin/about_setting.html", form=form, about=about)
         elif form.avatar_url.data and form.avatar_url.data.strip():
             about.about_avatar = form.avatar_url.data.strip()
@@ -226,7 +226,7 @@ def about_setting():
         db.session.commit()
         if old_avatar and old_avatar != about.about_avatar:
             remove_uploaded_file(old_avatar)
-        flash(_("关于我信息保存完成"), "success")
+        flash(_("About Me settings saved"), "success")
         return redirect(url_for("admin.about_setting"))
     return render_template("admin/about_setting.html", form=form, about=about)
 
@@ -261,7 +261,7 @@ def _site_setting_view(template):
                     return render_template(template, form=form, site=site)
                 except Exception:
                     log.error("background image upload failed", exc_info=True)
-                    flash(_("背景图上传失败，请重试"), "danger")
+                    flash(_("Background image upload failed, please retry"), "danger")
                     return render_template(template, form=form, site=site)
             elif form.bg_custom.data and form.bg_custom.data.strip():
                 site.bg_custom = form.bg_custom.data.strip()
@@ -291,7 +291,7 @@ def _site_setting_view(template):
                 site.logo_path = url_for("main.uploaded_file", category="image", filename=f"logo/{final_name}")
             except Exception:
                 log.error("Logo upload failed", exc_info=True)
-                flash(_("Logo 上传失败，请重试"), "danger")
+                flash(_("Logo upload failed, please retry"), "danger")
                 return render_template(template, form=form, site=site)
         site.comments_enabled = bool(form.comments_enabled.data)
         site.rss_enabled = bool(form.rss_enabled.data)
@@ -302,7 +302,7 @@ def _site_setting_view(template):
             remove_uploaded_file(old_bg_custom)
         if old_logo and old_logo != site.logo_path:
             remove_uploaded_file(old_logo)
-        flash(_("站点设置保存完成"), "success")
+        flash(_("Site settings saved"), "success")
         return redirect(url_for("admin.site_setting"))
     # the form template shared by the panel and the standalone settings page does not render form.errors, so validation failures must be shown explicitly
     if request.method == "POST":
@@ -324,7 +324,7 @@ def upload_image():
     try:
         ext = img.filename.rsplit(".", 1)[1].lower()
     except (IndexError, AttributeError):
-        return jsonify({"error": _("文件名缺少扩展名")}), 400
+        return jsonify({"error": _("Filename is missing its extension")}), 400
 
     final_name = build_safe_filename(
         img.filename,
@@ -353,9 +353,9 @@ def upload_image():
         # only others (disk write failure, etc.) are server faults, return 500
         if isinstance(e, (UnidentifiedImageError, ValueError, Image.DecompressionBombError)):
             log.warning("invalid image upload: %s", e)
-            return jsonify({"error": _("无法识别的图片文件")}), 400
+            return jsonify({"error": _("Unrecognized image file")}), 400
         log.error("image processing failed: %s", e, exc_info=True)
-        return jsonify({"error": _("图片处理失败,请重试")}), 500
+        return jsonify({"error": _("Image processing failed, please try again")}), 500
 
     return jsonify({"url": f"/uploads/image/{final_name}"}), 200
 
@@ -375,11 +375,10 @@ def _setup_access_denied():
         # compare after encoding: compare_digest raises TypeError on str containing non-ASCII
         if hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
             return None
-        message = _("安装链接无效：请在链接中携带初始化令牌（BLOG_SETUP_TOKEN）")
+        message = _("Invalid setup link: include the setup token in the URL (BLOG_SETUP_TOKEN)")
     else:
         message = _(
-            "网页安装已在生产环境禁用：请通过 flask create-admin 创建管理员，"
-            "或在环境变量配置 BLOG_SETUP_TOKEN 后以/admin/setup?setup_token=<值>访问"
+            "Web setup is disabled in production. Create an administrator with flask create-admin, or configure BLOG_SETUP_TOKEN and visit /admin/setup?setup_token=<value>"
         )
     return Response(f"<h1>403</h1><p>{message}</p>", 403, mimetype="text/html; charset=utf-8")
 
@@ -398,7 +397,7 @@ def setup():
     if form.validate_on_submit():
         username = form.username.data.strip()
         if db.session.scalar(db.select(Admin).filter_by(username=username)):
-            flash(_("该账号已存在"), "danger")
+            flash(_("This account already exists"), "danger")
             return render_template("admin/setup.html", form=form)
         lock_conn = None
         try:
@@ -406,14 +405,14 @@ def setup():
                 lock_conn = db.engine.connect()
                 got = lock_conn.execute(db.text("SELECT GET_LOCK(:name, 10)"), {"name": _SETUP_LOCK_NAME}).scalar()
                 if not got:
-                    flash(_("已有安装流程进行中，请稍后再试"), "warning")
+                    flash(_("A setup process is already running; please try again later"), "warning")
                     return render_template("admin/setup.html", form=form)
             else:
                 # hold the SQLite write lock so concurrent requests block until this transaction commits and recheck the count
                 db.session.execute(db.text("UPDATE schema_version SET note = note"))
             if db.session.scalar(db.select(db.func.count(Admin.id))) or 0:
                 db.session.rollback()
-                flash(_("管理员已由其他进程创建,请直接登录"), "info")
+                flash(_("The administrator was created by another process; please sign in"), "info")
                 return redirect(url_for("admin.login"))
             admin = Admin(
                 username=username,
@@ -426,7 +425,7 @@ def setup():
             # under concurrency another process may have created the account first; recheck and treat as install complete
             db.session.rollback()
             if db.session.scalar(db.select(db.func.count(Admin.id))):
-                flash(_("管理员已由其他进程创建,请直接登录"), "info")
+                flash(_("The administrator was created by another process; please sign in"), "info")
                 return redirect(url_for("admin.login"))
             raise
         finally:
@@ -436,7 +435,7 @@ def setup():
                 lock_conn.close()
         login_user(admin, remember=False)
         session.permanent = True
-        flash(_("安装完成，欢迎使用"), "success")
+        flash(_("Setup complete, welcome"), "success")
         return redirect(url_for("admin.panel"))
     return render_template("admin/setup.html", form=form)
 
@@ -466,13 +465,13 @@ def forgot():
                 reset_url = external_url_for("admin.reset", token=token)
                 send_mail(
                     admin.email,
-                    _("重置密码"),
-                    _("点击以下链接重置密码（30 分钟内有效）：\n\n%(url)s", url=reset_url),
+                    _("Reset Password"),
+                    _("Click the link below to reset your password (valid for 30 minutes):\n\n%(url)s", url=reset_url),
                 )
             except MailError as e:
                 log.warning("failed to send password-reset email: %s", e)
         # return the same message whether or not the account was found, to prevent account enumeration
-        flash(_("若账号存在且已绑定邮箱，找回邮件已发送"), "info")
+        flash(_("If the account exists and an email is bound, a recovery email has been sent"), "info")
         return redirect(url_for("admin.login"))
     return render_template("admin/forgot.html", form=form)
 
@@ -484,12 +483,12 @@ def reset(token):
     try:
         data = _reset_serializer().loads(token, max_age=current_app.config.get("RESET_TOKEN_MAX_AGE", 1800))
     except (SignatureExpired, BadSignature):
-        flash(_("重置链接无效或已过期"), "danger")
+        flash(_("Reset link is invalid or expired"), "danger")
         return redirect(url_for("admin.forgot"))
     admin = db.session.get(Admin, data.get("uid"))
     tv = data.get("tv")
     if not admin or not isinstance(tv, int) or tv != admin.token_version:
-        flash(_("重置链接无效或已过期"), "danger")
+        flash(_("Reset link is invalid or expired"), "danger")
         return redirect(url_for("admin.forgot"))
     form = ResetForm()
     if form.validate_on_submit():
@@ -503,10 +502,10 @@ def reset(token):
         )
         if res.rowcount != 1:
             db.session.rollback()
-            flash(_("重置链接无效或已过期"), "danger")
+            flash(_("Reset link is invalid or expired"), "danger")
             return redirect(url_for("admin.forgot"))
         db.session.commit()
-        flash(_("密码已重置，请用新密码登录"), "success")
+        flash(_("Password has been reset, please log in with the new password"), "success")
         return redirect(url_for("admin.login"))
     return render_template("admin/reset.html", form=form)
 
@@ -551,7 +550,7 @@ def system_setting():
         current_user.email = (form.admin_email.data or "").strip().lower()
         db.session.commit()
         apply_runtime_settings(current_app)
-        flash(_("系统设置已保存"), "success")
+        flash(_("System settings saved"), "success")
         return redirect(url_for("admin.system_setting"))
     if request.method == "POST":
         flash_form_errors(form)
@@ -572,7 +571,7 @@ def system_setting_defaults():
         setattr(setting, column, value)
     db.session.commit()
     apply_runtime_settings(current_app)
-    flash(_("已应用默认设置"), "success")
+    flash(_("Default settings applied"), "success")
     return redirect(url_for("admin.system_setting"))
 
 
@@ -624,18 +623,18 @@ def mail_test():
     """Send a test email to the current admin email."""
     to = (current_user.email or "").strip()
     if not to:
-        flash(_("请先在「系统设置」页填写管理员邮箱"), "warning")
+        flash(_("Set the admin mailbox in System Settings first"), "warning")
         return redirect(url_for("admin.system_setting"))
     try:
         send_mail(
             to,
-            _("邮件配置测试"),
-            _("这是一封测试邮件。若你收到此邮件，说明 SMTP 配置正确。"),
+            _("Mail Configuration Test"),
+            _("This is a test email. If you received it, your SMTP configuration is correct."),
         )
-        flash(_("测试邮件已发送，请查收（收件人：%(email)s）", email=to), "success")
+        flash(_("Test email sent, please check your inbox (recipient: %(email)s)", email=to), "success")
     except MailError as e:
         log.warning("failed to send test email: %s", e)
-        flash(_("测试邮件发送失败，详情请查看应用日志"), "danger")
+        flash(_("Failed to send the test email; see the application log for details"), "danger")
     return redirect(url_for("admin.system_setting"))
 
 
@@ -866,11 +865,21 @@ def _rollback_mysql_restore(snapshot_name: str) -> bool:
 def _flash_restore_failure():
     """Produce a restore-failure hint based on the database type and rollback result."""
     if current_app.config.get("RESTORE_ISOLATED"):
-        flash(_("恢复失败且回滚未完成，站点已进入恢复隔离状态，请处理后重新执行恢复"), "danger")
+        flash(
+            _(
+                "Restore failed and rollback did not complete. The site is now in restore isolation mode; resolve the issue and run the restore again"
+            ),
+            "danger",
+        )
     elif _db_type() == "mysql":
-        flash(_("恢复失败，数据库已回滚到恢复前状态，详情请查看应用日志"), "danger")
+        flash(
+            _(
+                "Restore failed; the database has been rolled back to its pre-restore state. See the application log for details"
+            ),
+            "danger",
+        )
     else:
-        flash(_("恢复失败，详情请查看应用日志"), "danger")
+        flash(_("Restore failed; see the application log for details"), "danger")
 
 
 def mark_restore_isolated():
@@ -962,11 +971,11 @@ def backup():
     if request.method == "POST":
         try:
             filename = _create_backup(backup_dir)
-            flash(_("备份成功：%(name)s", name=filename), "success")
+            flash(_("Backup succeeded: %(name)s", name=filename), "success")
         except Exception as e:
             # the raw error contains mysqldump stderr (DB host / database name / account), do not show it on the page
             log.error("backup failed: %s", e, exc_info=True)
-            flash(_("备份失败，详情请查看应用日志"), "danger")
+            flash(_("Backup failed; see the application log for details"), "danger")
         return redirect(url_for("admin.backup"))
     return render_template("admin/backup.html", backups=_list_backups(backup_dir), db_type=_db_type())
 
@@ -987,9 +996,9 @@ def backup_delete(name):
         abort(404)
     try:
         os.remove(path)
-        flash(_("备份已删除"), "success")
+        flash(_("Backup deleted"), "success")
     except OSError:
-        flash(_("删除失败"), "danger")
+        flash(_("Deletion failed"), "danger")
     return redirect(url_for("admin.backup"))
 
 
@@ -1003,26 +1012,37 @@ def migrate_db():
             applied = run_schema_migrations()
         except Exception as e:
             log.error("database migration failed: %s", e, exc_info=True)
-            flash(_("数据库迁移失败，详情请查看应用日志"), "danger")
+            flash(_("Database migration failed; see the application log for details"), "danger")
             return redirect(url_for("admin.migrate_db"))
         if light_failures:
             current_app.config["LIGHT_MIGRATE_FAILED"] = True
             current_app.config["SCHEMA_UPGRADE_PENDING"] = True
-            flash(_("迁移未全部成功（%(steps)s），详情请查看应用日志", steps="、".join(light_failures)), "danger")
+            flash(
+                _(
+                    "Not all migrations succeeded (%(steps)s); see the application log for details",
+                    steps="、".join(light_failures),
+                ),
+                "danger",
+            )
             return redirect(url_for("admin.migrate_db"))
         current_app.config["LIGHT_MIGRATE_FAILED"] = False
         if applied:
             names = "、".join(f"v{v}（{desc}）" for v, desc in applied)
-            flash(_("迁移完成：%(names)s", names=names), "success")
+            flash(_("Migration complete: %(names)s", names=names), "success")
         else:
-            flash(_("数据库已是最新 schema 版本，无需迁移"), "info")
+            flash(_("The database is already at the latest schema version; no migration is needed"), "info")
         current_app.config["SCHEMA_UPGRADE_PENDING"] = False
         return redirect(url_for("admin.migrate_db"))
 
     current = sync_schema_version()
     pending = pending_schema_migrations(current)
     if current_app.config.get("LIGHT_MIGRATE_FAILED"):
-        flash(_("数据库结构检查未全部完成，站点处于维护状态；点击下方按钮重试迁移"), "danger")
+        flash(
+            _(
+                "Not all database schema checks completed; the site is in maintenance mode. Click the button below to retry migration"
+            ),
+            "danger",
+        )
     ahead = current is not None and schema_version_cmp(current, SCHEMA_VERSION) > 0
     ver_cmp = 1 if current is None else schema_version_cmp(current, SCHEMA_VERSION)
     up_to_date = not pending and not ahead and ver_cmp == 0
@@ -1162,22 +1182,28 @@ def _verify_sqlite_backup_file(path: str):
                 status = conn.execute(db.text("PRAGMA integrity_check")).scalar()
                 if str(status).strip().lower() != "ok":
                     raise RuntimeError(
-                        _("恢复失败：备份文件已损坏（SQLite integrity_check: %(status)s）", status=status)
+                        _("Restore failed: the backup is corrupted (SQLite integrity_check: %(status)s)", status=status)
                     )
                 tables = {row[0] for row in conn.execute(db.text("SELECT name FROM sqlite_master WHERE type='table'"))}
                 missing = _missing_backup_tables(tables)
                 if missing:
                     raise RuntimeError(
-                        _("恢复不完整：备份中缺少核心业务表（%(tables)s），请确认该文件是本博客的完整数据库备份")
+                        _(
+                            "Incomplete restore: the backup is missing core tables (%(tables)s); make sure this is a complete database backup of the blog"
+                        )
                         % {"tables": ", ".join(missing)},
                     )
                 admin_count = conn.execute(db.text("SELECT COUNT(*) FROM admin")).scalar()
             if not admin_count:
-                raise RuntimeError(_("恢复不完整：admin 表为空，恢复后无法登录后台，请重新执行恢复"))
+                raise RuntimeError(
+                    _(
+                        "Incomplete restore: the admin table is empty, so you cannot sign in to the admin panel after restoration; run the restore again"
+                    )
+                )
         except RuntimeError:
             raise
         except Exception as e:
-            raise RuntimeError(_("恢复失败：备份文件不是有效的 SQLite 数据库（%(err)s）", err=e)) from e
+            raise RuntimeError(_("Restore failed: the backup is not a valid SQLite database (%(err)s)", err=e)) from e
     finally:
         engine.dispose()
 
@@ -1194,8 +1220,7 @@ def _restore_sqlite_database(data: bytes) -> bool:
     if not path:
         raise RuntimeError(
             _(
-                "当前数据库不是文件型 SQLite（如内存库），无法从备份恢复；"
-                "请改用 MySQL，或设置 BLOG_SQLITE_PATH 指向库文件后重试"
+                "The current database is not file-backed SQLite (for example, an in-memory database), so it cannot be restored from this backup. Use MySQL instead, or set BLOG_SQLITE_PATH to the database file and try again"
             )
         )
     # return the connection and clear the connection pool, otherwise the file is occupied on Windows and cannot be swapped
@@ -1241,26 +1266,33 @@ def backup_restore(name):
     if not path:
         abort(404)
     if not os.path.isfile(path):
-        flash(_("备份文件不存在"), "danger")
+        flash(_("Backup file does not exist"), "danger")
         return redirect(url_for("admin.backup"))
     if not _restore_lock.acquire(blocking=False):
-        flash(_("已有恢复任务进行中，请勿重复提交"), "warning")
+        flash(_("A restore task is already running; do not submit it again"), "warning")
         return redirect(url_for("admin.backup"))
     try:
         if not _acquire_restore_file_lock():
-            flash(_("已有恢复任务进行中（可能来自其他进程或标签页），请稍后重试"), "warning")
+            flash(
+                _("A restore task is already running (possibly in another process or tab); please try again later"),
+                "warning",
+            )
             return redirect(url_for("admin.backup"))
         data, _kind = _backup_payload(path)
         # validate the backup type by the actual content inside the zip, to prevent restoring across database types by mistake
         if _db_type() == "mysql" and _kind != "sql":
             flash(
-                _("恢复失败：该备份为 SQLite（.db）格式，无法恢复到 MySQL 数据库；如需迁移数据请手动处理"),
+                _(
+                    "Restore failed: this backup is SQLite (.db) format and cannot be restored into a MySQL database; migrate data manually if needed"
+                ),
                 "danger",
             )
             return redirect(url_for("admin.backup"))
         if _db_type() == "sqlite" and _kind != "db":
             flash(
-                _("恢复失败：该备份为 MySQL（.sql）格式，无法恢复到 SQLite 数据库；如需迁移数据请手动处理"),
+                _(
+                    "Restore failed: this backup is MySQL (.sql) format and cannot be restored into a SQLite database; migrate data manually if needed"
+                ),
                 "danger",
             )
             return redirect(url_for("admin.backup"))
@@ -1271,7 +1303,12 @@ def backup_restore(name):
             snapshot_name = _create_backup(_backup_dir(), tag="_snapshot")
         except Exception as e:
             log.error("failed to create the pre-restore snapshot, restore aborted: %s", e, exc_info=True)
-            flash(_("恢复前快照创建失败，已中止本次恢复，数据库未做任何改动，详情请查看应用日志"), "danger")
+            flash(
+                _(
+                    "Failed to create the pre-restore snapshot; restore aborted and the database was not changed. See the application log for details"
+                ),
+                "danger",
+            )
             return redirect(url_for("admin.backup"))
         restart_needed = False
         if _db_type() == "mysql":
@@ -1301,11 +1338,15 @@ def backup_restore(name):
                         admin_count = conn.execute(db.text("SELECT COUNT(*) FROM admin")).scalar()
                 if missing:
                     raise RuntimeError(
-                        _("恢复不完整：备份中缺少核心业务表（%(tables)s），请重新执行恢复或使用完整备份")
+                        _(
+                            "Incomplete restore: the backup is missing core tables (%(tables)s); run the restore again or use a complete backup"
+                        )
                         % {"tables": ", ".join(missing)},
                     )
                 if not admin_count:
-                    raise RuntimeError(_("恢复不完整：admin 表缺失或无数据，请直接重新执行一次恢复"))
+                    raise RuntimeError(
+                        _("Incomplete restore: the admin table is missing or empty; run the restore again")
+                    )
                 # request a graceful gunicorn restart so other workers rebuild their connections
                 _request_worker_recycle()
             except Exception:
@@ -1317,12 +1358,11 @@ def backup_restore(name):
         else:
             restart_needed = _restore_sqlite_database(data)
         clear_restore_isolated()
-        flash(_("恢复成功"), "success")
+        flash(_("Restore succeeded"), "success")
         if restart_needed:
             flash(
                 _(
-                    "提示：本次恢复无法自动重载（未使用原子替换且未能触发服务平滑重启），"
-                    "请重启一次服务（gunicorn/容器）后再使用，否则其它进程可能仍读到旧数据"
+                    "Note: this restore could not be reloaded automatically (atomic replacement was not used and a graceful service reload could not be triggered). Restart the service once (gunicorn/container) before continuing; otherwise other processes may still read the old data"
                 ),
                 "warning",
             )

@@ -33,12 +33,12 @@ def _banner_add_result(form):
     """
     img = form.banner_img.data
     if not img or not img.filename:
-        return None, (_("请选择轮播图片"), "danger")
+        return None, (_("Please select a banner image"), "danger")
 
     try:
         ext = img.filename.rsplit(".", 1)[1].lower()
     except (IndexError, AttributeError):
-        return None, (_("文件名缺少扩展名"), "danger")
+        return None, (_("Filename is missing its extension"), "danger")
 
     final_name = build_safe_filename(
         img.filename,
@@ -63,7 +63,7 @@ def _banner_add_result(form):
         return None, (e.user_message, "danger")
     except Exception as e:
         log.error("Banner image processing failed: %s", e, exc_info=True)
-        return None, (_("图片处理失败,请重试"), "danger")
+        return None, (_("Image processing failed, please try again"), "danger")
 
     img_path = f"/uploads/banner/{final_name}"
     link = safe_url(form.link_url.data or "")[: current_app.config.get("LINK_MAX_LEN", 500)]
@@ -94,7 +94,7 @@ def banner_new():
     if form.validate_on_submit():
         banner, error = _banner_add_result(form)
         if banner is not None:
-            flash(_("新增轮播成功"), "success")
+            flash(_("Banner added successfully"), "success")
             return redirect(url_for("banner.banner_list"))
         flash(*error)
         return render_template("banner/edit.html", form=form)
@@ -116,7 +116,7 @@ def banner_add():
     if banner is None:
         flash(*error)
     else:
-        flash(_("新增轮播成功"), "success")
+        flash(_("Banner added successfully"), "success")
     return redirect(url_for("banner.banner_list"))
 
 
@@ -130,7 +130,7 @@ def banner_edit(bid):
 
     banner = db.session.get(Banner, bid)
     if not banner:
-        flash(_("轮播图不存在"), "warning")
+        flash(_("Banner does not exist"), "warning")
         return redirect(url_for("banner.banner_list"))
 
     banner.link_url = safe_url(form.link_url.data or "")[: current_app.config.get("LINK_MAX_LEN", 500)]
@@ -146,7 +146,7 @@ def banner_edit(bid):
         try:
             ext = img.filename.rsplit(".", 1)[1].lower()
         except (IndexError, AttributeError):
-            flash(_("文件名缺少扩展名"), "danger")
+            flash(_("Filename is missing its extension"), "danger")
             return redirect(url_for("banner.banner_list"))
         final_name = build_safe_filename(
             img.filename,
@@ -171,7 +171,7 @@ def banner_edit(bid):
             return redirect(url_for("banner.banner_list"))
         except Exception as e:
             log.error("Banner image processing failed: %s", e, exc_info=True)
-            flash(_("图片处理失败,请重试"), "danger")
+            flash(_("Image processing failed, please try again"), "danger")
             return redirect(url_for("banner.banner_list"))
         new_path = f"/uploads/banner/{final_name}"
         banner.img_path = new_path
@@ -183,11 +183,11 @@ def banner_edit(bid):
         if new_path:
             remove_uploaded_file(new_path)
         log.error("Banner save failed bid=%s: %s", bid, e, exc_info=True)
-        flash(_("保存失败,请重试"), "danger")
+        flash(_("Save failed; please try again"), "danger")
         return redirect(url_for("banner.banner_list"))
     if new_path and old_path and old_path != new_path and not remove_uploaded_file(old_path):
         log.info("old banner file does not exist or no deletion needed bid=%s path=%s", bid, old_path)
-    flash(_("修改完成"), "success")
+    flash(_("Changes saved"), "success")
     return redirect(url_for("banner.banner_list"))
 
 
@@ -197,7 +197,7 @@ def banner_del(bid):
     """Delete a banner record + its physical file (clean up the file only after the DB commit succeeds; compatible with the legacy /static/banner path from before the migration)"""
     banner = db.session.get(Banner, bid)
     if not banner:
-        flash(_("轮播图不存在"), "warning")
+        flash(_("Banner does not exist"), "warning")
         return redirect(url_for("banner.banner_list"))
 
     img_path = banner.img_path
@@ -207,11 +207,11 @@ def banner_del(bid):
     except Exception as e:
         db.session.rollback()
         log.error("Banner delete failed bid=%s: %s", bid, e, exc_info=True)
-        flash(_("删除失败,请重试"), "danger")
+        flash(_("Delete failed; please try again"), "danger")
         return redirect(url_for("banner.banner_list"))
     if img_path and not remove_uploaded_file(img_path):
         log.info("banner physical file does not exist or no deletion needed bid=%s path=%s", bid, img_path)
-    flash(_("已删除"), "success")
+    flash(_("Deleted"), "success")
     return redirect(url_for("banner.banner_list"))
 
 
@@ -221,16 +221,16 @@ def banner_withdraw(bid):
     """Withdraw (take down) a single carousel image: only mark it as not shown, keep the record and image, can be re-enabled."""
     banner = db.session.get(Banner, bid)
     if not banner:
-        flash(_("轮播图不存在"), "warning")
+        flash(_("Banner does not exist"), "warning")
         return redirect(url_for("banner.banner_list"))
     if not banner.is_active:
-        flash(_("该轮播图已撤回"), "info")
+        flash(_("This banner is already withdrawn"), "info")
         return redirect(url_for("banner.banner_list"))
 
     banner.is_active = False
     banner.update_time = utc_now_str()  # withdrawal time
     db.session.commit()
-    flash(_("已撤回，首页不再展示该轮播图"), "success")
+    flash(_("Banner withdrawn, no longer shown on the homepage"), "success")
     return redirect(url_for("banner.banner_list"))
 
 
@@ -240,14 +240,14 @@ def banner_activate(bid):
     """Re-enable a withdrawn carousel image, restoring it to the home page."""
     banner = db.session.get(Banner, bid)
     if not banner:
-        flash(_("轮播图不存在"), "warning")
+        flash(_("Banner does not exist"), "warning")
         return redirect(url_for("banner.banner_list"))
     if banner.is_active:
-        flash(_("该轮播图正在展示"), "info")
+        flash(_("This banner is already active"), "info")
         return redirect(url_for("banner.banner_list"))
 
     banner.is_active = True
     banner.update_time = utc_now_str()  # enable time
     db.session.commit()
-    flash(_("已重新启用"), "success")
+    flash(_("Banner re-enabled"), "success")
     return redirect(url_for("banner.banner_list"))

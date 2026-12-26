@@ -156,11 +156,11 @@ def category(cid):
 def article_detail(aid):
     article, comments = get_article_detail(aid)
     if not article:
-        flash(_("文章不存在"), "warning")
+        flash(_("Article does not exist"), "warning")
         return redirect(url_for("blog.index"))
     # draft/non-published articles are only accessible to a logged-in admin; anonymous access is treated as non-existent
     if article.status != "publish" and not current_user.is_authenticated:
-        flash(_("文章不存在"), "warning")
+        flash(_("Article does not exist"), "warning")
         return redirect(url_for("blog.index"))
     reading_stats = _estimate_reading_stats(article.content)
     article.word_count = reading_stats["word_count"]
@@ -190,7 +190,7 @@ def article_detail(aid):
 @admin_required
 def article_new():
     form = ArticleForm()
-    form.category_id.choices = [(0, _("不选择栏目"))] + [
+    form.category_id.choices = [(0, _("No category"))] + [
         (c.id, c.cat_name) for c in db.session.scalars(db.select(Category).order_by(Category.id.desc())).all()
     ]
     if form.validate_on_submit():
@@ -217,7 +217,7 @@ def article_new():
         )
         db.session.add(article)
         db.session.commit()
-        flash(_("文章保存成功"), "success")
+        flash(_("Article saved successfully"), "success")
         return redirect(url_for("blog.index"))
     # the edit-page template does not render form.errors, so validation failures must be shown explicitly, otherwise it looks like 'clicked save but nothing happened'
     if request.method == "POST":
@@ -230,10 +230,10 @@ def article_new():
 def article_edit(aid):
     article = db.session.get(Article, aid)
     if not article:
-        flash(_("文章不存在"), "warning")
+        flash(_("Article does not exist"), "warning")
         return redirect(url_for("blog.index"))
     form = ArticleForm(obj=article)
-    form.category_id.choices = [(0, _("不选择栏目"))] + [
+    form.category_id.choices = [(0, _("No category"))] + [
         (c.id, c.cat_name) for c in db.session.scalars(db.select(Category).order_by(Category.id.desc())).all()
     ]
     if form.validate_on_submit():
@@ -262,7 +262,7 @@ def article_edit(aid):
         except Exception:
             db.session.rollback()
             log.warning("failed to clean up orphan images after editing article aid=%s", aid, exc_info=True)
-        flash(_("修改成功"), "success")
+        flash(_("Changes saved"), "success")
         return redirect(url_for("blog.article_detail", aid=aid))
     if request.method == "POST":
         flash_form_errors(form)
@@ -274,17 +274,17 @@ def article_edit(aid):
 def article_pin(aid):
     article = db.session.get(Article, aid)
     if not article:
-        flash(_("文章不存在"), "warning")
+        flash(_("Article does not exist"), "warning")
         return redirect(url_for("blog.index"))
     article.is_pinned = not article.is_pinned
     article.update_time = utc_now_str()
     try:
         db.session.commit()
-        flash(_("文章置顶状态已更新"), "success")
+        flash(_("Article pin status updated"), "success")
     except Exception:
         db.session.rollback()
         log.error("failed to toggle article pin aid=%s", aid, exc_info=True)
-        flash(_("操作失败,请稍后重试"), "danger")
+        flash(_("Operation failed, please try again later"), "danger")
     return redirect(url_for("blog.article_detail", aid=aid))
 
 
@@ -295,7 +295,7 @@ def article_del(aid):
     try:
         article = db.session.get(Article, aid)
         if not article:
-            flash(_("文章不存在"), "warning")
+            flash(_("Article does not exist"), "warning")
             return redirect(url_for("blog.index"))
         # ORM cascade delete (comments -> replies via cascade="all, delete-orphan")
         db.session.execute(
@@ -308,7 +308,7 @@ def article_del(aid):
     except Exception:
         db.session.rollback()
         log.error("failed to delete article aid=%s", aid, exc_info=True)
-        flash(_("删除失败,请稍后重试"), "danger")
+        flash(_("Deletion failed, please try again later"), "danger")
         return redirect(url_for("blog.index"))
     # clean up images no longer referenced by any article; a failure here does not affect the already-committed delete, only logs
     try:
@@ -316,7 +316,7 @@ def article_del(aid):
     except Exception:
         db.session.rollback()
         log.warning("failed to clean up orphan images after deleting article aid=%s", aid, exc_info=True)
-    flash(_("文章已删除"), "success")
+    flash(_("Article has been deleted"), "success")
     return redirect(url_for("blog.index"))
 
 
@@ -375,17 +375,17 @@ def article_recall(aid):
     """Withdraw a published article: change status back to "draft", the article goes into the drafts box."""
     article = db.session.get(Article, aid)
     if not article:
-        flash(_("文章不存在"), "warning")
+        flash(_("Article does not exist"), "warning")
         return redirect(url_for("blog.article_manage"))
     article.status = "draft"
     article.update_time = utc_now_str()
     try:
         db.session.commit()
-        flash(_("已撤回至草稿箱"), "success")
+        flash(_("Recalled to drafts"), "success")
     except Exception:
         db.session.rollback()
         log.error("failed to withdraw article aid=%s", aid, exc_info=True)
-        flash(_("撤回失败,请稍后重试"), "danger")
+        flash(_("Recall failed, please try again later"), "danger")
     return redirect(url_for("blog.article_manage"))
 
 
@@ -422,7 +422,7 @@ def comment_manage(aid):
     """Comment management: list all comments and replies for a given article (newest first), for the admin to delete one by one."""
     article = db.session.get(Article, aid)
     if not article:
-        flash(_("文章不存在"), "warning")
+        flash(_("Article does not exist"), "warning")
         return redirect(url_for("blog.article_manage"))
     comments = get_article_comments(aid, newest_first=True)
     return render_template("blog/manage_comments.html", article=article, comments=comments)
@@ -434,17 +434,17 @@ def comment_del(cid):
     """Delete a comment: its replies are deleted together via ORM cascade (cascade="all, delete-orphan")"""
     comment = db.session.get(Comment, cid)
     if not comment:
-        flash(_("评论不存在"), "warning")
+        flash(_("Comment does not exist"), "warning")
         return redirect(url_for("blog.article_manage"))
     aid = comment.article_id
     try:
         db.session.delete(comment)
         db.session.commit()
-        flash(_("评论已删除"), "success")
+        flash(_("Comment deleted"), "success")
     except Exception:
         db.session.rollback()
         log.error("failed to delete comment cid=%s", cid, exc_info=True)
-        flash(_("删除失败,请稍后重试"), "danger")
+        flash(_("Deletion failed, please try again later"), "danger")
     return _comment_redirect(aid)
 
 
@@ -454,18 +454,18 @@ def reply_del(rid):
     """Delete a single reply (does not affect its parent comment)"""
     reply = db.session.get(Reply, rid)
     if not reply:
-        flash(_("评论不存在"), "warning")
+        flash(_("Comment does not exist"), "warning")
         return redirect(url_for("blog.article_manage"))
     owner = db.session.get(Comment, reply.comment_id) if reply.comment_id else None
     aid = owner.article_id if owner else None
     try:
         db.session.delete(reply)
         db.session.commit()
-        flash(_("回复已删除"), "success")
+        flash(_("Reply deleted"), "success")
     except Exception:
         db.session.rollback()
         log.error("failed to delete reply rid=%s", rid, exc_info=True)
-        flash(_("删除失败,请稍后重试"), "danger")
+        flash(_("Deletion failed, please try again later"), "danger")
     return _comment_redirect(aid)
 
 
@@ -483,10 +483,10 @@ def add_category():
         db.session.add(cat)
         try:
             db.session.commit()
-            flash(_("栏目新增成功"), "success")
+            flash(_("Category added successfully"), "success")
         except Exception:
             db.session.rollback()
-            flash(_("栏目名称重复"), "danger")
+            flash(_("Category name already exists"), "danger")
     else:
         flash_form_errors(form)
     return redirect(url_for("blog.index"))
@@ -498,17 +498,17 @@ def del_category(cid):
     """Delete a category (including its tags): articles under it revert to uncategorized."""
     cat = db.session.get(Category, cid)
     if cat is None:
-        flash(_("栏目不存在"), "warning")
+        flash(_("Category not found"), "warning")
         return redirect(url_for("blog.index"))
     # unassign the articles first to avoid a foreign-key constraint failure
     db.session.execute(update(Article).where(Article.category_id == cid).values(category_id=None))
     db.session.delete(cat)
     try:
         db.session.commit()
-        flash(_("栏目删除成功"), "success")
+        flash(_("Category deleted"), "success")
     except Exception:
         db.session.rollback()
-        flash(_("栏目删除失败"), "danger")
+        flash(_("Failed to delete category"), "danger")
     return redirect(url_for("blog.index"))
 
 
@@ -518,21 +518,21 @@ def edit_category(cid):
     """Rename a category: articles are linked by category_id, so they follow the rename automatically without re-categorizing each one."""
     cat = db.session.get(Category, cid)
     if cat is None:
-        flash(_("栏目不存在"), "warning")
+        flash(_("Category not found"), "warning")
         return redirect(url_for("blog.index"))
     form = CategoryForm()
     if form.validate_on_submit():
         new_name = (form.cat_name.data or "").strip()
         if not new_name:
-            flash(_("栏目名称不能为空"), "danger")
+            flash(_("Category name cannot be empty"), "danger")
             return redirect(url_for("blog.index"))
         cat.cat_name = new_name
         try:
             db.session.commit()
-            flash(_("栏目重命名成功"), "success")
+            flash(_("Category renamed successfully"), "success")
         except Exception:
             db.session.rollback()
-            flash(_("栏目名称重复"), "danger")
+            flash(_("Category name already exists"), "danger")
     else:
         flash_form_errors(form)
     return redirect(url_for("blog.index"))
@@ -602,8 +602,8 @@ def _build_feed():
     feed.link(href=base_url, rel="alternate")
     feed.link(href=f"{base_url}/feed", rel="self")
     feed.language("zh-CN")
-    feed.description(_("本站订阅"))
-    feed.subtitle(_("本站订阅"))
+    feed.description(_("Subscribe to updates"))
+    feed.subtitle(_("Subscribe to updates"))
     for art in articles:
         entry = feed.add_entry()
         entry.id(f"{base_url}/article/{art.id}")

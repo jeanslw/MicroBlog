@@ -18,7 +18,7 @@ def test_site_setting_form(login_admin):
     """站点设置表单可访问"""
     rv = login_admin.get("/admin/site_setting")
     assert rv.status_code == 200
-    assert "站点全局设置".encode() in rv.data
+    assert b"Global Site Settings" in rv.data
 
 
 def test_site_setting_update_name(login_admin, db):

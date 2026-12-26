@@ -1,9 +1,9 @@
 {% extends "admin/admin_base.html" %}
-{% block title %}{{ _('关于我') }} - {{ site_name }}{% endblock %}
+{% block title %}{{ _('About Me') }} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item"><a href="{{ url_for('admin.site_setting') }}">{{ _('设置') }}</a></li>
-<li class="breadcrumb-item active" aria-current="page">{{ _('关于我') }}</li>
+<li class="breadcrumb-item"><a href="{{ url_for('admin.site_setting') }}">{{ _('Settings') }}</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('About Me') }}</li>
 {% endblock %}
 
 {% block admin_content %}
@@ -18,9 +18,9 @@
 <div class="row justify-content-center">
     <div class="col-12">
         <div class="card admin-panel-card p-4">
-            <h4 class="mb-1 fw-bold"><i class="bi bi-person-badge"></i> {{ _('关于我') }}</h4>
+            <h4 class="mb-1 fw-bold"><i class="bi bi-person-badge"></i> {{ _('About Me') }}</h4>
             <p class="text-muted small mb-4">
-                {{ _('内容展示在博客前台「关于我」页面，将作为博主个人信息向访客公开。') }}
+                {{ _('Displayed on the "About Me" page in the blog frontend as the blogger\'s public profile.') }}
             </p>
 
             {% if form.errors %}
@@ -37,7 +37,7 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <div class="mb-3">
-                    <label class="form-label">{{ _('头像') }}</label>
+                    <label class="form-label">{{ _('Avatar') }}</label>
                     <div class="d-flex align-items-start gap-3">
                         {% if about.about_avatar %}
                         <img src="{{ about.about_avatar }}" class="avatar-preview" alt="avatar">
@@ -49,54 +49,54 @@
                                    accept=".jpg,.jpeg,.png,.webp">
                             <div class="form-check mt-2">
                                 <input class="form-check-input" type="checkbox" name="avatar_clear" id="avatarClear">
-                                <label class="form-check-label" for="avatarClear">{{ _('清除当前头像') }}</label>
+                                <label class="form-check-label" for="avatarClear">{{ _('Remove Current Avatar') }}</label>
                             </div>
-                            <div class="form-text">{{ _('仅支持 jpg/jpeg/png/webp，最大 2MB；过长边自动缩放为 512px') }}</div>
+                            <div class="form-text">{{ _('Only jpg/jpeg/png/webp, max 2MB; resized to 512px on the longer edge') }}</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">{{ _('或填写头像图片 URL（http(s)）') }}</label>
+                    <label class="form-label">{{ _('Or enter an avatar image URL (http(s))') }}</label>
                     <input type="text" name="avatar_url" class="form-control"
                            placeholder="https://example.com/avatar.png" value="{{ form.avatar_url.data or '' }}">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">{{ _('昵称') }}</label>
+                    <label class="form-label">{{ _('Nickname') }}</label>
                     <input type="text" name="about_nickname" class="form-control"
-                           placeholder="{{ _('博主昵称，将显示在文章详情页与「关于我」页面') }}" value="{{ about.about_nickname }}">
+                           placeholder="{{ _('Author nickname, shown on the article detail page and the About Me page') }}" value="{{ about.about_nickname }}">
                 </div>
 
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label">{{ _('邮箱') }}</label>
+                        <label class="form-label">{{ _('Email') }}</label>
                         <input type="text" name="about_email" class="form-control"
                                placeholder="you@example.com" value="{{ about.about_email }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">{{ _('GitHub 链接') }}</label>
+                        <label class="form-label">{{ _('GitHub Link') }}</label>
                         <input type="text" name="about_github" class="form-control"
                                placeholder="https://github.com/username" value="{{ about.about_github }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">{{ _('个人主页') }}</label>
+                        <label class="form-label">{{ _('Homepage') }}</label>
                         <input type="text" name="about_homepage" class="form-control"
                                placeholder="https://example.com" value="{{ about.about_homepage }}">
                     </div>
                 </div>
 
                 <div class="mb-3 mt-3">
-                    <label class="form-label">{{ _('个人简介') }}</label>
+                    <label class="form-label">{{ _('Bio') }}</label>
                     <textarea name="about_bio" class="form-control" rows="5">{{ about.about_bio }}</textarea>
-                    <div class="form-text">{{ _('支持多行文本，换行会保留') }}</div>
+                    <div class="form-text">{{ _('Multi-line text is supported; line breaks are preserved') }}</div>
                 </div>
 
                 <div class="d-flex gap-2 justify-content-end">
 				    <a class="btn btn-outline-secondary" href="{{ url_for('blog.about') }}" target="_blank" rel="noopener">
-                        <i class="bi bi-eye"></i> {{ _('查看前台效果') }}
+                        <i class="bi bi-eye"></i> {{ _('Preview on site') }}
                     </a>
-                    <button class="btn btn-primary px-4">{{ _('保存设置') }}</button>
+                    <button class="btn btn-primary px-4">{{ _('Save Settings') }}</button>
                 </div>
             </form>
         </div>

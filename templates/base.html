@@ -117,27 +117,27 @@
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        {{ _('全部栏目') }}
+                        {{ _('All Categories') }}
                     </a>
                     <ul class="dropdown-menu">
                         {{ menu.category_dropdown(categories) }}
                     </ul>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('blog.about') }}">{{ _('关于我') }}</a>
+                    <a class="nav-link" href="{{ url_for('blog.about') }}">{{ _('About Me') }}</a>
                 </li>
                 {% if current_user.is_authenticated %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('admin.panel') }}">{{ _('管理') }}</a>
+                    <a class="nav-link" href="{{ url_for('admin.panel') }}">{{ _('Admin') }}</a>
                 </li>
                 {% endif %}
             </ul>
             <div class="d-flex gap-1 align-items-center">
                 <form class="d-flex me-1" method="GET" action="{{ url_for('blog.search') }}" role="search">
                     <input class="form-control form-control-sm me-1" type="search" name="q"
-                           value="{{ request.args.get('q', '') }}" placeholder="{{ _('搜索文章') }}"
-                           aria-label="{{ _('搜索文章') }}">
-                    <button class="btn btn-sm btn-outline-light" type="submit" aria-label="{{ _('搜索文章') }}">
+                           value="{{ request.args.get('q', '') }}" placeholder="{{ _('Search articles') }}"
+                           aria-label="{{ _('Search articles') }}">
+                    <button class="btn btn-sm btn-outline-light" type="submit" aria-label="{{ _('Search articles') }}">
                         <i class="bi bi-search"></i>
                     </button>
                 </form>
@@ -145,7 +145,7 @@
                 <button type="button" class="lang-toggle ms-1" id="langToggleBtn"
                         data-next-lang="{% if current_lang == 'zh_CN' %}en{% else %}zh_CN{% endif %}"
                         data-url="{{ url_for('main.set_lang', lang='__LANG__', next=request.path) }}"
-                        title="{{ _('切换语言') }}">
+                        title="{{ _('Switch Language') }}">
                     <i class="bi bi-translate"></i>
                     <span>{% if current_lang == 'zh_CN' %}中{% else %}EN{% endif %}</span>
                 </button>
@@ -157,7 +157,7 @@
 <main class="container">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb p-2 rounded">
-            <li class="breadcrumb-item"><a href="{{ url_for('blog.index') }}">{{ _('首页') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('blog.index') }}">{{ _('Home') }}</a></li>
             {% block breadcrumb %}{% endblock %}
         </ol>
     </nav>
@@ -169,12 +169,12 @@
         <p class="mb-0 footer-copyright">© {{ now_year }} {{ site_name }} · <a href="http://github.com/jeanslw" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">jeanslw</a> · {{ _('All Rights Reserved') }} · <span class="footer-version">version: v{{ app_version }}</span></p>
         <div class="footer-feed-icons">
             {% if rss_enabled %}
-            <a href="{{ url_for('blog.feed_rss') }}" class="rss-link" title="{{ _('RSS 订阅') }}" aria-label="{{ _('RSS 订阅') }}">
+            <a href="{{ url_for('blog.feed_rss') }}" class="rss-link" title="{{ _('RSS subscription') }}" aria-label="{{ _('RSS subscription') }}">
                 <i class="bi bi-rss"></i>
             </a>
             {% endif %}
             {% if atom_enabled %}
-            <a href="{{ url_for('blog.feed_atom') }}" class="rss-link" title="{{ _('Atom 订阅') }}" aria-label="{{ _('Atom 订阅') }}">
+            <a href="{{ url_for('blog.feed_atom') }}" class="rss-link" title="{{ _('Atom subscription') }}" aria-label="{{ _('Atom subscription') }}">
                 <i class="bi bi-rss-fill"></i>
             </a>
             {% endif %}
@@ -184,15 +184,15 @@
 
 <!-- background-style switcher -->
 <div class="theme-switcher" id="themeSwitcher" role="region" aria-label="Background style">
-    <button type="button" class="theme-toggle" id="themeToggle" aria-label="{{ _('切换背景风格') }}" title="{{ _('切换背景风格') }}">
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="{{ _('Switch Background Style') }}" title="{{ _('Switch Background Style') }}">
         <i class="bi bi-palette"></i>
     </button>
     <div class="theme-panel" id="themePanel" hidden>
-        <div class="theme-panel-title"><i class="bi bi-stars"></i> {{ _('背景风格') }} / Style</div>
+        <div class="theme-panel-title"><i class="bi bi-stars"></i> {{ _('Background Style') }} / Style</div>
         <div class="theme-swatches">
-            {% set builtin = [('bg1', _('背景 1')),('bg2', _('背景 2')),('bg3', _('背景 3')),('bg4', _('背景 4')),
-                              ('bg5', _('背景 5')),('bg6', _('背景 6')),('bg7', _('背景 7')),('bg8', _('背景 8')),
-                              ('bg9', _('背景 9')),('bg10', _('背景 10')),('vdysjx', _('水墨云山')),('bg13', _('湖光山色'))] %}
+            {% set builtin = [('bg1', _('BG 1')),('bg2', _('BG 2')),('bg3', _('BG 3')),('bg4', _('BG 4')),
+                              ('bg5', _('BG 5')),('bg6', _('BG 6')),('bg7', _('BG 7')),('bg8', _('BG 8')),
+                              ('bg9', _('BG 9')),('bg10', _('BG 10')),('vdysjx', _('Ink Wash')),('bg13', _('Lake View'))] %}
             {% for key, label in builtin %}
             <button type="button" class="theme-swatch" data-theme="{{ key }}">
                 <span class="swatch-preview sw-{{ key }}"></span><span class="swatch-label">{{ label }}</span>
@@ -200,11 +200,11 @@
             {% endfor %}
             {% if site_bg_custom %}
             <button type="button" class="theme-swatch" data-theme="custom">
-                <span class="swatch-preview sw-custom"></span><span class="swatch-label">{{ _('自定义') }} Custom</span>
+                <span class="swatch-preview sw-custom"></span><span class="swatch-label">{{ _('Custom') }} Custom</span>
             </button>
             {% endif %}
             <button type="button" class="theme-swatch" data-theme="classic">
-                <span class="swatch-preview sw-classic"></span><span class="swatch-label">{{ _('经典') }} Classic</span>
+                <span class="swatch-preview sw-classic"></span><span class="swatch-label">{{ _('Classic') }} Classic</span>
             </button>
         </div>
     </div>

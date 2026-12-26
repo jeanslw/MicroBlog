@@ -284,7 +284,7 @@ def test_gate_blocks_site_and_allows_login_paths(client, app, db):
     rv = client.get("/")
     assert rv.status_code == 503
     html = rv.get_data(as_text=True)
-    assert "站点维护中" in html
+    assert "Site under maintenance" in html
     assert "1.3.6" in html  # 目标版本
     assert _table_exists("site_config")  # 被拦下来的请求没动库
 
@@ -321,8 +321,8 @@ def test_admin_migrate_page_shows_status_history_and_manual_mode(login_admin, ap
     """后台页面:状态卡片,迁移履历,手动模式标识与待迁移列表."""
     # 已是最新:显示最新提示 + 履历(至少一行当前版本)
     html = login_admin.get("/admin/migrate").get_data(as_text=True)
-    assert "已是最新" in html
-    assert "迁移履历" in html
+    assert "already at the latest schema version" in html
+    assert "Migration history" in html
     assert SCHEMA_VERSION in html
     rv = login_admin.post("/admin/migrate", follow_redirects=False)
     assert rv.status_code == 302
@@ -330,7 +330,7 @@ def test_admin_migrate_page_shows_status_history_and_manual_mode(login_admin, ap
     # 手动模式标识
     app.config["AUTO_SCHEMA_MIGRATE"] = False
     html = login_admin.get("/admin/migrate").get_data(as_text=True)
-    assert "手动模式" in html
+    assert "Manual mode" in html
 
     # 伪装旧库:显示待迁移列表,POST 手动触发后版本推进,旧表消失
     app.config["AUTO_SCHEMA_MIGRATE"] = True
@@ -342,7 +342,7 @@ def test_admin_migrate_page_shows_status_history_and_manual_mode(login_admin, ap
     assert get_schema_version() == SCHEMA_VERSION
     assert not _table_exists("site_config")
     html = login_admin.get("/admin/migrate").get_data(as_text=True)
-    assert "已是最新" in html
+    assert "already at the latest schema version" in html
 
 
 def test_admin_backup_page_renders_with_history_table(login_admin):
@@ -372,7 +372,7 @@ def test_banner_withdraw_and_activate_stamp_update_time(login_admin, db):
     assert TS_RE.match(banner.update_time or "")
 
     html = login_admin.get("/banner/").get_data(as_text=True)
-    assert "最近变更" in html
+    assert "Last changed" in html
 
 
 def test_login_attempt_stamps_update_time(client, db):
@@ -394,9 +394,9 @@ def test_account_page_shows_login_history(login_admin, db):
     db.session.add(LoginHistory(username="admin", ip="10.0.0.9", success=False, create_time=utc_now_str()))
     db.session.commit()
     html = login_admin.get("/admin/account").get_data(as_text=True)
-    assert "登录历史" in html
+    assert "Login History" in html
     assert "10.0.0.9" in html
-    assert "用户名" in html
+    assert "Username" in html
 
 
 def test_legacy_mail_setting_is_migrated_and_dropped(app, db):

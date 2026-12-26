@@ -71,8 +71,8 @@ class ResetForm(FlaskForm):
 
 
 LOG_LEVEL_CHOICES = [
-    ("", "Follow environment variable"),
-    ("AUTO", "Auto"),
+    ("", _l("Follow environment variable")),
+    ("AUTO", _l("Auto")),
     ("DEBUG", "DEBUG"),
     ("INFO", "INFO"),
     ("WARNING", "WARNING"),
@@ -81,10 +81,10 @@ LOG_LEVEL_CHOICES = [
 ]
 
 LOG_FORMAT_CHOICES = [
-    ("", "Follow environment variable"),
-    ("auto", "Auto"),
+    ("", _l("Follow environment variable")),
+    ("auto", _l("Auto")),
     ("json", "JSON"),
-    ("text", "Text"),
+    ("text", _l("Text")),
 ]
 
 
@@ -122,20 +122,20 @@ class SystemSettingForm(FlaskForm):
 
 # built-in background gallery (one-to-one with static/backgrounds/ and themes.css selectors)
 BG_STYLE_CHOICES = [
-    ("bg1", _l("背景 1")),
-    ("bg2", _l("背景 2")),
-    ("bg3", _l("背景 3")),
-    ("bg4", _l("背景 4")),
-    ("bg5", _l("背景 5")),
-    ("bg6", _l("背景 6")),
-    ("bg7", _l("背景 7")),
-    ("bg8", _l("背景 8")),
-    ("bg9", _l("背景 9")),
-    ("bg10", _l("背景 10")),
-    ("vdysjx", _l("水墨云山")),
-    ("bg13", _l("湖光山色")),
-    ("classic", _l("经典")),
-    ("custom", _l("自定义图片")),
+    ("bg1", _l("BG 1")),
+    ("bg2", _l("BG 2")),
+    ("bg3", _l("BG 3")),
+    ("bg4", _l("BG 4")),
+    ("bg5", _l("BG 5")),
+    ("bg6", _l("BG 6")),
+    ("bg7", _l("BG 7")),
+    ("bg8", _l("BG 8")),
+    ("bg9", _l("BG 9")),
+    ("bg10", _l("BG 10")),
+    ("vdysjx", _l("Ink Wash")),
+    ("bg13", _l("Lake View")),
+    ("classic", _l("Classic")),
+    ("custom", _l("Custom Image")),
 ]
 
 

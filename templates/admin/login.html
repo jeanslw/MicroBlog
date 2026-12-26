@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ _('后台登录') }} - {{ site_name }}{% endblock %}
+{% block title %}{{ _('Admin Login') }} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item active" aria-current="page">{{ _('登录') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{{ _('Log In') }}</li>
 {% endblock %}
 
 {% block extra_css %}
@@ -23,28 +23,28 @@
     <div class="col-md-4">
         <div class="card login-box p-4">
             <h4 class="text-center mb-3 fw-bold">
-                <i class="bi bi-shield-lock text-primary"></i> {{ _('管理员登录') }}
+                <i class="bi bi-shield-lock text-primary"></i> {{ _('Administrator Login') }}
             </h4>
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
-                    <label class="form-label">{{ _('账号') }}</label>
+                    <label class="form-label">{{ _('Account') }}</label>
                     <input type="text" name="username" class="form-control" placeholder="admin" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">{{ _('密码') }}</label>
+                    <label class="form-label">{{ _('Password') }}</label>
                     <input type="password" name="password" class="form-control" required>
                 </div>
-                <button class="btn btn-dark w-100 py-1">{{ _('登录') }}</button>
+                <button class="btn btn-dark w-100 py-1">{{ _('Log In') }}</button>
             </form>
             <div class="text-center mt-3">
                 <a href="{{ url_for('admin.forgot') }}" class="text-secondary text-decoration-none">
-                    <i class="bi bi-question-circle"></i> {{ _('忘记密码？') }}
+                    <i class="bi bi-question-circle"></i> {{ _('Forgot password?') }}
                 </a>
             </div>
             <div class="text-center mt-2">
                 <a href="{{ url_for('blog.index') }}" class="text-secondary text-decoration-none">
-                    <i class="bi bi-arrow-left"></i> {{ _('返回首页') }}
+                    <i class="bi bi-arrow-left"></i> {{ _('Back to Home') }}
                 </a>
             </div>
         </div>

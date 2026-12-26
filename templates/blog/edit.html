@@ -1,9 +1,9 @@
 {% extends "admin/admin_base.html" %}
-{% block title %}{% if article %}{{ _('编辑文章') }}{% else %}{{ _('新建文章') }}{% endif %} - {{ site_name }}{% endblock %}
+{% block title %}{% if article %}{{ _('Edit Article') }}{% else %}{{ _('New Article') }}{% endif %} - {{ site_name }}{% endblock %}
 
 {% block breadcrumb %}
-<li class="breadcrumb-item">{{ _('文章管理') }}</li>
-<li class="breadcrumb-item active" aria-current="page">{% if article %}{{ _('编辑文章') }}{% else %}{{ _('新建文章') }}{% endif %}</li>
+<li class="breadcrumb-item">{{ _('Article Management') }}</li>
+<li class="breadcrumb-item active" aria-current="page">{% if article %}{{ _('Edit Article') }}{% else %}{{ _('New Article') }}{% endif %}</li>
 {% endblock %}
 
 {% block extra_css %}
@@ -101,18 +101,18 @@
     <div class="col-12">
         <div class="card edit-card admin-panel-card p-4">
             <h5 class="mb-3 fw-bold">
-                {% if article %}<i class="bi bi-pencil-square"></i> {{ _('编辑文章') }}{% else %}<i class="bi bi-plus-circle"></i> {{ _('新建文章') }}{% endif %}
+                {% if article %}<i class="bi bi-pencil-square"></i> {{ _('Edit Article') }}{% else %}<i class="bi bi-plus-circle"></i> {{ _('New Article') }}{% endif %}
             </h5>
             <form method="POST" id="article_form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">{{ _('文章标题') }}</label>
+                    <label class="form-label fw-semibold">{{ _('Article Title') }}</label>
                     <input type="text" name="title" class="form-control" value="{{ article.title if article else '' }}" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">{{ _('所属栏目') }}</label>
+                    <label class="form-label fw-semibold">{{ _('Category') }}</label>
                     <select name="category_id" class="form-select">
-                        <option value="0">{{ _('无分类') }}</option>
+                        <option value="0">{{ _('No Category') }}</option>
                         {% for cat in categories %}
                         <option value="{{ cat.id }}" {% if article and article.category_id == cat.id %}selected{% endif %}>
                             {{ cat.cat_name }} {% if cat.tag_text %}#{{ cat.tag_text }}{% endif %}
@@ -122,16 +122,16 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">
-                        {{ _('正文内容（Markdown 编辑器 — 使用') }} <code>```{{ _('语言') }}</code> {{ _('插入代码块）') }}
+                        {{ _('Content (Markdown editor — use') }} <code>```{{ _('language') }}</code> {{ _('to insert code blocks)') }}
                     </label>
                     <div style="position: relative;">
                         <textarea id="rich_content" name="content" rows="10" class="form-control">{{ article.content if article else '' }}</textarea>
                         <div class="upload-btn">
-                            <button type="button" id="upload_md_btn">📄 {{ _('上传 Markdown') }}</button>
+                            <button type="button" id="upload_md_btn">📄 {{ _('Upload Markdown') }}</button>
                             <input type="file" id="md_upload_input" accept=".md,.markdown,text/markdown,text/x-markdown,text/plain" style="display:none;">
-                            <button type="button" id="upload_image_btn" data-upload-url="{{ url_for('admin.upload_image') }}">📷 {{ _('上传图片') }}</button>
+                            <button type="button" id="upload_image_btn" data-upload-url="{{ url_for('admin.upload_image') }}">📷 {{ _('Upload Image') }}</button>
                             <input type="file" id="image_upload_input" accept="image/jpeg,image/png,image/gif" style="display:none;">
-                            <button type="button" id="insert_media_btn">🎵/🎬 {{ _('插入媒体') }}</button>
+                            <button type="button" id="insert_media_btn">🎵/🎬 {{ _('Insert Media') }}</button>
                         </div>
                     </div>
                 </div>
@@ -139,80 +139,80 @@
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label class="form-label fw-semibold">{{ _('SEO 描述（留空自动生成）') }}</label>
+                    <label class="form-label fw-semibold">{{ _('SEO Description (auto-generated if empty)') }}</label>
                     <input type="text" name="seo_description" class="form-control" maxlength="300"
                            value="{{ article.seo_description if article else '' }}"
-                           placeholder="{{ _('用于搜索引擎摘要，留空则自动从正文生成') }}">
-                    <div class="form-text">{{ _('建议 160 字以内') }}</div>
+                           placeholder="{{ _('Used as the search engine summary; auto-generated from the content if empty') }}">
+                    <div class="form-text">{{ _('Recommended within 160 characters') }}</div>
                 </div>
                 <div class="mb-4">
-                    <label class="form-label fw-semibold">{{ _('SEO 关键词（留空自动生成）') }}</label>
+                    <label class="form-label fw-semibold">{{ _('SEO Keywords (auto-generated if empty)') }}</label>
                     <input type="text" name="seo_keywords" class="form-control" maxlength="300"
                            value="{{ article.seo_keywords if article else '' }}"
-                           placeholder="{{ _('逗号分隔，留空则从栏目/标题自动生成') }}">
+                           placeholder="{{ _('Comma-separated; auto-generated from category/title if empty') }}">
                 </div>
                 <div class="mb-4">
-                    <label class="form-label fw-semibold">{{ _('保存方式') }}</label>
+                    <label class="form-label fw-semibold">{{ _('Save As') }}</label>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="status" value="draft" id="draft"
                             {% if not article or article.status == 'draft' %}checked{% endif %}>
-                        <label class="form-check-label" for="draft">{{ _('存入草稿（仅后台可见）') }}</label>
+                        <label class="form-check-label" for="draft">{{ _('Save as draft (admin only)') }}</label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="status" value="publish" id="pub"
                             {% if article and article.status == 'publish' %}checked{% endif %}>
-                        <label class="form-check-label" for="pub">{{ _('公开发布（所有人可见）') }}</label>
+                        <label class="form-check-label" for="pub">{{ _('Publish publicly (visible to everyone)') }}</label>
                     </div>
                 </div>
                 <div class="d-flex align-items-center gap-2 mb-3 text-muted small" id="auto-save-status" aria-live="polite" data-auto-save="auto-save">
                     <i class="bi bi-cloud-arrow-up"></i>
-                    <span>{{ _('自动保存草稿已启用') }} (auto-save)</span>
+                    <span>{{ _('Auto-save draft enabled') }} (auto-save)</span>
                 </div>
                 <div class="d-flex gap-3">
-                    <button type="submit" class="btn btn-success flex-grow-1 py-1">{{ _('提交保存') }}</button>
-                    <a href="{{ url_for('blog.index') }}" class="btn btn-secondary flex-grow-1 py-1 text-center text-decoration-none">{{ _('取消') }}</a>
+                    <button type="submit" class="btn btn-success flex-grow-1 py-1">{{ _('Submit') }}</button>
+                    <a href="{{ url_for('blog.index') }}" class="btn btn-secondary flex-grow-1 py-1 text-center text-decoration-none">{{ _('Cancel') }}</a>
                 </div>
             </form>
         </div>
     </div>
 </div>
 <div id="edit-i18n" class="d-none"
-    data-md-placeholder='{{ _('使用 Markdown 书写…') | e }}'
-    data-md-hint='{{ _('**加粗** *斜体* [链接](url) ![图片](url)') | e }}'
-    data-img-type-error='{{ _('仅支持 jpg/jpeg/png/gif 格式的图片') | e }}'
-    data-img-size-error='{{ _('图片大小不能超过 10MB') | e }}'
-    data-uploading='{{ _('上传中...') | e }}'
-    data-upload-failed='{{ _('上传失败：') | e }}'
-    data-unknown-error='{{ _('未知错误') | e }}'
-    data-server-error='{{ _('上传失败：服务器返回异常') | e }}'
-    data-network-error='{{ _('上传失败：网络错误') | e }}'
-    data-md-type-error='{{ _('仅支持 .md / .markdown 格式的 Markdown 文件') | e }}'
-    data-md-size-error='{{ _('Markdown 文件大小不能超过 2MB') | e }}'
-    data-md-overwrite='{{ _('导入 Markdown 文件将覆盖当前正文，是否继续？') | e }}'
-    data-md-read-error='{{ _('读取 Markdown 文件失败，请检查文件编码（建议 UTF-8）') | e }}'
-    data-loading='{{ _('加载中…') | e }}'
-    data-image-alt='{{ _('图片') | e }}'
-    data-media-title='{{ _('插入媒体') | e }}'
-    data-media-type='{{ _('媒体类型') | e }}'
-    data-media-audio='{{ _('音频') | e }}'
-    data-media-video='{{ _('视频') | e }}'
-    data-media-url='{{ _('媒体链接') | e }}'
-    data-media-cancel='{{ _('取消') | e }}'
-    data-media-confirm='{{ _('确认插入') | e }}'
+    data-md-placeholder='{{ _('Write with Markdown…') | e }}'
+    data-md-hint='{{ _('**Bold** *Italic* [Link](url) ![Image](url)') | e }}'
+    data-img-type-error='{{ _('Only jpg/jpeg/png/gif images are supported') | e }}'
+    data-img-size-error='{{ _('Image size cannot exceed 10MB') | e }}'
+    data-uploading='{{ _('Uploading...') | e }}'
+    data-upload-failed='{{ _('Upload failed: ') | e }}'
+    data-unknown-error='{{ _('Unknown error') | e }}'
+    data-server-error='{{ _('Upload failed: server returned an invalid response') | e }}'
+    data-network-error='{{ _('Upload failed: network error') | e }}'
+    data-md-type-error='{{ _('Only .md / .markdown files are supported') | e }}'
+    data-md-size-error='{{ _('Markdown file size cannot exceed 2MB') | e }}'
+    data-md-overwrite='{{ _('Importing the Markdown file will overwrite the current content. Continue?') | e }}'
+    data-md-read-error='{{ _('Failed to read the Markdown file, please check the encoding (UTF-8 recommended)') | e }}'
+    data-loading='{{ _('Loading…') | e }}'
+    data-image-alt='{{ _('Image') | e }}'
+    data-media-title='{{ _('Insert Media') | e }}'
+    data-media-type='{{ _('Media Type') | e }}'
+    data-media-audio='{{ _('Audio') | e }}'
+    data-media-video='{{ _('Video') | e }}'
+    data-media-url='{{ _('Media URL') | e }}'
+    data-media-cancel='{{ _('Cancel') | e }}'
+    data-media-confirm='{{ _('Insert') | e }}'
 ></div>
 <div class="modal fade draft-restore-modal" id="draftRestoreModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0">
-                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-file-earmark-text text-primary"></i> {{ _('恢复草稿') }}</h6>
+                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-file-earmark-text text-primary"></i> {{ _('Restore Draft') }}</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body py-3">
-                <p class="mb-0 text-secondary">{{ _('检测到未保存草稿，是否恢复？') }}</p>
+                <p class="mb-0 text-secondary">{{ _('An unsaved draft was detected, restore it?') }}</p>
             </div>
             <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{{ _('取消') }}</button>
-                <button type="button" class="btn btn-sm btn-primary" id="confirmRestoreDraft">{{ _('恢复草稿') }}</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{{ _('Cancel') }}</button>
+                <button type="button" class="btn btn-sm btn-primary" id="confirmRestoreDraft">{{ _('Restore Draft') }}</button>
             </div>
         </div>
     </div>
@@ -342,12 +342,12 @@ function saveDraft() {
         updatedAt: Date.now()
     };
     localStorage.setItem(draftKey, JSON.stringify(data));
-    updateAutoSaveStatus('{{ _('自动保存草稿已保存') }}');
+    updateAutoSaveStatus('{{ _('Draft auto-saved') }}');
 }
 
 let blogDraftTimer = null;
 easyMDE.codemirror.on('change', function() {
-    updateAutoSaveStatus('{{ _('自动保存草稿中...') }}');
+    updateAutoSaveStatus('{{ _('Auto-saving draft...') }}');
     clearTimeout(blogDraftTimer);
     blogDraftTimer = setTimeout(saveDraft, 1200);
 });
@@ -377,7 +377,7 @@ function restoreDraftFromStorage() {
             const radio = document.querySelector('input[name="status"][value="' + draft.status + '"]');
             if (radio) radio.checked = true;
         }
-        updateAutoSaveStatus('{{ _('草稿已恢复') }}');
+        updateAutoSaveStatus('{{ _('Draft restored') }}');
     } catch (e) {
         localStorage.removeItem(draftKey);
     }
