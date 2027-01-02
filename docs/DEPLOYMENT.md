@@ -174,7 +174,7 @@ mysql -uroot -p < MySQL/init.sql
 
 | Field | Length | Reason |
 |-------|--------|--------|
-| `admin.password` | VARCHAR(255) | Werkzeug 3.x pbkdf2:sha256:600000 hash ~102 chars |
+| `admin.password` | VARCHAR(255) | ~~Werkzeug 3.x pbkdf2:sha256:600000 hash ~102 chars~~ Werkzeug 3.x scrypt hash ~162 chars |
 | `banner.img_path` | VARCHAR(500) | Upload path includes UUID + secure_filename |
 | `article.content` | MEDIUMTEXT | Article body; TEXT is only 64KB, MEDIUMTEXT is 16MB |
 | `article.title` | VARCHAR(500) | Long-title compatibility |
@@ -255,6 +255,7 @@ Variables in `.env.docker` fall into three groups (**only the two MySQL password
 | Recommended for public | `BLOG_CANONICAL_URL` / `BLOG_TRUSTED_HOSTS` | Your real domain; prevents Host header injection |
 | Optional | `BLOG_DB_TYPE` | Defaults to `mysql`; set `sqlite` to run without the db service |
 | Optional | `BLOG_INIT_ADMIN_PWD` | Empty = create the admin via the `/admin/setup` wizard; a password auto-creates it on first boot (once only) |
+| Optional | `BLOG_SETUP_TOKEN` | Web-setup admission token: in production `/admin/setup` without a token redirects to the URL with the token, and a wrong token returns 403; when empty the web wizard is disabled and `flask create-admin` must be used |
 | Optional | `BLOG_COOKIE_SECURE` | Defaults to `false` (bundled nginx is plain HTTP); set `true` after enabling HTTPS |
 | Optional | `WEB_PORT` | Host-side port for direct web access, default `5000`, bound to `127.0.0.1` only |
 
@@ -370,7 +371,7 @@ Rootless notes:
 - `podman compose` plugin support for profiles and `--env-file` varies by version. If those options are unsupported, install `podman-compose` and use `podman-compose --env-file .env.docker --profile full up -d`, or create a local compose file copy with the chosen services and environment values.
 - The default compose port mapping binds only `127.0.0.1`, so rootless startup does not expose the app publicly.
 
-#### 2.6.9 First-Deployment Checklist
+#### ~~2.6.9~~ 2.6.8 First-Deployment Checklist
 
 | Check | Command | Expected |
 |-------|---------|----------|
@@ -382,7 +383,7 @@ Rootless notes:
 | Admin account | After creating the admin via `/admin/setup` in the browser: `docker exec -i microblog-db mysql -uroot -p<PASSWORD> microblog -e "SELECT count(*) FROM admin"` | `count(*) >= 1` (0 before setup is expected) |
 | Firewall | `sudo ufw status` | Only 80/443 allowed; 5000/3306 not exposed publicly |
 
-#### 2.6.10 Reverse Proxy Domain & HTTPS
+#### ~~2.6.10~~ 2.6.9 Reverse Proxy Domain & HTTPS
 
 The complete HTTPS configuration is **already written and commented out** in [nginx/nginx.conf](../nginx/nginx.conf) and docker-compose.yml — just uncomment, no hand-writing required:
 
@@ -454,6 +455,8 @@ Maintenance mode (HTTP 503) in manual mode:
 - Maintenance mode **clears itself** once the migration completes — **no restart needed**: the gate re-checks pending migrations on every request, so any worker reaching any entry point (this worker's admin page, another worker, or the CLI) releases everyone
 
 > **Why maintenance mode exists**: during a structural upgrade the old code may be unable to read the new schema (and vice versa), and even logging in can fail. That is why the three tables used by the login path (`admin`, `login_attempt`, `rate_limit`) **keep their structure across versions**, and the upgrade page reads no business table at all — the "log in → migrate" path therefore works whatever state the database is in.
+
+**Restore isolation (since v1.4.1)**: if a MySQL restore fails and the automatic rollback to the pre-restore snapshot also fails, the site enters restore isolation (HTTP 503) and writes a marker file so the state survives process restarts. Only static files, `/healthz`, uploaded files, admin login/logout and the backup/restore entry points (`/admin/backup`, `/admin/backup/restore/<name>`) remain reachable; sign in and run the restore again (or restore the snapshot manually) to clear the marker.
 
 **SQLite upgrade note for existing deployments (since v1.4.1)**: the default database filename changed from `data/blog.db` to `data/microblog.db`.
 When upgrading an existing deployment, do one of the following — otherwise the app will point at a brand-new empty database:

@@ -13,9 +13,14 @@ MicroBlog/
 ├── app.env.example                # Bare-metal env vars template (app side; runtime file: app.env)
 ├── .env.docker.example            # Docker Compose vars template
 ├── config.py                      # Config (secret key / db type / debug / i18n)
+├── babel.cfg                      # Babel extraction configuration
 ├── requirements.txt               # Python dependencies
 ├── pytest.ini                     # pytest configuration
+├── ruff.toml / mypy.ini           # Lint / type-check configuration
 ├── data/                          # SQLite database directory (auto-created)
+├── uploads/                       # Uploaded images (banner / image)
+│   ├── banner/
+│   └── image/
 ├── nginx/
 │   └── nginx.conf                 # Nginx reverse proxy config (for Docker)
 ├── MySQL/
@@ -33,32 +38,41 @@ MicroBlog/
 │   ├── utils.py                   # HTML sanitization, text extraction, image processing, path utils
 │   ├── timeutil.py                # UTC time format, legacy conversion, time zone list
 │   ├── settings.py                # System settings lookup and runtime config overrides
+│   ├── crypto.py                  # Fernet encryption for sensitive fields
+│   ├── mail.py                    # SMTP mail sending
+│   ├── observability.py           # Structured logging / request tracing
 │   ├── blog/                      # Blog module (browse/publish/edit/delete)
 │   │   ├── routes.py              # Routes
 │   │   └── queries.py             # ORM query layer
 │   ├── admin/                     # Admin module (login/password/site settings/image upload)
+│   │   └── routes.py
 │   ├── banner/                    # Banner module (manage/upload)
-│   │   ├── routes.py
-│   │   └── queries.py
+│   │   └── routes.py
 │   ├── comment/                   # Comment & like module
+│   │   └── routes.py
 │   └── main/                      # General routes (language switch/robots.txt)
+│       └── routes.py
 ├── templates/                     # Jinja2 templates
-│   ├── base.html                  # Common layout (navbar/footer/background layer/theme switcher/i18n dropdown)
+│   ├── base.html                  # Common layout (navbar/footer/background layer/theme switcher/i18n toggle)
 │   ├── error.html                 # Generic error page (404/500 etc.)
 │   ├── blog/                      # Index/detail/edit/drafts
 │   ├── admin/                     # Login/password/site settings
 │   └── banner/                    # Banner management
 └── static/
     ├── favicon.ico
-    ├── banner/                    # Uploaded banner images (.gitkeep placeholder)
-    ├── uploads/                   # Uploaded article images (.gitkeep placeholder)
     ├── css/
     │   └── themes.css             # Background library + glassmorphism UI + style switcher
     ├── js/
-    │   └── theme-switcher.js      # Background style switching (localStorage persistence)
+    │   ├── theme-switcher.js      # Background style switching (localStorage persistence)
+    │   ├── cursor-effect.js
+    │   ├── flash-toast.js
+    │   ├── lang-toggle.js         # One-click language toggle (POST + CSRF)
+    │   └── local-time.js
     ├── backgrounds/               # Built-in background image library (12 HD images)
-    └── lib/                       # Local third-party libs (9 files, listed in the README dependency table)
+    └── lib/                       # Local third-party libs (10 JS/CSS files + fonts, listed in the README dependency table)
 ```
+
+Removed or moved: ~~`app/banner/queries.py`~~ (deleted), ~~`static/banner/`~~ and ~~`static/uploads/`~~ → root `uploads/banner/` and `uploads/image/`, ~~9 files~~ in `static/lib/` → 10 JS/CSS files, ~~i18n dropdown~~ → one-click toggle button.
 
 For how to run and configure the application, see the [README](../README.md) and the [Deployment Guide](DEPLOYMENT.md).
 

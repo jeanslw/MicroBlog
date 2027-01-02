@@ -25,7 +25,7 @@ assignees: []
 ## 环境信息
 - 操作系统：[如 Windows、macOS、Linux]
 - 浏览器：[如 Chrome、Safari]（如适用）
-- 版本：[如 v1.5.0]
+- 版本：[如 v1.4.2]
 - 其他相关环境信息
 
 ## 补充说明

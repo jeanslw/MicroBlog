@@ -6,7 +6,7 @@ For **administrators of a self-hosted MicroBlog**: where the admin panel lives, 
 - Error messages: see [FAQ](FAQ.md);
 - Code structure for developers: see [Project Architecture](ARCHITECTURE.md).
 
-> This guide describes the **admin UI**. Every write goes through a validated form with a CSRF token; the UI language follows `BLOG_LOCALE` and the language switcher in the header.
+> This guide describes the **admin UI**. Every write goes through a validated form with a CSRF token; the UI language follows ~~`BLOG_LOCALE`~~ the session preference and the one-click language toggle in the header (`/set_lang/<lang>`, POST + CSRF).
 
 ---
 
@@ -17,12 +17,12 @@ For **administrators of a self-hosted MicroBlog**: where the admin panel lives, 
 | Sign in | `/admin/login` (or "Admin" in the site header) |
 | Create the first administrator | With no admin in the database, any admin URL redirects to `/admin/setup` |
 | Change site name / logo / background / category style / comments | Admin "Site Settings" (`/admin/site_setting`; the panel home `/admin/panel` is the same form) |
-| Write an article / manage drafts | Admin "Articles → New Article / Drafts / Article List" |
+| Write an article / manage drafts | Admin "~~Articles~~ Article Management → New Article / Drafts / Article List" |
 | Moderate comments & replies | "Article List → Comments (per article)" |
 | Create / rename / delete categories | **Front-end** sidebar "Categories" (visible once you are signed in) |
-| Manage banners | Admin "Banners → Banner List" (`/banner/`) |
+| Manage banners | Admin "~~Banners~~ Banner Management → Banner List" (`/banner/`) |
 | Edit the "About" page | Admin "About Me" (`/admin/about_setting`) |
-| Change password / system settings / login history | Admin "Account → Change Password / Login History", "Site Settings → System Settings" |
+| Change password / system settings / login history | Admin "~~Account~~ Account Security → Change Password / Login History", "~~Site Settings~~ Settings → System Settings" |
 | Back up, download or restore the database | Admin "Operations & Security → Database Backup" (`/admin/backup`) |
 | Migrate the database after an upgrade, check versions | Admin "Operations & Security → Migrate Database" (`/admin/migrate`) |
 | The site suddenly returns 503 "maintenance" | See [§9 Upgrading and Schema Migrations](#9-upgrading-and-schema-migrations) |
@@ -36,7 +36,7 @@ For **administrators of a self-hosted MicroBlog**: where the admin panel lives, 
 When the `admin` table is empty, `/admin/login`, `/admin/panel` and friends **redirect** to `/admin/setup`:
 
 - Fill in username, email (optional, used for password recovery — can be added later) and password (6–128 chars) twice;
-- Submitting creates the administrator and redirects you to the sign-in page.
+- Submitting creates the administrator, ~~redirects you to the sign-in page~~ signs you in and redirects you to `/admin/panel`.
 
 > **Production admission**: with `BLOG_SETUP_TOKEN` configured, visiting `/admin/setup` without a token redirects to the URL with the token; a wrong token returns 403. When the token is empty the web wizard is **disabled** in production and the command-line / environment method below must be used. Remove the token after setup.
 
@@ -62,14 +62,15 @@ flask create-admin
 
 - Counted per **IP + username**; after **5** consecutive failures the pair is locked for **5 minutes**; while locked, sign-in returns `429` together with the remaining seconds.
 - The counter is persisted in the `login_attempt` table (shared across workers, survives restarts) and is **cleared on a successful sign-in**.
-- Login records: Admin "Account → Login History" lists the last 50 sign-ins (username / IP / date / result), recording both successes and failures; the lockout counter still lives in the `login_attempt` table.
+- The sign-in endpoint is additionally rate-limited per IP: **20 requests / 5 minutes** (fixed window).
+- Login records: Admin "Account Security → Login History" lists the last 50 sign-ins (username / IP / date / result), recording both successes and failures; the lockout counter still lives in the `login_attempt` table.
 - If you locked yourself out, wait 5 minutes, or clear the matching rows yourself (`DELETE FROM login_attempt`).
 
 ### 2.4 Forgot password (email recovery)
 
 1. On `/admin/forgot`, enter **username + bound email** (both must match the stored record);
 2. The app sends an email containing a one-time token; the link points to `/admin/reset/<token>`;
-3. The token is valid for **30 minutes** (`BLOG_RESET_TOKEN_MAX_AGE`) and **expires immediately once the password changes** (the payload is bound to the current password hash, so it is inherently single-use).
+3. The token is valid for **30 minutes** (`BLOG_RESET_TOKEN_MAX_AGE`) and **expires immediately once the password changes** (~~the payload is bound to the current password hash~~ the payload is bound to `Admin.token_version`, which increments on every password change, so it is inherently single-use).
 
 Security behaviour worth knowing when debugging:
 
@@ -79,27 +80,27 @@ Security behaviour worth knowing when debugging:
 
 ### 2.5 Change password
 
-Admin "Account → Change Password"; the current password is required and the new one must be 6–128 characters. A successful change **signs you out everywhere** (other devices' sessions are invalidated too) — sign in again with the new password.
+Admin "~~Account~~ Account Security → Change Password"; the current password is required and the new one must be 6–128 characters. A successful change **signs you out everywhere** (other devices' sessions are invalidated too) — sign in again with the new password.
 
 ---
 
 ## 3. Admin Menu Overview
 
-The sidebar (a drawer on narrow screens) has four groups:
+The sidebar (a drawer on narrow screens) has ~~four~~ five groups:
 
 | Group | Item | URL | Purpose |
 |-------|------|-----|---------|
-| (top) | Site Settings | `/admin/site_setting` | Site name, logo, background, category style, comment switch; `/admin/panel` is the same form |
-| (top) | About Me | `/admin/about_setting` | Content of the front-end "About" page |
-| (top) | System Settings | `/admin/system_setting` | Time zone, browser time zone switch, runtime options, admin mailbox and SMTP |
-| Articles | Drafts | `/drafts` | Unpublished articles |
-| Articles | New Article | `/article/new` | Markdown editor |
-| Articles | Article List | `/article/manage` | Pin / edit / withdraw / delete published articles + comment moderation entry |
-| Banners | Banner List | `/banner/` | Add, edit, withdraw/enable, delete |
-| Banners | New Banner | `/banner/new` (dedicated page) | Upload image + title / link / description / sort weight |
-| Account | Change Password | `/admin/change_pwd` | Change the login password |
-| Account | Login History | `/admin/login_history` | Last 50 sign-ins (username / IP / date / result) |
-| Account | Sign out | `/admin/logout` | POST sign-out |
+| ~~(top)~~ Settings | Site Settings | `/admin/site_setting` | Site name, logo, background, category style, comment switch; `/admin/panel` is the same form |
+| ~~(top)~~ Settings | About Me | `/admin/about_setting` | Content of the front-end "About" page |
+| ~~(top)~~ Settings | System Settings | `/admin/system_setting` | Time zone, browser time zone switch, runtime options, admin mailbox and SMTP |
+| ~~Articles~~ Article Management | Drafts | `/drafts` | Unpublished articles |
+| ~~Articles~~ Article Management | New Article | `/article/new` | Markdown editor |
+| ~~Articles~~ Article Management | Article List | `/article/manage` | Pin / edit / withdraw / delete published articles + comment moderation entry |
+| ~~Banners~~ Banner Management | Banner List | `/banner/` | Add, edit, withdraw/enable, delete |
+| ~~Banners~~ Banner Management | New Banner | `/banner/new` (dedicated page) | Upload image + title / link / description / sort weight |
+| ~~Account~~ Account Security | Change Password | `/admin/change_pwd` | Change the login password |
+| ~~Account~~ Account Security | Login History | `/admin/login_history` | Last 50 sign-ins (username / IP / date / result) |
+| ~~Account~~ Account Security | Sign out | `/admin/logout` | POST sign-out |
 | Operations & Security | Database Backup | `/admin/backup` | Back up now / download / restore / delete |
 | Operations & Security | Migrate Database | `/admin/migrate` | Version status, run migration, migration history |
 
@@ -155,7 +156,7 @@ Data lives in the single-row `about_profile` table.
 
 ### 6.1 New / edit article
 
-Admin "Articles → New Article" (`/article/new`); editing starts from the article list or drafts:
+Admin "~~Articles~~ Article Management → New Article" (`/article/new`); editing starts from the article list or drafts:
 
 | Field | Notes |
 |-------|-------|
@@ -174,7 +175,7 @@ Admin "Articles → New Article" (`/article/new`); editing starts from the artic
 
 ### 6.2 Article list
 
-Admin "Articles → Article List" (`/article/manage`):
+Admin "~~Articles~~ Article Management → Article List" (`/article/manage`):
 
 - Columns: title, category, updated at, comment count, actions;
 - Actions:
@@ -186,7 +187,7 @@ Admin "Articles → Article List" (`/article/manage`):
 
 ### 6.3 Drafts
 
-Admin "Articles → Drafts" (`/drafts`) lists every unpublished article; you can edit or delete them (deletion asks for confirmation). Drafts are invisible to visitors and search engines.
+Admin "~~Articles~~ Article Management → Drafts" (`/drafts`) lists every unpublished article; you can edit or delete them (deletion asks for confirmation). Drafts are invisible to visitors and search engines.
 
 ### 6.4 Comments and replies
 
@@ -214,7 +215,7 @@ Category management lives in the **front-end right sidebar** (home, list and art
 
 ## 7. Banner Management
 
-Admin "Banners → Banner List" (`/banner/`), also reachable from the home-page carousel:
+Admin "~~Banners~~ Banner Management → Banner List" (`/banner/`), also reachable from the home-page carousel:
 
 | Field | Notes |
 |-------|-------|
@@ -259,7 +260,9 @@ Columns and actions:
 
 > **Restore is destructive**: it **overwrites all current data** with the backup and cannot be undone. The UI warns you and asks you to back up first; the app also **takes an automatic backup of the current data** before restoring. Do not use the admin panel or write data while a restore runs (in-process + cross-process file locks guard against concurrency).
 >
-> **SQLite caveat**: after a restore you **must restart the service** (gunicorn/uwsgi), otherwise other workers may still hold the old database file.
+> **SQLite caveat**: after a restore the app **~~must restart the service~~ requests a graceful gunicorn worker reload (SIGHUP)** on POSIX when atomic replacement succeeds, so other workers reopen the database. A manual restart is only prompted when atomic replacement was not used and worker recycling could not be triggered (for example on Windows or non-gunicorn servers).
+>
+> **Restore isolation (since v1.4.1)**: if a MySQL restore fails and the automatic rollback to the pre-restore snapshot also fails, the site enters 503 restore isolation (marker survives restarts). Only static files, `/healthz`, uploaded files, admin login/logout and `/admin/backup` (plus the restore entry) remain reachable; sign in and run the restore again to clear the marker.
 
 ### 8.3 CLI fallback
 

@@ -42,11 +42,12 @@ If you plan to implement a major feature or refactor, please **discuss it in an 
 
 ### 3. Write Code
 - **Coding Style**: Python code must follow **PEP 8** and pass **ruff** checks. Run `ruff check app config.py run.py tests` before submitting. Always run it from the repository root: the rule set lives in the committed `ruff.toml` (E/F/I/UP/B/SIM/C4/RUF, line length 120). Without that file ruff silently falls back to its much broader built-in default rules (400+), which is why an unconfigured `ruff check` reports unrelated errors.
-- **Testing**: Write appropriate tests for new features or fixes in `tests/`. Make sure all existing tests pass: `pytest` (368+ tests).
+- **Type checking**: Python code must pass **mypy**, configured in the repo-root `mypy.ini`. Run `mypy` (no arguments) from the repository root so the file is discovered. Keep `mypy.ini` comments pure ASCII: mypy reads it via `configparser`, which decodes with the local encoding on zh-CN Windows (GBK), so Chinese comments cause `UnicodeDecodeError`. `ruff.toml` is not affected — Ruff always reads it as UTF-8.
+- **Testing**: Write appropriate tests for new features or fixes in `tests/`. Make sure all existing tests pass: `pytest` (~~368+~~ 443 tests).
 - **Frontend**: Templates live in `templates/`, static assets in `static/`. New JS/CSS should be localized (no CDN) and follow the existing glassmorphism theme system (`static/css/themes.css`, `static/js/theme-switcher.js`).
 - **Documentation**: Your contribution must include or update relevant documentation. This includes:
     - Updating usage instructions in `README.md` / `README_ZH-CN.md`.
-    - If you add new UI strings, update `messages.pot` and the `.po` files under `translations/`.
+    - If you add new UI strings, update ~~`messages.pot`~~ `translations/messages.pot` and the `.po` files under `translations/`.
     - If new configuration items are introduced, update `app.env.example` and the [Admin Guide](docs/ADMIN_GUIDE.md).
 
 ### 4. Commit Message

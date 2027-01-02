@@ -2,7 +2,7 @@
 
 基于 Flask 3.1 框架，功能包括：文章发布与管理、Markdown文档上传、支持代码高亮与图片上传、评论与点赞、文章分类、Banner 轮播、中英双语 i18n。
 整体 UI 采用玻璃拟态透明风格，搭配动态炫酷背景（极光 / 星空 / 流光 / 气泡 / 经典），右下角悬浮调色盘按钮一键自由切换风格，选择记忆在 localStorage 中。
-全部静态资源本地加载，支持 SQLite 与 MySQL，内置 301 项自动化测试。
+全部静态资源本地加载，支持 SQLite 与 MySQL，内置 ~~301 项~~ 443 项自动化测试。
 
 [![Releases](https://img.shields.io/github/v/release/jeanslw/MicroBlog?style=flat-square&label=Release)](https://github.com/jeanslw/MicroBlog/releases/latest)
 [![CI Pipeline](https://github.com/jeanslw/MicroBlog/actions/workflows/ci.yml/badge.svg)](https://github.com/jeanslw/MicroBlog/actions/workflows/ci.yml)
@@ -24,7 +24,7 @@
 
 | 模块 | 功能 |
 |------|------|
-| 文章管理 | Markdown 编辑器/Markdow文章上传、代码高亮（Prism），草稿/发布状态管理 |
+| 文章管理 | Markdown 编辑器/Markdown 文档上传、代码高亮（Prism），草稿/发布状态管理 |
 | 评论互动 | 文章评论、回复、IP 防刷点赞 |
 | 分类导航 | 文章栏目分类、侧边栏分类筛选 |
 | RSS 订阅 | RSS 2.0/Atom 订阅 |
@@ -34,7 +34,7 @@
 | UI 主题 | 玻璃拟态透明 UI，内置 12 张 1920x1080 高清背景图库，右下角调色盘一键切换；后台可上传或填 URL 自定义背景；localStorage 记忆选择 |
 | 安全 | CSRF 保护、HTML 净化防 XSS（nh3）、登录防暴力破解、邮箱找回密码、安全 Session、图片解压炸弹防护 |
 | 数据库 | SQLAlchemy ORM，SQLite / MySQL 无缝切换 |
-| 测试 | pytest 301 项测试，覆盖认证/博客/评论/安全/i18n 等模块 |
+| 测试 | pytest ~~301 项~~ 443 项测试，覆盖认证/博客/评论/安全/i18n 等模块 |
 
 ## 2. 环境要求
 
@@ -179,18 +179,18 @@ waitress-serve --listen=127.0.0.1:5000 wsgi:application
 | 草稿箱 | `/drafts` | 需登录，管理草稿 |
 | 文章列表 | `/article/manage` | 需登录，撤回/删除已发布文章，带评论管理入口 |
 | 评论管理 | `/comment/manage/<文章 ID>` | 需登录，删除文章下的评论与回复 |
-| 站点设置 | `/admin/site_setting` | 需登录，修改站点名称 |
+| 站点设置 | `/admin/site_setting` | 需登录，~~修改站点名称~~ 修改站点名称、Logo、背景、栏目样式、评论开关与订阅源开关 |
 | 修改密码 | `/admin/change_pwd` | 需登录 |
 | 找回密码 | `/admin/forgot` | 输入用户名 + 绑定邮箱，匹配后发送重置邮件（有频率限制） |
 | 重置密码 | `/admin/reset/<token>` | 通过邮件链接设置新密码（链接 30 分钟内有效） |
 | 系统设置 | `/admin/system_setting` | 需登录，配置时区、运行时参数、管理员邮箱与 SMTP |
 | 登录历史 | `/admin/login_history` | 需登录，查看每次登录的用户名、IP、日期与结果 |
-| 轮播图管理 | `/banner/list` | 需登录，管理 Banner |
-| 语言切换 | `/set_lang/zh_CN` 或 `/set_lang/en` | 切换中/英文 |
+| 轮播图管理 | ~~`/banner/list`~~ `/banner/` | 需登录，管理 Banner |
+| 语言切换 | `/set_lang/zh_CN` 或 `/set_lang/en`（POST） | ~~切换中/英文~~ 一键切换中/英文（POST + CSRF） |
 
 **首次登录步骤（二选一）：**
 
-- 方式一（推荐）：不预设密码，启动服务后访问 `http://your-server/admin/login`，检测到无管理员时会自动跳转 `/admin/setup` 引导页，在页面上创建账号
+- 方式一（推荐）：不预设密码，启动服务后访问 `http://your-server/admin/login`，检测到无管理员时~~会自动跳转~~ 开发环境下会自动跳转 `/admin/setup` 引导页，在页面上创建账号；生产环境须配置 `BLOG_SETUP_TOKEN` 才能使用网页安装，否则 `/admin/setup` 返回 403，需改用 `flask create-admin` 建号
 - 方式二：在 `app.env` / `.env.docker` 设置 `BLOG_INIT_ADMIN_PWD`，首次启动自动创建，用 `admin` / 你设置的密码登录
 
 **登录后立即在「改密码」页面修改为强密码。**
@@ -207,7 +207,7 @@ waitress-serve --listen=127.0.0.1:5000 wsgi:application
 
 - 支持中文（zh_CN）和英文（en）双语
 - **语言选择**：优先跟随浏览器 `Accept-Language`，无语言偏好时默认英文
-- **手动切换**：导航栏右侧下拉框，切换后记入 session，后续访问保持选择
+- **手动切换**：~~导航栏右侧下拉框~~ 导航栏右侧一键切换按钮，切换后记入 session，后续访问保持选择
 - 翻译文件位于 `translations/` 目录，使用 Flask-Babel 管理
 - 修改翻译后需重新编译：`pybabel compile -d translations`
 
@@ -225,7 +225,7 @@ pytest tests/test_i18n.py
 pytest --cov=app
 ```
 
-测试覆盖 301 项，包括：认证与防暴力、文章 CRUD、评论与点赞、Banner 管理、健康检查与 MySQL 就绪等待、安全（XSS 净化/CSRF/Host 白名单/路径校验）、i18n 语言切换、结构化日志与请求链路追踪、数据模型等。
+测试覆盖 ~~301 项~~ 443 项，包括：认证与防暴力、文章 CRUD、评论与点赞、Banner 管理、健康检查与 MySQL 就绪等待、安全（XSS 净化/CSRF/Host 白名单/路径校验）、i18n 语言切换、结构化日志与请求链路追踪、数据模型等。
 
 ## 8. 安全特性
 
@@ -233,7 +233,7 @@ pytest --cov=app
 |------|------|
 | CSRF 保护 | Flask-WTF 全局 CSRF，所有 POST 表单自动附带 token |
 | XSS 防护 | nh3 白名单净化 HTML（文章内容存储原文，展示时净化） |
-| 密码安全 | Werkzeug pbkdf2:sha256 哈希存储 |
+| 密码安全 | ~~Werkzeug pbkdf2:sha256~~ Werkzeug scrypt 哈希存储（默认） |
 | 登录防暴力 | IP + 用户名维度失败计数，超限锁定 |
 | 找回密码 | 邮箱重置：签名令牌（30 分钟有效、改密后立即失效）、5 分钟 5 次按 IP 限流、统一提示防账号枚举 |
 | 安全 Session | HttpOnly + SameSite=Lax + 生产环境 Secure |

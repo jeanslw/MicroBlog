@@ -2,7 +2,7 @@
 
 Built with Flask 3.1, it features article publishing and management, Markdown uploads, code highlighting, image uploads, comments and likes, article categories, a banner carousel, and bilingual support (Chinese/English). 
 The UI rocks a glassmorphism transparent style with awesome dynamic backgrounds (aurora / starry sky / flowing light / bubbles / classic). There's a floating color palette button at the bottom right to switch styles with one click, and your choice is saved in localStorage. 
-All static resources are loaded locally, it supports SQLite and MySQL, and comes with 301 automated tests built in.
+All static resources are loaded locally, it supports SQLite and MySQL, and comes with ~~301~~ 443 automated tests built in.
 
 [![Releases](https://img.shields.io/github/v/release/jeanslw/MicroBlog?style=flat-square&label=Release)](https://github.com/jeanslw/MicroBlog/releases/latest)
 [![CI Pipeline](https://github.com/jeanslw/MicroBlog/actions/workflows/ci.yml/badge.svg)](https://github.com/jeanslw/MicroBlog/actions/workflows/ci.yml)
@@ -34,7 +34,7 @@ All static resources are loaded locally, it supports SQLite and MySQL, and comes
 | UI Theme | Glassmorphism transparent UI, 12 built-in 1920x1080 HD background images, one-click switch via floating palette; custom background can be uploaded or set by URL in the admin panel; choice remembered in localStorage |
 | Security | CSRF protection, HTML sanitization against XSS (nh3), login brute-force protection, email-based password recovery, secure sessions, image decompression bomb protection |
 | Database | SQLAlchemy ORM, seamless SQLite/MySQL switching |
-| Testing | pytest 301 tests covering auth/blog/comments/security/i18n |
+| Testing | pytest ~~301~~ 443 tests covering auth/blog/comments/security/i18n |
 
 ## 2. Requirements
 
@@ -179,18 +179,18 @@ All JS/CSS files are localized. **No CDN is required after deployment**, fully u
 | Drafts | `/drafts` | Login required, manage drafts |
 | Article List | `/article/manage` | Login required, recall/delete published articles, comment management entry |
 | Comment Management | `/comment/manage/<article id>` | Login required, delete comments/replies under an article |
-| Site Settings | `/admin/site_setting` | Login required, change site name |
+| Site Settings | `/admin/site_setting` | Login required, ~~change site name~~ change site name, logo, background, category style, comment switch and RSS/Atom switches |
 | Change Password | `/admin/change_pwd` | Login required |
 | Forgot Password | `/admin/forgot` | Enter username + bound email; reset link sent by email (rate-limited) |
 | Reset Password | `/admin/reset/<token>` | Set a new password via the email link (token valid 30 minutes) |
 | System Settings | `/admin/system_setting` | Login required, time zone, runtime options, admin mailbox and SMTP |
 | Login History | `/admin/login_history` | Login required, username / IP / date / result for each sign-in |
-| Banner Management | `/banner/list` | Login required, manage banners |
-| Language Switch | `/set_lang/zh_CN` or `/set_lang/en` | Switch Chinese/English |
+| Banner Management | ~~`/banner/list`~~ `/banner/` | Login required, manage banners |
+| Language Switch | `/set_lang/zh_CN` or `/set_lang/en` (POST) | ~~Switch Chinese/English~~ One-click Chinese/English toggle (POST + CSRF) |
 
 **First login (choose one):**
 
-- Option 1 (recommended): leave the password unset. After starting the service, visit `http://your-server/admin/login` — when no admin exists you are redirected to the `/admin/setup` wizard to create the account in the browser.
+- Option 1 (recommended): leave the password unset. After starting the service, visit `http://your-server/admin/login` — when no admin exists ~~you are redirected~~ in development you are redirected to the `/admin/setup` wizard to create the account in the browser. In production, `BLOG_SETUP_TOKEN` must be configured for the web wizard; without it `/admin/setup` returns 403 and `flask create-admin` must be used.
 - Option 2: set `BLOG_INIT_ADMIN_PWD` in `app.env` / `.env.docker`; the admin is auto-created on first startup. Log in with `admin` / the password you set.
 
 **Immediately change to a strong password on the "Change Password" page after logging in.**
@@ -207,7 +207,7 @@ All JS/CSS files are localized. **No CDN is required after deployment**, fully u
 
 - Supports Chinese (zh_CN) and English (en)
 - **Language selection**: follows the browser `Accept-Language` when available, and defaults to English otherwise
-- **Manual switch**: dropdown in the navbar (right side); selection is saved to session and persists across visits
+- **Manual switch**: ~~dropdown~~ one-click toggle button in the navbar (right side); selection is saved to session and persists across visits
 - Translation files are in the `translations/` directory, managed with Flask-Babel
 - After modifying translations, recompile: `pybabel compile -d translations`
 
@@ -225,7 +225,7 @@ pytest tests/test_i18n.py
 pytest --cov=app
 ```
 
-301 tests covering: authentication & brute-force protection, article CRUD, comments & likes, banner management, health checks & MySQL readiness waits, security (XSS sanitization/CSRF/host allowlist/path validation), i18n language switching, structured logging/request tracing, data models, and more.
+~~301~~ 443 tests covering: authentication & brute-force protection, article CRUD, comments & likes, banner management, health checks & MySQL readiness waits, security (XSS sanitization/CSRF/host allowlist/path validation), i18n language switching, structured logging/request tracing, data models, and more.
 
 ## 8. Security Features
 
@@ -233,7 +233,7 @@ pytest --cov=app
 |---------|---------------|
 | CSRF Protection | Flask-WTF global CSRF, all POST forms auto-include token |
 | XSS Prevention | nh3 whitelist HTML sanitization (raw content stored, sanitized on display) |
-| Password Security | Werkzeug pbkdf2:sha256 hash storage |
+| Password Security | ~~Werkzeug pbkdf2:sha256~~ Werkzeug scrypt hash storage (default) |
 | Brute-Force Protection | IP + username failure counting with lockout |
 | Password Recovery | Email-based reset: signed token (30 min TTL, single-use), 5 requests / 5 min rate limit, identical responses prevent account enumeration |
 | Secure Sessions | HttpOnly + SameSite=Lax + Secure (production) |

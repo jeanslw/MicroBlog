@@ -25,7 +25,7 @@ What actually happened? Include full error messages or screenshots if applicable
 ## Environment
 - OS: [e.g., Windows, macOS, Linux]
 - Browser: [e.g., Chrome, Safari] (if applicable)
-- Version: [e.g., v1.5.0]
+- Version: [e.g., v1.4.2]
 - Any other relevant environment details
 
 ## Additional Context

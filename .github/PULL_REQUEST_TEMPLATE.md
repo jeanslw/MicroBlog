@@ -32,7 +32,7 @@ Please ensure the following before requesting review:
 - [ ] I have tested my changes locally and all tests pass
 - [ ] I have added or updated necessary tests
 - [ ] I have updated relevant documentation (e.g., README, API docs)
-- [ ] My code follows the project's coding standards (e.g., ESLint, Prettier)
+- [ ] My code follows the project's coding standards (ruff, mypy, pytest)
 - [ ] I have linked related issues
 
 ---

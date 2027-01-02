@@ -6,9 +6,11 @@ This project is maintained by an individual with limited resources, so security 
 
 | Version | Supported |
 | ------- | --------- |
-| v1.4.0 | ✅ Currently supported, will receive security updates |
-| v1.3.6 | ✅ Currently supported, will receive security updates |
-| v1.3.5 and below | ❌ No longer supported, please upgrade to the latest version |
+| v1.4.2 | ✅ Currently supported, will receive security updates |
+| v1.4.1 and below | ❌ No longer supported, please upgrade to the latest version |
+| ~~v1.4.0~~ | ~~✅ Currently supported, will receive security updates~~ |
+| ~~v1.3.6~~ | ~~✅ Currently supported, will receive security updates~~ |
+| ~~v1.3.5 and below~~ | ~~❌ No longer supported, please upgrade to the latest version~~ |
 
 **Note**: Supported versions receive security fixes. Please subscribe to Releases in this repository to stay informed.
 
@@ -51,7 +53,7 @@ If the vulnerability involves third-party dependencies (e.g. Python packages), p
 For self-hosted deployments, we recommend:
 - Always use the latest version
 - Restrict the admin panel (`/admin`) to an intranet or behind a VPN
-- Use a strong `BLOG_INIT_ADMIN_PWD` and rotate it periodically
+- ~~Use a strong `BLOG_INIT_ADMIN_PWD` and rotate it periodically~~ Set a strong `BLOG_INIT_ADMIN_PWD` for first startup only (it takes effect once when the admin table is empty), remove it afterwards, and rotate the password in the admin panel
 - Set a strong, unique `BLOG_SECRET_KEY` (e.g. `python -c 'import secrets;print(secrets.token_hex(32))'`)
 - Use HTTPS in production and enable secure session cookies
 - Regularly audit logs and watch for abnormal operations
